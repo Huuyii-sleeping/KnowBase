@@ -1,0 +1,309 @@
+{
+  "schema": "ingestion-live-quality-baseline-v1",
+  "date": "2026-11-29",
+  "status": "quality-gates-not-passed",
+  "productionBaselineCommit": "f57fed362a8e87399547dd6327fd99cfa7403a2f",
+  "workingTreeDirty": true,
+  "dataset": {
+    "inventorySha256": "ec09c564313c6f086724d5e5a4b527d1b50fb607ce6a1a4e3b8c9fc268e44f5c",
+    "protocolSha256": "c0ca4d659441324c7f834e1821da556d8fecc52f19047f9a8cd4b1d13d8e3fc1"
+  },
+  "sourceSha256": "d2f1e59aeba7b28ed143ab17f80142d51e847b710cc7f4775d58b3ae008f6aa2",
+  "compiledSha256": "fcf7602677e4a780a8174e3bcf492b8086e10d6cf1b1c741c97565c6a9665b68",
+  "lockfileSha256": "c2601b2bb674af7b31f82127df3014d396d44c372a440ef6db855c7ef8cd70cd",
+  "exposure": "Authored and inspected synthetic data, now evaluated. Same Codex author reviewed semantics; not blind or independent human review.",
+  "firstRun": {
+    "path": "reports/ingestion-live/2026-11-29/baseline-first/report.json",
+    "sha256": "d3cbc39cc2ed83718db08a51139b9d10c83a63461441c8d077c52438e644973e",
+    "status": "failed",
+    "stage": "lifecycle",
+    "error": "POST /documents/17fe56d9-2c32-4f03-beaa-ef93caa60e1c/rebuild-indexes unexpected HTTP 403\n\n403 !== 202\n",
+    "startedAt": "2026-11-29T12:36:23.808Z",
+    "finishedAt": "2026-11-29T12:42:08.266Z",
+    "toolsSha256": "f79880c5cf551a71e114d3694c69ee66de999972d3ca48c267409cb080c09dd3",
+    "isolatedServicesRemoved": true,
+    "ownedModelServicesRemoved": true
+  },
+  "lifecycleSupplement": {
+    "path": "reports/ingestion-live/2026-11-29/lifecycle-second/report.json",
+    "sha256": "87536505ff3838623bfdbea724f907cac4816b5c3aae6326af76bf3e50dab82f",
+    "status": "lifecycle-only-passed",
+    "startedAt": "2026-11-29T12:44:43.103Z",
+    "finishedAt": "2026-11-29T12:45:57.221Z",
+    "toolsSha256": "117acde337f4d5028491fcc3e43d16251c308832d3945330b012797acd36ef76",
+    "cases": [
+      {
+        "case": "owner-private-positive",
+        "passed": true
+      },
+      {
+        "case": "admin-private-positive",
+        "passed": true
+      },
+      {
+        "case": "outsider-negative",
+        "passed": true
+      },
+      {
+        "case": "draft-not-indexed",
+        "passed": true
+      },
+      {
+        "case": "rebuild-keeps-evidence",
+        "passed": true
+      },
+      {
+        "case": "unadopted-candidate-isolated",
+        "passed": true
+      },
+      {
+        "case": "approved-new-version-hides-old",
+        "passed": true
+      },
+      {
+        "case": "deletion-removes-answer-evidence",
+        "passed": true
+      }
+    ],
+    "sourceStability": true,
+    "isolatedServicesRemoved": true,
+    "ownedModelServicesRemoved": true
+  },
+  "artifacts": {
+    "observations": {
+      "path": "reports/ingestion-live/2026-11-29/baseline-first/observations.json",
+      "sha256": "697fee062ab10d6580dbc3e313ae67adc83561da4f96b90c00549db37cbbaf34"
+    },
+    "sources": {
+      "path": "reports/ingestion-live/2026-11-29/baseline-first/sources.json",
+      "sha256": "fa865731c94109a4ccf8f7ab928c9cfbc6b7a2aa05306ef384d08a55c431f36e"
+    },
+    "modelTelemetry": {
+      "path": "reports/ingestion-live/2026-11-29/baseline-first/telemetry.jsonl",
+      "sha256": "9d47abbd7c31020a642f7314c837f55f01e5eb012971a5747dc34651442469bf"
+    },
+    "semanticReview": {
+      "path": "reports/ingestion-live/2026-11-29/semantic-review.json",
+      "sha256": "0a6fe9f0d79e9020ec700d2076966dfc036996b3b6b4e991cc7a4f834f9a57a1"
+    },
+    "reviewedManifest": {
+      "path": "reports/ingestion-live/2026-11-29/reviewed/manifest.json",
+      "sha256": "1ba35914a1ad533e3699ab7217de92251f26972119c559373f3dfbe2debff352"
+    },
+    "reviewedScore": {
+      "path": "reports/ingestion-live/2026-11-29/reviewed/score.json",
+      "sha256": "96f720f0f76c1615cea577082ca7d82523f7a327e8a024035f20483dc9561c85"
+    },
+    "audit": {
+      "path": "reports/ingestion-live/2026-11-29/audit.json",
+      "sha256": "315048d5bf6d6bdc07927b70c0bcb158abced45e137701e342c6ad3f6e720d5a"
+    },
+    "measurements": {
+      "path": "reports/ingestion-live/2026-11-29/measurements.json",
+      "sha256": "33b05b3a95e761cfc57f99b9e62940783918c2d166bdd600cb5c0363d8d38c9b"
+    }
+  },
+  "delivery": {
+    "documents": 8,
+    "published": 7,
+    "draft": 1,
+    "publishedHeads": 21,
+    "indexedChunks": 20,
+    "sourceEvidenceExpected": 20,
+    "sourceEvidenceRetained": 20,
+    "originalAndBodyHashesVerified": true
+  },
+  "quality": {
+    "repeats": [
+      {
+        "repeat": 1,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 9,
+            "denominator": 13,
+            "rate": 0.6923076923076923
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": false,
+        "failed": [
+          {
+            "id": "budget",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "proposal",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "targets",
+            "failures": [
+              "wrong-answer-status",
+              "unsupported-or-missing-source-quotes",
+              "semantic-review-failed"
+            ]
+          },
+          {
+            "id": "cost-vs-budget",
+            "failures": ["semantic-review-failed"]
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 10,
+            "denominator": 13,
+            "rate": 0.7692307692307693
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": false,
+        "failed": [
+          {
+            "id": "budget",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "proposal",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "cost-vs-budget",
+            "failures": [
+              "wrong-answer-status",
+              "unsupported-or-missing-source-quotes",
+              "semantic-review-failed"
+            ]
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 10,
+            "denominator": 13,
+            "rate": 0.7692307692307693
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": false,
+        "failed": [
+          {
+            "id": "budget",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "proposal",
+            "failures": ["semantic-review-failed"]
+          },
+          {
+            "id": "cost-vs-budget",
+            "failures": ["semantic-review-failed"]
+          }
+        ]
+      }
+    ],
+    "httpQuestionPairs": 48,
+    "httpRetrievalAndAnswerRequests": 96,
+    "questionBgeFallbackRequests": 0,
+    "promptAccessAuditedQuestionPositions": 48,
+    "returnedCitations": 60,
+    "returnedSourceQuotes": 64,
+    "modelCalls": 56,
+    "formatRepairCalls": 8,
+    "unrecoveredFencedOutputs": [
+      "1:targets",
+      "2:cost-vs-budget",
+      "2:unknown-loss"
+    ],
+    "actualModels": ["deepseek-v4-pro"],
+    "fingerprints": ["d400d062347a13495558bb956f2a0a0c"]
+  },
+  "measurements": {
+    "latency": {
+      "retrieval": {
+        "count": 48,
+        "p50Ms": 762.8639170000097,
+        "p95Ms": 951.5810420000053
+      },
+      "answer": {
+        "count": 48,
+        "p50Ms": 4819.632166999974,
+        "p95Ms": 8335.11112500001
+      }
+    },
+    "usage": {
+      "observedCalls": 56,
+      "unmeasuredCalls": 0,
+      "prompt": 77162,
+      "completion": 5201,
+      "total": 82363
+    },
+    "fencedCalls": 11,
+    "maxPromptBytes": 5976,
+    "lifecyclePromptChecks": {
+      "draftNo43": true,
+      "deletedNo71": true
+    },
+    "originalToolsVerified": true,
+    "containersAndVolumesRemoved": true
+  },
+  "checks": {
+    "api": 734,
+    "web": 256,
+    "ingestionTools": 80,
+    "retrievalTools": 49,
+    "python": 3,
+    "liveToolUnit": 9,
+    "apiBuild": "passed",
+    "webBuild": "passed"
+  },
+  "limitations": [
+    "No before/after strategy comparison; this is one real model baseline.",
+    "Markdown does not invoke OCR; no new OCR accuracy or capacity claim.",
+    "Lifecycle supplement is a separate run, not an uninterrupted first-run pass.",
+    "Full old asset/history cleanup not reverified in lifecycle supplement.",
+    "Early request-start body hashes are empty-object hashes; audit uses serial order/time/requestId and exact model prompt.",
+    "Supplier response name/fingerprint is not an immutable weight revision.",
+    "No production deployment or arbitrary-business accuracy claim."
+  ]
+}
