@@ -7,11 +7,11 @@ vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 vi.mock('node:https', () => ({ request: vi.fn() }));
 import { WebSnapshotFetcher } from './web-snapshot.fetcher';
 afterEach(() => vi.resetAllMocks());
-beforeEach(() =>
-  vi
-    .mocked(lookup)
-    .mockResolvedValue([{ address: '1.1.1.1', family: 4 }] as any),
-);
+beforeEach(() => {
+  vi.mocked(lookup).mockResolvedValue([
+    { address: '1.1.1.1', family: 4 },
+  ] as any);
+});
 function response(
   body: Buffer,
   headers: Record<string, string> = {
@@ -86,4 +86,100 @@ describe('controlled webpage capture', () => {
       new WebSnapshotFetcher().capture('https://example.com'),
     ).rejects.toThrow();
   });
+});
+
+describe('web acceptance response and redirect regressions', () => {
+  it.each([
+    '198.18.0.118',
+    '198.19.255.254',
+    '169.254.169.254',
+    '::ffff:127.0.0.1',
+  ])(
+    'rejects reserved/private DNS %s before transport',
+    async (address) => {
+      vi.mocked(lookup).mockResolvedValueOnce([
+        { address, family: address.includes(':') ? 6 : 4 },
+      ] as any);
+      await expect(
+        new WebSnapshotFetcher().capture('https://example.com/'),
+      ).rejects.toThrow('not public');
+      expect(request).not.toHaveBeenCalled();
+    },
+  );
+  it('follows only bounded validated public redirects and retains requested/final identities', async () => {
+    response(Buffer.from(''), { location: '/redirected' }, 302);
+    response(Buffer.from('<main>公开验收731件</main>'));
+    const result = await new WebSnapshotFetcher().capture(
+      'https://example.com/start#fragment',
+    );
+    expect(result.requestedUrl).toBe('https://example.com/start');
+    expect(result.finalUrl).toBe('https://example.com/redirected');
+    expect(lookup).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(result.html).toContain('731');
+    vi.mocked(request).mockClear();
+    for (let i = 0; i < 4; i++)
+      response(Buffer.from(''), { location: '/loop' }, 302);
+    await expect(
+      new WebSnapshotFetcher().capture('https://example.com/loop'),
+    ).rejects.toThrow('redirect budget');
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+  it.each([
+    'http://127.0.0.1/',
+    'http://169.254.169.254/',
+    'file:///etc/passwd',
+    'https://user:secret@example.com/',
+    'http://example.com:8080/',
+  ])(
+    'never connects to a redirect target outside policy: %s',
+    async (target) => {
+      response(Buffer.from(''), { location: target }, 302);
+      if (
+        target.startsWith('http://127.') ||
+        target.startsWith('http://169.')
+      )
+        vi.mocked(lookup)
+          .mockResolvedValueOnce([
+            { address: '1.1.1.1', family: 4 },
+          ] as any)
+          .mockResolvedValueOnce([
+            { address: new URL(target).hostname, family: 4 },
+          ] as any);
+      await expect(
+        new WebSnapshotFetcher().capture('https://example.com/start'),
+      ).rejects.toThrow();
+      expect(request).toHaveBeenCalledOnce();
+    },
+  );
+  it.each([
+    [
+      Buffer.from(' \n'),
+      { 'content-type': 'text/html; charset=utf-8' },
+      200,
+    ],
+    [
+      Buffer.from('<p>wrong charset</p>'),
+      { 'content-type': 'text/html; charset=gbk' },
+      200,
+    ],
+    [
+      Buffer.from('<p>compressed</p>'),
+      { 'content-type': 'text/html', 'content-encoding': 'gzip' },
+      200,
+    ],
+    [Buffer.from('<p>error</p>'), { 'content-type': 'text/html' }, 500],
+  ])(
+    'rejects empty, non-UTF8, encoded and non-200 responses',
+    async (body, headers, status) => {
+      response(
+        body as Buffer,
+        headers as Record<string, string>,
+        status as number,
+      );
+      await expect(
+        new WebSnapshotFetcher().capture('https://example.com/'),
+      ).rejects.toThrow();
+    },
+  );
 });
