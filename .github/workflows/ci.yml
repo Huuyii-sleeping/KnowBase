@@ -39,7 +39,7 @@ jobs:
       - name: Evaluation tools without model services
         run: |
           node apps/api/test/ingestion/protocol/freeze.cjs verify
-          node --test apps/api/test/ingestion/protocol/*.test.cjs apps/api/test/ingestion/web/*.test.cjs apps/api/test/ingestion/quality/*.test.cjs apps/api/test/ingestion/baseline-reference.test.cjs apps/api/test/ingestion/capacity/metrics.test.cjs apps/api/test/ingestion/release/release.test.cjs apps/api/test/ingestion/resilience/fault-control.test.cjs
+          node --test apps/api/test/ingestion/protocol/*.test.cjs apps/api/test/ingestion/assessment/*.test.cjs apps/api/test/ingestion/web/*.test.cjs apps/api/test/ingestion/quality/*.test.cjs apps/api/test/ingestion/baseline-reference.test.cjs apps/api/test/ingestion/capacity/metrics.test.cjs apps/api/test/ingestion/release/release.test.cjs apps/api/test/ingestion/resilience/fault-control.test.cjs
           node --test tools/rag-evaluation/*.test.cjs
       - name: Validate deployment configuration
         run: docker compose -f deploy/docker-compose.yml config --quiet
