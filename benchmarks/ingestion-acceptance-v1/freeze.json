@@ -1,0 +1,41 @@
+{
+  "schema": "acceptance-freeze-v1",
+  "date": "2026-11-29",
+  "baselineCommit": "af261439b79714d0e99c093c85ad8e7ec9f62576",
+  "baselineTree": "8372f4c2ec9e34608c3e9e8287a47d8e2a7b4628",
+  "exposure": "authored and inspected; no model evaluation at freeze time; not blind",
+  "counts": {
+    "documents": 8,
+    "questions": 16,
+    "answered": 13,
+    "insufficient": 3
+  },
+  "files": {
+    ".env.example": "f5c7bedb6cd27cf5948b1efd4e28b926c9ab2f050488388c43f68aa101f21626",
+    "apps/api/src/modules/answer/answer-budget.ts": "b7392c2f474332b3b9f4b379e8a0751b401121eb2a6db680d3fded7553ca74e4",
+    "apps/api/test/ingestion/protocol/freeze.cjs": "01e132dafdba35a16c3fc574a072c7e5b28298c430d4b559f1b27211aa56d1e9",
+    "apps/api/test/ingestion/protocol/protocol.test.cjs": "b045d066a3c6b54f5eb616435b8e657c2460eb82a3773450f3c74b52c3faa9c9",
+    "apps/api/test/ingestion/protocol/validate.cjs": "6956e3ce66a0146e3a814093375ba80cc5a2e768ae1a3129dde78c3fb5f5955b",
+    "benchmarks/ingestion-acceptance-v1/README.md": "b8ad53d2e6472dd00f6b433302ceb4ad5f1f72ef1b43b3ac7791620192768644",
+    "benchmarks/ingestion-acceptance-v1/background.md": "6f30a68b9e68e2cdcfa8d6bc30321e80e583b49416cdf3df011b02dab425e190",
+    "benchmarks/ingestion-acceptance-v1/corpus.json": "85b7428ed846ebe3f5237648f11910d760b51585ba15ddc7934b97d5740e596a",
+    "benchmarks/ingestion-acceptance-v1/documents/01-charter.md": "264fa8b82b373dfd3fb4a3195faa81218d39bb8506f6b41549ca2e9f83177bb5",
+    "benchmarks/ingestion-acceptance-v1/documents/02-approved-change.md": "233879389073d0a1da3b9cd3e0f48d5d1a4bfd815d62d816f2152064bc2c3c4c",
+    "benchmarks/ingestion-acceptance-v1/documents/03-proposal.md": "11b8659b07d06ab192ad2d85a3a8ad26fe6811932ff0354d0e0d19a16e85ee35",
+    "benchmarks/ingestion-acceptance-v1/documents/04-contract.md": "c85ee7b9111b56c9fa63af93d54fdcbbe8d36b51fdfc3ffba55b1b74fc2fb3cd",
+    "benchmarks/ingestion-acceptance-v1/documents/05-ledger.md": "8a1ef3bca4bba005b718bce3cfbcc4ba47e916ca09851cf0970a570c3d2a3fde",
+    "benchmarks/ingestion-acceptance-v1/documents/06-incident.md": "b9408cdbbba68267fb15fac1a6a69f4e697891967fa8138ef24134ccc66d384c",
+    "benchmarks/ingestion-acceptance-v1/documents/07-draft.md": "f058402bb502340350b51baebfab3ce4a0cd7afe43861a3d73e2100380bd5dd6",
+    "benchmarks/ingestion-acceptance-v1/documents/08-private.md": "e136392c64b7dadaa7f159e68f99a7dbb8a9efd88fc1a457acac94b8a7cf7c39",
+    "benchmarks/ingestion-acceptance-v1/protocol.json": "c0ca4d659441324c7f834e1821da556d8fecc52f19047f9a8cd4b1d13d8e3fc1",
+    "benchmarks/ingestion-acceptance-v1/questions.json": "27ab5085d8b256f2775b0e8b504e2c0150081a2a911bd030a6c563f226d9a1d4",
+    "benchmarks/ingestion-acceptance-v1/runtime-requirements.json": "55b68c362b34678c6bab4203db3a3a6beb20d4aa80307ebfbb7e20b73d9e6c4c",
+    "benchmarks/ingestion-business/chunk-evidence.json": "43a9ec56a790a08ecf1a1fce1478dc5ad1c5d0a61a3f1c84d88a88e7df6b8fcb",
+    "benchmarks/ingestion-complex/annotations.json": "2f825b805a0c796246754dccbe4364e692856387ef950d41db0216bfc8a295da",
+    "benchmarks/ingestion-complex/ocr-table-cases.json": "2dad0435402196a90427228749eeb8d74ddf72ae288f7cb0291f30948dba0918",
+    "docs/baselines/ingestion-main-integration-2026-11-28.json": "859601639005f7c36530bbde45c324eae24cdd95f77ed23590f5530cc2b9e22c",
+    "pnpm-lock.yaml": "c2601b2bb674af7b31f82127df3014d396d44c372a440ef6db855c7ef8cd70cd",
+    "services/reranker/knowbase_reranker/manifest.json": "6fffb164f72af98b220017071a23f290b7718871e17d436923c81512acde0484"
+  },
+  "inventorySha256": "ec09c564313c6f086724d5e5a4b527d1b50fb607ce6a1a4e3b8c9fc268e44f5c"
+}
