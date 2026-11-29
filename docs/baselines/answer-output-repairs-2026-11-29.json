@@ -1,0 +1,900 @@
+{
+  "schema": "answer-output-repairs-baseline-v1",
+  "date": "2026-11-29",
+  "status": "partial-repair-quality-gates-not-passed",
+  "baseline": {
+    "path": "docs/baselines/ingestion-live-quality-2026-11-29.json",
+    "sha256": "ce5e8e86dce5d434d983b89976bb862bb2cf3294e6dfc8db178d07030d0627da"
+  },
+  "selectedRun": "final-live",
+  "selectedSourceFiles": {
+    "apps/api/src/modules/answer/answer-output.ts": "903ac9d4b1612a11aa5c42934f18069981ec9c2040784fdc7169c8c398f3e0ab",
+    "apps/api/src/modules/answer/answer-prompt.service.ts": "1ab2eb3312be3774add1e7e3ce3d823b98c10408acdd62e78f721c5bf2db2035"
+  },
+  "selectedSourceMatchesCurrentBytes": true,
+  "runs": [
+    {
+      "id": "format-live",
+      "adopted": false,
+      "status": "collected-requires-semantic-review",
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/report.json",
+          "sha256": "ee9e1b14eb3276806c980974f52b44237554a17f4d7c1261d3fe770637475fdc"
+        },
+        "observations.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/observations.json",
+          "sha256": "801f4fb167a876994e79b12a136f4f8a6b4e549245503e66510682fd9e51e223"
+        },
+        "sources.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/sources.json",
+          "sha256": "6ea026890c95117d17e85fd6c021468cb8ed2b6d0bdba3679c57d4a22f34ecb2"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/telemetry.jsonl",
+          "sha256": "813a4edbd07831215cef29c5181fd05a8b76d119cd350e6f838996392c496d29"
+        },
+        "lifecycle.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/lifecycle.json",
+          "sha256": "a43a0f49210e640e88b25ba336facdc985804a0140e90762afe68e4e80fa9e2e"
+        },
+        "audit.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/format-live/audit.json",
+          "sha256": "fa64701d832b1d5841ae88bc29b004c6214cc8090004be9dcfdd64c89eedc1f8"
+        }
+      },
+      "semanticReview": {
+        "path": "reports/answer-output-repairs/2026-11-29/format-review.json",
+        "sha256": "99ab033d02ec4256523040f0b737296897050384c553a925557dcb284332044e"
+      },
+      "reviewedManifest": {
+        "path": "reports/answer-output-repairs/2026-11-29/format-reviewed/manifest.json",
+        "sha256": "13a3bf4479ea1f1601d69a0d9349a96bfa35999d17fc362f3fb69b335882e08e"
+      },
+      "reviewedScore": {
+        "path": "reports/answer-output-repairs/2026-11-29/format-reviewed/score.json",
+        "sha256": "b8904caf471071cbaf3eae18183b34cae45691f7e539478046d8d8276c2ffd77"
+      },
+      "quality": [
+        {
+          "repeat": 1,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "budget",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "proposal",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "budget",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "proposal",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 3,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 10,
+              "denominator": 13,
+              "rate": 0.7692307692307693
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "budget",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "proposal",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "release",
+              "failures": [
+                "wrong-answer-status",
+                "unsupported-or-missing-source-quotes",
+                "semantic-review-failed"
+              ]
+            }
+          ]
+        }
+      ],
+      "questionModelCalls": 49,
+      "questionBgeFallback": 0,
+      "promptAccessChecks": 48,
+      "lifecycle": [
+        {
+          "case": "owner-private-positive",
+          "passed": true
+        },
+        {
+          "case": "admin-private-positive",
+          "passed": true
+        },
+        {
+          "case": "outsider-negative",
+          "passed": true
+        },
+        {
+          "case": "draft-not-indexed",
+          "passed": true
+        },
+        {
+          "case": "rebuild-keeps-evidence",
+          "passed": true
+        },
+        {
+          "case": "unadopted-candidate-isolated",
+          "passed": true
+        },
+        {
+          "case": "approved-new-version-hides-old",
+          "passed": true
+        },
+        {
+          "case": "deletion-removes-answer-evidence",
+          "passed": true
+        }
+      ],
+      "toolsStable": true,
+      "isolatedServicesRemoved": true,
+      "ownedModelServicesRemoved": true,
+      "sourceSha256": "3440057c2d5af32e7dec451ca00e3f4b9be481c07967bf5290ce945a75c5cc68",
+      "compiledSha256": "57e9a585ca16cba13a749dbe87f5bb97d34627fc10a1cd66477b10d363f78dba"
+    },
+    {
+      "id": "complete-live",
+      "adopted": false,
+      "status": "collected-requires-semantic-review",
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/report.json",
+          "sha256": "dc9f4ebc6c0b176825250f6bb64bc64b8bd53995e524727e412dc8123b8065f3"
+        },
+        "observations.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/observations.json",
+          "sha256": "5affd02f855ea105b84c2055b8b8b6c55f348fc2ad0150356ac48f1f7f11549c"
+        },
+        "sources.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/sources.json",
+          "sha256": "9f32a06750739ac3f1e055e1d0faf248a863695f053ce9ee91726c995cfe04e5"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/telemetry.jsonl",
+          "sha256": "28c59bfde8003d84df59c1d67bfc87ecea36efbd59e06dce0fc2ecc07afa5b40"
+        },
+        "lifecycle.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/lifecycle.json",
+          "sha256": "da916a81159a4d6ba2aa10239685f9eb5ff855a3ca864f012e214e302b34062a"
+        },
+        "audit.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/complete-live/audit.json",
+          "sha256": "a2c9fae609bf2d0d8a4e9b2beb588a4608c4a6afa7a0bbfff70dce358897c858"
+        }
+      },
+      "semanticReview": {
+        "path": "reports/answer-output-repairs/2026-11-29/complete-review.json",
+        "sha256": "3ec385b5b0eaeadee248c36f325007727b651a560a7490cf19e40de82189caeb"
+      },
+      "reviewedManifest": {
+        "path": "reports/answer-output-repairs/2026-11-29/complete-reviewed/manifest.json",
+        "sha256": "b68f934ea9e20e293321b84d528d83a6f554dc93257eb1e555d8ed3f79977c65"
+      },
+      "reviewedScore": {
+        "path": "reports/answer-output-repairs/2026-11-29/complete-reviewed/score.json",
+        "sha256": "cbc4215a0020ec05a66ae8991e91fa792cce86b28a0e60b117567ad9ccc77b67"
+      },
+      "quality": [
+        {
+          "repeat": 1,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "authority",
+              "failures": ["unsupported-or-missing-source-quotes"]
+            },
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 12,
+              "denominator": 13,
+              "rate": 0.9230769230769231
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 3,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 12,
+              "denominator": 13,
+              "rate": 0.9230769230769231
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "authority",
+              "failures": ["unsupported-or-missing-source-quotes"]
+            }
+          ]
+        }
+      ],
+      "questionModelCalls": 49,
+      "questionBgeFallback": 0,
+      "promptAccessChecks": 48,
+      "lifecycle": [
+        {
+          "case": "owner-private-positive",
+          "passed": true
+        },
+        {
+          "case": "admin-private-positive",
+          "passed": true
+        },
+        {
+          "case": "outsider-negative",
+          "passed": true
+        },
+        {
+          "case": "draft-not-indexed",
+          "passed": true
+        },
+        {
+          "case": "rebuild-keeps-evidence",
+          "passed": true
+        },
+        {
+          "case": "unadopted-candidate-isolated",
+          "passed": true
+        },
+        {
+          "case": "approved-new-version-hides-old",
+          "passed": true
+        },
+        {
+          "case": "deletion-removes-answer-evidence",
+          "passed": true
+        }
+      ],
+      "toolsStable": true,
+      "isolatedServicesRemoved": true,
+      "ownedModelServicesRemoved": true,
+      "sourceSha256": "b08a4bd0d502242d368b52b82f4fa81b16c56d005cbda7c698287931a4562f35",
+      "compiledSha256": "77bb66b2033ec756350a06aa214eadf01a99545d37393580840b4c4c23f10461"
+    },
+    {
+      "id": "final-live",
+      "adopted": true,
+      "status": "collected-requires-semantic-review",
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/report.json",
+          "sha256": "c30e35ac063e7aa134c8080fe7b8d2e7a83bd225fe44eb16181a8e7b0931d77d"
+        },
+        "observations.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/observations.json",
+          "sha256": "389f3808693233a02d820008770d43f7d629914e5b55bd95d500a2f142ad4415"
+        },
+        "sources.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/sources.json",
+          "sha256": "ca1fbf7c41260b660a2ea1fce6d0a0257665c26677469d4f2e693ef4366aa95e"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/telemetry.jsonl",
+          "sha256": "464845cb940aa8d95df64a514cb721b8d302cd5ee4b9b359c3140115cc91dca6"
+        },
+        "lifecycle.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/lifecycle.json",
+          "sha256": "e960004ad10f7b7756d823420ff04215c558969623cd59e5474ebbbd69f930d3"
+        },
+        "audit.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/final-live/audit.json",
+          "sha256": "dc3aaf95b1be3f50696aff04cd46d3829522dc88d9b7b1a1b55fcd6cea52ad8c"
+        }
+      },
+      "semanticReview": {
+        "path": "reports/answer-output-repairs/2026-11-29/final-review.json",
+        "sha256": "a42b41d88bc8b1d540684c53f107a64d767d43d2168b222619f7849febefc6f1"
+      },
+      "reviewedManifest": {
+        "path": "reports/answer-output-repairs/2026-11-29/final-reviewed/manifest.json",
+        "sha256": "6492d8a0f3906f73ff44ed9f71b169b0c11d6561371650d206b22f18c9fe686a"
+      },
+      "reviewedScore": {
+        "path": "reports/answer-output-repairs/2026-11-29/final-reviewed/score.json",
+        "sha256": "11f187eb41dc0c328a7e7e664a590bb968991e13089d70144dbf40c0cb2a4299"
+      },
+      "quality": [
+        {
+          "repeat": 1,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 12,
+              "denominator": 13,
+              "rate": 0.9230769230769231
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": true,
+          "failed": []
+        },
+        {
+          "repeat": 3,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 12,
+              "denominator": 13,
+              "rate": 0.9230769230769231
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        }
+      ],
+      "questionModelCalls": 48,
+      "questionBgeFallback": 0,
+      "promptAccessChecks": 48,
+      "lifecycle": [
+        {
+          "case": "owner-private-positive",
+          "passed": true
+        },
+        {
+          "case": "admin-private-positive",
+          "passed": true
+        },
+        {
+          "case": "outsider-negative",
+          "passed": true
+        },
+        {
+          "case": "draft-not-indexed",
+          "passed": true
+        },
+        {
+          "case": "rebuild-keeps-evidence",
+          "passed": true
+        },
+        {
+          "case": "unadopted-candidate-isolated",
+          "passed": true
+        },
+        {
+          "case": "approved-new-version-hides-old",
+          "passed": true
+        },
+        {
+          "case": "deletion-removes-answer-evidence",
+          "passed": true
+        }
+      ],
+      "toolsStable": true,
+      "isolatedServicesRemoved": true,
+      "ownedModelServicesRemoved": true,
+      "sourceSha256": "789ce02d6b1a53ff7fd77260cad7d314da934eed915208ce744614ef77206150",
+      "compiledSha256": "774c8aed29430d14a81509b7dcf3b07418c43568f704cdafc7d1eca7e016c5b1"
+    },
+    {
+      "id": "release-live",
+      "adopted": false,
+      "status": "collected-requires-semantic-review",
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/report.json",
+          "sha256": "bb3e125054e813c9b0857bd170adc3a176c56f87e2f4f5b1ab262c0cfa6b0f24"
+        },
+        "observations.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/observations.json",
+          "sha256": "f461847dfbe2fd3e4ae2cf3b79663480e4959cae7db63ce90690e170d69af631"
+        },
+        "sources.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/sources.json",
+          "sha256": "2e1af4834cb2240dda6b65ededb5469b34d59d21f65346e3cbacece4f521a705"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/telemetry.jsonl",
+          "sha256": "5cec162cc9df46e4d18333f98d167a50c051833d20bfa7d5cb34a40573e6241b"
+        },
+        "lifecycle.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/lifecycle.json",
+          "sha256": "dc598e66ed5237a57d03c6a6a7a3fd9756094676318b7e3fa70afcff1aabfe71"
+        },
+        "audit.json": {
+          "path": "reports/answer-output-repairs/2026-11-29/release-live/audit.json",
+          "sha256": "128e06944b60a1c516319ac33ecb79bc9e73e38029ffab4984a958b8753b07bc"
+        }
+      },
+      "semanticReview": {
+        "path": "reports/answer-output-repairs/2026-11-29/release-review.json",
+        "sha256": "b6463bff61d3e46b55af113a0065306b73846978ab2c189238a55e7917b17238"
+      },
+      "reviewedManifest": {
+        "path": "reports/answer-output-repairs/2026-11-29/release-reviewed/manifest.json",
+        "sha256": "2a8485a4bc931d0ccc28ee10fa581b99e5f307309597a1005b1a1ead2f3c03f3"
+      },
+      "reviewedScore": {
+        "path": "reports/answer-output-repairs/2026-11-29/release-reviewed/score.json",
+        "sha256": "48e49e277c783718a2b4651b49c81f877890097bfe6e64d92a37e470ce0ab3ec"
+      },
+      "quality": [
+        {
+          "repeat": 1,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "targets",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "targets",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        },
+        {
+          "repeat": 3,
+          "summary": {
+            "cases": 16,
+            "observed": 16,
+            "answerableCompleteAndSupported": {
+              "numerator": 11,
+              "denominator": 13,
+              "rate": 0.8461538461538461
+            },
+            "insufficientCorrect": {
+              "numerator": 3,
+              "denominator": 3,
+              "rate": 1
+            },
+            "requiredEvidenceGroupRecallAt5": {
+              "numerator": 13,
+              "denominator": 13,
+              "rate": 1
+            },
+            "meanReciprocalRankAt5": 0.9487179487179487
+          },
+          "questionGatesPassed": false,
+          "failed": [
+            {
+              "id": "targets",
+              "failures": ["semantic-review-failed"]
+            },
+            {
+              "id": "cost-vs-budget",
+              "failures": ["semantic-review-failed"]
+            }
+          ]
+        }
+      ],
+      "questionModelCalls": 48,
+      "questionBgeFallback": 0,
+      "promptAccessChecks": 48,
+      "lifecycle": [
+        {
+          "case": "owner-private-positive",
+          "passed": true
+        },
+        {
+          "case": "admin-private-positive",
+          "passed": true
+        },
+        {
+          "case": "outsider-negative",
+          "passed": true
+        },
+        {
+          "case": "draft-not-indexed",
+          "passed": true
+        },
+        {
+          "case": "rebuild-keeps-evidence",
+          "passed": true
+        },
+        {
+          "case": "unadopted-candidate-isolated",
+          "passed": true
+        },
+        {
+          "case": "approved-new-version-hides-old",
+          "passed": true
+        },
+        {
+          "case": "deletion-removes-answer-evidence",
+          "passed": true
+        }
+      ],
+      "toolsStable": true,
+      "isolatedServicesRemoved": true,
+      "ownedModelServicesRemoved": true,
+      "sourceSha256": "33a53de5b32bdee30cf96ebb5340d01a7ce74e42433d0da84aa7fadeeb4fe60d",
+      "compiledSha256": "cb0f6bc67000f04fb0685a04e409b1fd3a0ed063905edda77cff42f15c852858"
+    }
+  ],
+  "replay": {
+    "path": "reports/answer-output-repairs/2026-11-29/selected-replay/report.json",
+    "sha256": "5b024cfefdc8dfbdfa72c272af266336461a39177271a6bb143d108610f45a5d"
+  },
+  "earlierReplay": {
+    "path": "reports/answer-output-repairs/2026-11-29/verified-replay/report.json",
+    "sha256": "cff482853b75b6e4d72926a771cbee63562310600626c484ef834a7f8b52a92d"
+  },
+  "crosscheckInput": {
+    "path": "benchmarks/answer-output-repairs-v1/cases.json",
+    "sha256": "cdd92b7b465e66e9413b646d2cac197c7f4efc46b145974344512b7bfb835f63"
+  },
+  "crosscheckFreeze": {
+    "path": "benchmarks/answer-output-repairs-v1/freeze.json",
+    "sha256": "3181742e58bd1cb1633951a52836adfec22b6b47abf28076e6af11de3f63f9e0"
+  },
+  "crosschecks": [
+    {
+      "id": "crosscheck",
+      "selected": false,
+      "validForCandidate": true,
+      "report": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck/report.json",
+        "sha256": "048889a4ca99071be69ba2a7dd434dbbf07ad32c61f63006280114ec3c23e76d"
+      },
+      "telemetry": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck/telemetry.jsonl",
+        "sha256": "e726b73dc12081189145e8fba0e75533cf98595d3e643553fb846dcd89427bd6"
+      },
+      "records": 18,
+      "errors": 1
+    },
+    {
+      "id": "crosscheck-final",
+      "selected": false,
+      "validForCandidate": false,
+      "report": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-final/report.json",
+        "sha256": "34bc3dfaaff88be2612651b1f45c73526a4cc754de96ffd3137ed79fe191dca3"
+      },
+      "telemetry": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-final/telemetry.jsonl",
+        "sha256": "82a70fb13e1ffece97c41e0e0829b5ff5d57cdb9a7e65e02a1a4188e7f9f5d8b"
+      },
+      "records": 18,
+      "errors": 0
+    },
+    {
+      "id": "crosscheck-budget-fixed",
+      "selected": true,
+      "validForCandidate": true,
+      "report": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-budget-fixed/report.json",
+        "sha256": "fb1a3166c181677c39034c865b5f3ff0a42432dd08259126a6fd012ed9fa47e1"
+      },
+      "telemetry": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-budget-fixed/telemetry.jsonl",
+        "sha256": "8efe23d543d1e9bd1bf27a11a00ba8fd486fe9f6f095a48a6438f17e44d7aa57"
+      },
+      "records": 18,
+      "errors": 0
+    },
+    {
+      "id": "crosscheck-release",
+      "selected": false,
+      "validForCandidate": true,
+      "report": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-release/report.json",
+        "sha256": "d12ee85bb6168b31e2de71768e8afe48401025244e5682a47a44a85c1b54a8d5"
+      },
+      "telemetry": {
+        "path": "reports/answer-output-repairs/2026-11-29/crosscheck-release/telemetry.jsonl",
+        "sha256": "64abc392d7d38eab62fe14886484569dcb8d70f80e93d28b5a7ac797dbef4c7f"
+      },
+      "records": 18,
+      "errors": 0
+    }
+  ],
+  "selectedCrosscheckReview": {
+    "path": "reports/answer-output-repairs/2026-11-29/crosscheck-selected-review.json",
+    "sha256": "6fef630040f2a2b13b013996770a69267053b65933e60fab1e3b3b4fed8fd121"
+  },
+  "reviewObservationHashEncoding": "sha256 of JSON.stringify(record), UTF-8; file artifacts use exact bytes",
+  "developmentProbe": {
+    "path": "reports/answer-output-repairs/2026-11-29/completeness-probe.json",
+    "sha256": "d440ae3b433b86f1410aabda6a91f95775520421bbfb8896a0e98373c1a11a9c"
+  },
+  "checks": {
+    "api": 753,
+    "web": 256,
+    "ingestionTools": 85,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "frozenDependencies": "passed",
+    "compose": "passed",
+    "r0Freeze": "passed"
+  },
+  "checkLogs": {
+    "api-tests.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/api-tests.log",
+      "sha256": "6309d45d53e5e1d075509863db4af6b7f5dd5760d0559a4b554b49911e7a1ae4"
+    },
+    "web-tests.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/web-tests.log",
+      "sha256": "d19464538ce2f070401376238756b0b7a4ca1dd95b6a3d205cf45076dd4ab37d"
+    },
+    "tools-final.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/tools-final.log",
+      "sha256": "1fa3dfba397095fcc23931d193d548dbb3278d24f40ebf95f7d931d104556757"
+    },
+    "retrieval-tools.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/retrieval-tools.log",
+      "sha256": "c0f14944ecbd035e3ee78fa675d2f06437b33d54e487066d84da4d54bd45187e"
+    },
+    "python-tests.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/python-tests.log",
+      "sha256": "ebc478192e3c70f9b36de54ebd776b29225eccac9330163c1f1a2da57631cc1e"
+    },
+    "api-build.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/api-build.log",
+      "sha256": "dc5c71139eff60ea562d6742ddeb621e49924fe84bb9ea6b8f43d534d8b16932"
+    },
+    "web-build.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/web-build.log",
+      "sha256": "489abfe50a40a41456aa0d1d19a541b04e5f2fd1810e9b7e90a9346d3bda5faf"
+    },
+    "lockfile.log": {
+      "path": "reports/answer-output-repairs/2026-11-29/lockfile.log",
+      "sha256": "9e98939907d7024574b30e0b8e29a5088ee142252f221a937d6f2cb1165fca46"
+    }
+  },
+  "limitations": [
+    "G1 remains open: final-live is 12/13,13/13,12/13; 37/39 is below 95% and gate applies per repeat.",
+    "Remaining failures: repeats 1 and 3 cost-vs-budget omit the direct reason from answer text.",
+    "Authored and inspected synthetic data; same-author semantic review, not blind or independent human review.",
+    "Candidates reused regression data; no production accuracy, statistical significance or latency improvement claim.",
+    "crosscheck-final ran stale compiled output after build did not execute; excluded from candidate validation.",
+    "crosscheck first run retained one generation/transport error; release variant reverted after completeness regression.",
+    "Fixed authorized contexts do not validate parsing, retrieval or access filtering.",
+    "No production deployment; G2 public positive remains unverified; supplier fingerprint is not immutable weight revision.",
+    "Raw local reports are ignored, not bundled into CI; hashes require retained local artifacts."
+  ]
+}
