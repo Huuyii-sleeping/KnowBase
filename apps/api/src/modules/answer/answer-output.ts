@@ -28,7 +28,11 @@ export function parseAnswerOutput(
   if (!output.trim() || output.length > 65536) return null;
   let value: unknown;
   try {
-    value = JSON.parse(output);
+    const text = output.trim();
+    // Some providers wrap an otherwise valid contract despite the JSON instruction.
+    // Only unwrap one complete response; never search prose for a plausible object.
+    const fenced = /^```(?:json)?[\t ]*\r?\n([\s\S]*?)```$/i.exec(text);
+    value = JSON.parse(fenced ? fenced[1] : text);
   } catch {
     return null;
   }
@@ -40,7 +44,11 @@ export function parseAnswerOutput(
       ? { status, answer: ANSWER_REFUSAL, sourceIds: [], claims: [] }
       : null;
   }
-  if (status !== 'answered' || !value.claims.length || value.claims.length > 12)
+  if (
+    status !== 'answered' ||
+    !value.claims.length ||
+    value.claims.length > 12
+  )
     return null;
   const claims: AnswerClaim[] = [];
   for (const claim of value.claims) {
