@@ -1,0 +1,446 @@
+{
+  "schema": "ingestion-web-recheck-v2",
+  "date": "2026-11-29",
+  "status": "blocked_network",
+  "run": {
+    "path": "reports/ingestion-web/2026-11-29/http-verified/report.json",
+    "sha256": "0d0973a745d2b3f9661e1259aef935939f329e31a4df0e3d37008373b636d9fb",
+    "createdAt": "2026-11-29T04:51:23.916Z",
+    "git": {
+      "commit": "181eab7404fd28689d195e58aee9cd360f34e9a3",
+      "workingTreeDirty": true
+    },
+    "sourceSha256": "d2f1e59aeba7b28ed143ab17f80142d51e847b710cc7f4775d58b3ae008f6aa2",
+    "compiledSha256": "fcf7602677e4a780a8174e3bcf492b8086e10d6cf1b1c741c97565c6a9665b68",
+    "tools": {
+      "sha256": "dc64e8203651d081559f9a165550c46d2a5d8f3ee71b47dedfee1ebb5fded911",
+      "files": {
+        "apps/api/test/ingestion/web/preflight.cjs": "a0ae25390e4187244b046bdaa2310eb4558a2017aef9200e175d626644c59035",
+        "apps/api/test/ingestion/web/preflight.test.cjs": "2a678a8eaf92c78ff06e1e591aac307fd6e16e96b46fe4c0fb9110e81455ddc4",
+        "apps/api/test/ingestion/web/rejection.cjs": "bd5f7c194d6e83456933dca5e358cbf21fccb0ded2bbae9a1b98b651bafd8c1c",
+        "apps/api/test/ingestion/web/rejection.test.cjs": "2a998932513a955fa8b747d0187c8e0ff81a5034b68d5e813a8eb3ab8100e757",
+        "apps/api/test/ingestion/web/run.cjs": "a5546b7e1bf0aa5f022144d5bc5223b02fd2b75fc4dde9f69be7c03da37084d2"
+      }
+    },
+    "network": "blocked_network",
+    "preflight": [
+      {
+        "url": "https://example.com/",
+        "status": "blocked_nonpublic_dns",
+        "addresses": [
+          {
+            "address": "198.18.0.118",
+            "family": 4,
+            "public": false
+          }
+        ],
+        "elapsedMs": 5.412083999999936
+      },
+      {
+        "url": "https://www.iana.org/help/example-domains",
+        "status": "blocked_nonpublic_dns",
+        "addresses": [
+          {
+            "address": "198.18.1.107",
+            "family": 4,
+            "public": false
+          }
+        ],
+        "elapsedMs": 3.0356669999999895
+      }
+    ],
+    "rejections": [
+      {
+        "url": "http://127.0.0.1/",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "http://169.254.169.254/",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "http://198.18.0.118/",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "file:///etc/passwd",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "http://example.com:8080/",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "https://example.com/",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      },
+      {
+        "url": "https://www.iana.org/help/example-domains",
+        "httpStatus": 400,
+        "sanitizedMessage": "网页抓取失败：请检查 URL、公开访问权限、UTF-8 HTML 格式与大小。",
+        "noPersistenceChanges": true,
+        "before": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        },
+        "after": {
+          "postgres": {
+            "documents": 0,
+            "parse_tasks": 0,
+            "outbox": 0,
+            "receipts": 0,
+            "heads": 0
+          },
+          "mongo": {
+            "document_content": 0,
+            "document_assets": 0,
+            "document_evidence": 0,
+            "ingestion_chunks": 0,
+            "ingestion_embeddings": 0
+          },
+          "bucket": false,
+          "keys": [],
+          "elastic": {
+            "acceptance_documents": null,
+            "acceptance_chunks": null
+          },
+          "graph": 0
+        }
+      }
+    ],
+    "lifecycle": [],
+    "remaining": [
+      "normal-public-DNS lifecycle",
+      "public redirect lifecycle",
+      "empty/non-UTF8/oversize capture persistence negatives on a controlled public origin"
+    ],
+    "isolatedServicesRemoved": true
+  },
+  "validation": {
+    "api": 734,
+    "web": 256,
+    "ingestionTools": 45,
+    "retrievalTools": 49,
+    "apiWebCaptureUnit": 17,
+    "apiWebUnitTotal": 21,
+    "webTools": 12,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "r0Freeze": "protocol-verified",
+    "modelEvaluation": "not-run",
+    "productionReadiness": "not-verified"
+  },
+  "limitations": [
+    "No positive public lifecycle was run.",
+    "Response/redirect unit tests use mocked transport.",
+    "Empty isolated-store counts do not verify existing document contents.",
+    "No global DNS/proxy/policy changes; G2 remains open."
+  ]
+}
