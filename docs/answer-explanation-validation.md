@@ -2,6 +2,8 @@
 
 日期：2026-11-30。PR [#16](https://github.com/Huuyii-sleeping/KnowBase/pull/16) 与 [#17](https://github.com/Huuyii-sleeping/KnowBase/pull/17) 已依次合入 main，提交分别为 `d4f7cbe`、`f5c79cf`；main `f5c79cf` 的 CI 已通过。本文后续候选基于该 main，**尚未合入，也未部署生产**。
 
+后续服务已恢复，新增仅使用 Flash、受预算保护的验证；最新结果和当前候选状态以[Flash专项报告](answer-explanation-flash-validation.md)为准。下文保留当时 Pro 候选、超时和402历史，不覆盖原结论。
+
 ## 缺陷属于生成层
 
 问题“局部台账合计能否替代项目批准预算？”的原因和禁止结论在同一条原文中，保存、分块及召回均保留，且在实际 Prompt 的 S1。原文为“此表只记录两类局部费用，非项目完整预算分解，不得用明细合计替代批准总预算。”

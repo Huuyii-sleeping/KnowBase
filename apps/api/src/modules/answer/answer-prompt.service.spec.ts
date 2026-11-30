@@ -9,13 +9,18 @@ describe('AnswerPromptService', () => {
     );
     expect(prompt).toContain('对应具体数字、单位和正负号');
     expect(prompt).toContain('原文明示的生效日期');
-    expect(prompt).toContain('未批准项目说明金额及不得并入的批准总额');
+    expect(prompt).toContain(
+      '未批准项目在text同时写出未批准金额和当前批准总额',
+    );
     expect(prompt).toContain('也不添加原文未记载的原因');
     expect(prompt).toContain(
       '在同一项text中接着说明原文明示的直接理由及适用条件',
     );
     expect(prompt).toContain('不能仅放进quote而不回答');
     expect(prompt).toContain('缺少附加解释不能编造');
+    expect(prompt).toContain('条件清单不能代替直接原因');
+    expect(prompt).toContain('不只列出还需做什么');
+    expect(prompt).toContain('不得用“不能保证”加现行值作为answered');
     expect(prompt).toContain('用户明确只要“能/不能”等简答时');
     expect(prompt).not.toContain('另写一个 claim');
     expect(prompt).toContain('直接结论及问题需要的依据和条件');

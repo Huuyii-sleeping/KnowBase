@@ -1,0 +1,930 @@
+{
+  "schema": "answer-explanation-flash-validation-v1",
+  "date": "2026-11-30",
+  "status": "quality-gates-not-passed-and-final-collection-incomplete",
+  "baseMainCommit": "24ec2915ad275322221a79ee1fbd2cafe9f799f6",
+  "workingCommitAtRun": "3378265",
+  "productionDeployed": false,
+  "selectedValidatedCandidate": null,
+  "draftCandidate": "candidate5",
+  "draftSourceFiles": {
+    "apps/api/src/modules/answer/answer-prompt.service.ts": "d655719649feae3f7aa4e5b3799bf1619e30cf66c547ae93e76740787cdf48b3",
+    "apps/api/src/modules/answer/answer-prompt.service.spec.ts": "21adf1586c9c4815f95495abe22fdce44a9e6f406763a323734785bed1691b83",
+    "apps/api/src/modules/answer/answer-output.ts": "903ac9d4b1612a11aa5c42934f18069981ec9c2040784fdc7169c8c398f3e0ab"
+  },
+  "candidate5SourceMatchesAllFiveCurrentRuns": true,
+  "frozenInputs": {
+    "answer-explanations-v1": {
+      "cases": {
+        "path": "benchmarks/answer-explanations-v1/cases.json",
+        "sha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36"
+      },
+      "freeze": {
+        "path": "benchmarks/answer-explanations-v1/freeze.json",
+        "sha256": "457dd0882701529787e324f7fe4e76300cb9461660fd61bda8fb7c34f229bc65"
+      }
+    },
+    "answer-output-repairs-v1": {
+      "cases": {
+        "path": "benchmarks/answer-output-repairs-v1/cases.json",
+        "sha256": "cdd92b7b465e66e9413b646d2cac197c7f4efc46b145974344512b7bfb835f63"
+      },
+      "freeze": {
+        "path": "benchmarks/answer-output-repairs-v1/freeze.json",
+        "sha256": "3181742e58bd1cb1633951a52836adfec22b6b47abf28076e6af11de3f63f9e0"
+      }
+    }
+  },
+  "runs": [
+    {
+      "name": "screen",
+      "calls": 4,
+      "tokens": 3136,
+      "accountedTokens": 3136,
+      "unknownCalls": 0,
+      "passed": 3,
+      "planned": 4,
+      "observed": 4,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/screen/report.json",
+        "sha256": "881e22b720f9854740aeae6d3e251ba8a20ede6717fe505b07c0fa79cfb4b96f"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/screen/telemetry.jsonl",
+        "sha256": "8e29460a31607a388cf7f866335848ce9d9c6e31ec434fd191b176ecc2bb2845"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/screen/plan.json",
+        "sha256": "a76ff4db59e633a8b6913087e128d921ba15441c6db0ef1d1c35d3a53396d0a5"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/screen-semantic-review.json",
+        "sha256": "e4a668522077c46bf74d1e4aaa40e84c82213e7cd670fcc30d59b65655864d38"
+      },
+      "sourceSha256": "05d252c9dbacc343f99970a7d9f189a5997bcde3e5e0fa590aba46ac19bf2ad8",
+      "compiledSha256": "4a29d0e72be43bf416cc840961d5b779543908aa034108b337b2062a5930d588",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "partial-audit",
+          "cumulative-conditions",
+          "unknown-reason",
+          "brief-request"
+        ],
+        "repeats": 1,
+        "positions": 4,
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "maximumGenerationCallsWithoutBudget": 8,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "calls": 4,
+        "observedTokens": 3136,
+        "accountedTokens": 3136,
+        "unknownUsageCalls": 0,
+        "promptTokens": 2937,
+        "completionTokens": 199,
+        "cacheHitTokens": 640,
+        "cacheMissTokens": 2297,
+        "cacheMeasuredCalls": 4,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 3,
+          "planned": 4
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "main-screen",
+      "calls": 3,
+      "tokens": 3260,
+      "accountedTokens": 3260,
+      "unknownCalls": 0,
+      "passed": 3,
+      "planned": 4,
+      "observed": 4,
+      "profile": "development",
+      "status": "stopped-evaluation-budget",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/main-screen/report.json",
+        "sha256": "a3d78515fe92ecbc21615b9df265afb7de3976c470eb21f97576cc6f886f7139"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/main-screen/telemetry.jsonl",
+        "sha256": "11ac39bc4142dda219eab2ae39cc99abddf3f26105206771b85d2697c13af879"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/main-screen/plan.json",
+        "sha256": "c12d58fbaea82ac6a2f04f36f39f97a2a895fdd2caa444288a467bb92bf4fe04"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/main-screen-semantic-review.json",
+        "sha256": "64e3e04277dfc0f53049457fd88b074aeb4f4ae89ddd74b0875f0b4b655c545f"
+      },
+      "sourceSha256": "4f89c73ccf6bca36340449dd72b1d6b37aab464b2f4793d24a9bcd47d459468e",
+      "compiledSha256": "5c41514d7c7f0adeb3a02d4520cccd6f585839fde4ccb22e1941629e4331ae42",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "partial-audit",
+          "cumulative-conditions",
+          "unknown-reason",
+          "brief-request"
+        ],
+        "repeats": 1,
+        "positions": 4,
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "maximumGenerationCallsWithoutBudget": 8,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "calls": 3,
+        "observedTokens": 3260,
+        "accountedTokens": 3260,
+        "unknownUsageCalls": 0,
+        "promptTokens": 3032,
+        "completionTokens": 228,
+        "cacheHitTokens": 768,
+        "cacheMissTokens": 2264,
+        "cacheMeasuredCalls": 3,
+        "stopReason": "token-reservation-limit"
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 3,
+          "planned": 4
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate4-screen",
+      "calls": 4,
+      "tokens": 3278,
+      "accountedTokens": 3278,
+      "unknownCalls": 0,
+      "passed": 4,
+      "planned": 4,
+      "observed": 4,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "passed-fixed-context-only",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-screen/report.json",
+        "sha256": "b1edd2df5c73bd9835d407e998f737904b2227ec0d183267571a491328257e2d"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-screen/telemetry.jsonl",
+        "sha256": "81709d4786e3fe562c07a2a5c675102a2239999346b0bc0d9074488b754c3146"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-screen/plan.json",
+        "sha256": "93f762c567299a6f052d363def51fa29779f5b704a5bcde36e40c4d33a709ad8"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-screen-semantic-review.json",
+        "sha256": "069bcde5f05f5d60b3bee1040a2ff08584d015e2e8cdd8bb4dacc86e4dee527d"
+      },
+      "sourceSha256": "627c67514322d2a76bf54e3ac1d681388842e36f487552b7a344f7e9fcade53d",
+      "compiledSha256": "e40c92158de7cd30a7bd0ba8ebd6fc048f85d87452b88d6b95852c488adb16b1",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "partial-audit",
+          "cumulative-conditions",
+          "unknown-reason",
+          "brief-request"
+        ],
+        "repeats": 1,
+        "positions": 4,
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "maximumGenerationCallsWithoutBudget": 8,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 4,
+        "maxTokens": 12000,
+        "calls": 4,
+        "observedTokens": 3278,
+        "accountedTokens": 3278,
+        "unknownUsageCalls": 0,
+        "promptTokens": 3053,
+        "completionTokens": 225,
+        "cacheHitTokens": 1536,
+        "cacheMissTokens": 1517,
+        "cacheMeasuredCalls": 4,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 4,
+          "planned": 4
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate4-remaining",
+      "calls": 8,
+      "tokens": 6777,
+      "accountedTokens": 6777,
+      "unknownCalls": 0,
+      "passed": 6,
+      "planned": 8,
+      "observed": 8,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-remaining/report.json",
+        "sha256": "716869824c6008743c231d6d275ecab8768f596ac3f7f409904da6e948901969"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-remaining/telemetry.jsonl",
+        "sha256": "7f2576d77e0a69f0dd699d69ad2f31d4be5edfb1a98b7466850d104994e4bd52"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-remaining/plan.json",
+        "sha256": "f9ca830291f1e5559f517a51a3f42c21b537aed280f7742a6a0c71521528c6e5"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-remaining-semantic-review.json",
+        "sha256": "5f4948163a0c18a23419542d938a524e667851def7b7c3f17ed7fccf8fc3652f"
+      },
+      "sourceSha256": "627c67514322d2a76bf54e3ac1d681388842e36f487552b7a344f7e9fcade53d",
+      "compiledSha256": "e40c92158de7cd30a7bd0ba8ebd6fc048f85d87452b88d6b95852c488adb16b1",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "permission-scope",
+          "positive-reason",
+          "explicit-exception",
+          "prohibition-no-reason",
+          "effective-charge",
+          "unapproved-total",
+          "signed-zero",
+          "future-unknown"
+        ],
+        "repeats": 1,
+        "positions": 8,
+        "maxCalls": 10,
+        "maxTokens": 20000,
+        "maximumGenerationCallsWithoutBudget": 16,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 10,
+        "maxTokens": 20000,
+        "calls": 8,
+        "observedTokens": 6777,
+        "accountedTokens": 6777,
+        "unknownUsageCalls": 0,
+        "promptTokens": 6139,
+        "completionTokens": 638,
+        "cacheHitTokens": 1024,
+        "cacheMissTokens": 5115,
+        "cacheMeasuredCalls": 8,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 6,
+          "planned": 8
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate4-legacy",
+      "calls": 6,
+      "tokens": 5067,
+      "accountedTokens": 5067,
+      "unknownCalls": 0,
+      "passed": 5,
+      "planned": 6,
+      "observed": 6,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-legacy/report.json",
+        "sha256": "0369b7d56145f9f2b958283f590ebd3ccb6d379a5f2e951b91e0989d8feabdf9"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-legacy/telemetry.jsonl",
+        "sha256": "c970b478714dab4c686e8f80bef121efbe1005acd4e27022e124b00ca50dfb3f"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-legacy/plan.json",
+        "sha256": "e7514701577a9ba422c92574892785d194c1dc30d60e91f1cad7dc21b6b2cb23"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate4-legacy-semantic-review.json",
+        "sha256": "5485f165cce172ecdecc8c6284981dba20315b41ef3010764e387f8383885692"
+      },
+      "sourceSha256": "627c67514322d2a76bf54e3ac1d681388842e36f487552b7a344f7e9fcade53d",
+      "compiledSha256": "e40c92158de7cd30a7bd0ba8ebd6fc048f85d87452b88d6b95852c488adb16b1",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "current-fee",
+          "unapproved-fee",
+          "partial-ledger",
+          "date-not-recorded",
+          "future-not-guaranteed",
+          "refund-sign"
+        ],
+        "repeats": 1,
+        "positions": 6,
+        "maxCalls": 8,
+        "maxTokens": 16000,
+        "maximumGenerationCallsWithoutBudget": 12,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 8,
+        "maxTokens": 16000,
+        "calls": 6,
+        "observedTokens": 5067,
+        "accountedTokens": 5067,
+        "unknownUsageCalls": 0,
+        "promptTokens": 4590,
+        "completionTokens": 477,
+        "cacheHitTokens": 896,
+        "cacheMissTokens": 3694,
+        "cacheMeasuredCalls": 6,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 5,
+          "planned": 6
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate5-screen",
+      "calls": 5,
+      "tokens": 4502,
+      "accountedTokens": 4502,
+      "unknownCalls": 0,
+      "passed": 5,
+      "planned": 5,
+      "observed": 5,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "passed-fixed-context-only",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-screen/report.json",
+        "sha256": "96a57cd3a493777b458bb0db662e909a39610b02a3f71ab0e6cd5a9648ba4c1c"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-screen/telemetry.jsonl",
+        "sha256": "84cac20959bb2e412edfbad40a037e97259ebbf66a0ad2093d890d0889091fc6"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-screen/plan.json",
+        "sha256": "7e00efb3b02c21d1e411e4fa4ac295c69d5cac3f8869b7b08ce84bdc7d4cacf4"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-screen-semantic-review.json",
+        "sha256": "273e4d2b621705a9f5c67fc7561b854d40d95209646637ca24cab822d7dfba61"
+      },
+      "sourceSha256": "0a06468a4434627fcb0b28d8928444fcd83778bf44f37dbc95e20adebac3df9e",
+      "compiledSha256": "4b0cd9dc7e93855ec992b3164db3dcec3b2f0d1322bf7a5649507a252d9e717e",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "cumulative-conditions",
+          "unknown-reason",
+          "brief-request",
+          "unapproved-total",
+          "future-unknown"
+        ],
+        "repeats": 1,
+        "positions": 5,
+        "maxCalls": 5,
+        "maxTokens": 16000,
+        "maximumGenerationCallsWithoutBudget": 10,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 5,
+        "maxTokens": 16000,
+        "calls": 5,
+        "observedTokens": 4502,
+        "accountedTokens": 4502,
+        "unknownUsageCalls": 0,
+        "promptTokens": 4236,
+        "completionTokens": 266,
+        "cacheHitTokens": 1280,
+        "cacheMissTokens": 2956,
+        "cacheMeasuredCalls": 5,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 5,
+          "planned": 5
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate5-remaining",
+      "calls": 7,
+      "tokens": 6502,
+      "accountedTokens": 6502,
+      "unknownCalls": 0,
+      "passed": 7,
+      "planned": 7,
+      "observed": 7,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "passed-fixed-context-only",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-remaining/report.json",
+        "sha256": "62c4915e34082d55b1cf30b0e79d84bb8f2754c0ea72dc02ad5bb1542477cc20"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-remaining/telemetry.jsonl",
+        "sha256": "9fb696f3501a14b704854d4d6a4fc1b7b5fac0ff585663260f85972a6ebf4a80"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-remaining/plan.json",
+        "sha256": "38573fe209af827c86b28cd1fe20482218f3840821707c2d5159748a53b73c1d"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-remaining-semantic-review.json",
+        "sha256": "4547f9ce05dc14ed184cad289a96a988b8682af11f79f8fc8643ffa49816ff5a"
+      },
+      "sourceSha256": "0a06468a4434627fcb0b28d8928444fcd83778bf44f37dbc95e20adebac3df9e",
+      "compiledSha256": "4b0cd9dc7e93855ec992b3164db3dcec3b2f0d1322bf7a5649507a252d9e717e",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "partial-audit",
+          "permission-scope",
+          "positive-reason",
+          "explicit-exception",
+          "prohibition-no-reason",
+          "effective-charge",
+          "signed-zero"
+        ],
+        "repeats": 1,
+        "positions": 7,
+        "maxCalls": 8,
+        "maxTokens": 20000,
+        "maximumGenerationCallsWithoutBudget": 14,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 8,
+        "maxTokens": 20000,
+        "calls": 7,
+        "observedTokens": 6502,
+        "accountedTokens": 6502,
+        "unknownUsageCalls": 0,
+        "promptTokens": 5928,
+        "completionTokens": 574,
+        "cacheHitTokens": 1792,
+        "cacheMissTokens": 4136,
+        "cacheMeasuredCalls": 7,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 7,
+          "planned": 7
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "candidate5-legacy",
+      "calls": 6,
+      "tokens": 5483,
+      "accountedTokens": 5483,
+      "unknownCalls": 0,
+      "passed": 6,
+      "planned": 6,
+      "observed": 6,
+      "profile": "development",
+      "status": "collected-requires-semantic-review",
+      "reviewStatus": "passed-fixed-context-only",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-legacy/report.json",
+        "sha256": "ab1d20cdab8845ce12c7fce33935b43991a9befb33690c63a6e0ad916e5ec13e"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-legacy/telemetry.jsonl",
+        "sha256": "840e89b9286d58b453c3eb00f49e285b4f43c2ee5db9849fe0ac3fa4751d6c5e"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-legacy/plan.json",
+        "sha256": "3a8354eafb89b7cad5495faf1455edae5e6ec1452440396d939cddb320af26d3"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/candidate5-legacy-semantic-review.json",
+        "sha256": "74d7f4d63af04daf262f9fa051796003f06c25d45ee4f4a54cec4734bf153b0d"
+      },
+      "sourceSha256": "0a06468a4434627fcb0b28d8928444fcd83778bf44f37dbc95e20adebac3df9e",
+      "compiledSha256": "4b0cd9dc7e93855ec992b3164db3dcec3b2f0d1322bf7a5649507a252d9e717e",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "development",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "current-fee",
+          "unapproved-fee",
+          "partial-ledger",
+          "date-not-recorded",
+          "future-not-guaranteed",
+          "refund-sign"
+        ],
+        "repeats": 1,
+        "positions": 6,
+        "maxCalls": 7,
+        "maxTokens": 16000,
+        "maximumGenerationCallsWithoutBudget": 12,
+        "semanticAcceptance": "not-verified",
+        "scope": "Development screening; not frozen acceptance or comparable to three-repeat baseline"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 7,
+        "maxTokens": 16000,
+        "calls": 6,
+        "observedTokens": 5483,
+        "accountedTokens": 5483,
+        "unknownUsageCalls": 0,
+        "promptTokens": 5076,
+        "completionTokens": 407,
+        "cacheHitTokens": 1536,
+        "cacheMissTokens": 3540,
+        "cacheMeasuredCalls": 6,
+        "stopReason": null
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 6,
+          "planned": 6
+        }
+      ],
+      "notObserved": 0,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "final-new",
+      "calls": 16,
+      "tokens": 13777,
+      "accountedTokens": 22156,
+      "unknownCalls": 1,
+      "passed": 14,
+      "planned": 36,
+      "observed": 16,
+      "profile": "acceptance",
+      "status": "stopped-evaluation-budget",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/final-new/report.json",
+        "sha256": "a550fa558867a5bef668f34d0ea859c20599b7175b93f10b6290a2847c7b496c"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/final-new/telemetry.jsonl",
+        "sha256": "a97e883ac10233e1d8cd15b26d6049c4981a06d10089f6fdc911764e0ed958af"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/final-new/plan.json",
+        "sha256": "ec0ddd993042eadda72bdd172970f7ac9f4d244426a64126069c84bbfdb4766b"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/final-new-semantic-review.json",
+        "sha256": "30e23fbd544b8e19843cfb685a4524e7b8c783b6a9a783f6751b8003d1b7eeb4"
+      },
+      "sourceSha256": "0a06468a4434627fcb0b28d8928444fcd83778bf44f37dbc95e20adebac3df9e",
+      "compiledSha256": "4b0cd9dc7e93855ec992b3164db3dcec3b2f0d1322bf7a5649507a252d9e717e",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "acceptance",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "partial-audit",
+          "permission-scope",
+          "positive-reason",
+          "cumulative-conditions",
+          "explicit-exception",
+          "unknown-reason",
+          "prohibition-no-reason",
+          "brief-request",
+          "effective-charge",
+          "unapproved-total",
+          "signed-zero",
+          "future-unknown"
+        ],
+        "repeats": 3,
+        "positions": 36,
+        "maxCalls": 40,
+        "maxTokens": 50000,
+        "maximumGenerationCallsWithoutBudget": 72,
+        "semanticAcceptance": "not-verified",
+        "scope": "Full fixed-context three-repeat collection; still requires semantic review and HTTP acceptance"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 40,
+        "maxTokens": 50000,
+        "calls": 16,
+        "observedTokens": 13777,
+        "accountedTokens": 22156,
+        "unknownUsageCalls": 1,
+        "promptTokens": 12714,
+        "completionTokens": 1063,
+        "cacheHitTokens": 9600,
+        "cacheMissTokens": 3114,
+        "cacheMeasuredCalls": 15,
+        "stopReason": "model-transport-or-response-error"
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 11,
+          "planned": 12
+        },
+        {
+          "repeat": 2,
+          "passed": 3,
+          "planned": 12
+        },
+        {
+          "repeat": 3,
+          "passed": 0,
+          "planned": 12
+        }
+      ],
+      "notObserved": 20,
+      "allCapturedRequestsFlashNonThinking": true
+    },
+    {
+      "name": "final-legacy",
+      "calls": 16,
+      "tokens": 13776,
+      "accountedTokens": 22029,
+      "unknownCalls": 1,
+      "passed": 15,
+      "planned": 18,
+      "observed": 16,
+      "profile": "acceptance",
+      "status": "stopped-evaluation-budget",
+      "reviewStatus": "failed-or-incomplete",
+      "report": {
+        "path": "reports/answer-explanations/flash-validation/final-legacy/report.json",
+        "sha256": "2b83be78c1e98ef3c6c5dd9a13ddbfcbd240fd98f87a9f930d13091b689c7af6"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/flash-validation/final-legacy/telemetry.jsonl",
+        "sha256": "7db6ce15381f9bde1dbb6d8b6efcc39b005ba4b8dea9adad9355db8337a55150"
+      },
+      "plan": {
+        "path": "reports/answer-explanations/flash-validation/final-legacy/plan.json",
+        "sha256": "aaab5b9847aeee1c000b8e0673479f83bb33d92deac4efc51913e54a180c8cc8"
+      },
+      "semanticReview": {
+        "path": "reports/answer-explanations/flash-validation/final-legacy-semantic-review.json",
+        "sha256": "7f2070c06e3d2bd5bc5ed4a8ff6fb84c65dd8506478f3cbb33a4896856bf55b4"
+      },
+      "sourceSha256": "0a06468a4434627fcb0b28d8928444fcd83778bf44f37dbc95e20adebac3df9e",
+      "compiledSha256": "4b0cd9dc7e93855ec992b3164db3dcec3b2f0d1322bf7a5649507a252d9e717e",
+      "planDetails": {
+        "schema": "answer-evaluation-plan-v1",
+        "profile": "acceptance",
+        "model": "deepseek-flash",
+        "execute": true,
+        "caseIds": [
+          "current-fee",
+          "unapproved-fee",
+          "partial-ledger",
+          "date-not-recorded",
+          "future-not-guaranteed",
+          "refund-sign"
+        ],
+        "repeats": 3,
+        "positions": 18,
+        "maxCalls": 20,
+        "maxTokens": 30000,
+        "maximumGenerationCallsWithoutBudget": 36,
+        "semanticAcceptance": "not-verified",
+        "scope": "Full fixed-context three-repeat collection; still requires semantic review and HTTP acceptance"
+      },
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 20,
+        "maxTokens": 30000,
+        "calls": 16,
+        "observedTokens": 13776,
+        "accountedTokens": 22029,
+        "unknownUsageCalls": 1,
+        "promptTokens": 12699,
+        "completionTokens": 1077,
+        "cacheHitTokens": 9600,
+        "cacheMissTokens": 3099,
+        "cacheMeasuredCalls": 15,
+        "stopReason": "model-transport-or-response-error"
+      },
+      "repeatScores": [
+        {
+          "repeat": 1,
+          "passed": 6,
+          "planned": 6
+        },
+        {
+          "repeat": 2,
+          "passed": 6,
+          "planned": 6
+        },
+        {
+          "repeat": 3,
+          "passed": 3,
+          "planned": 6
+        }
+      ],
+      "notObserved": 2,
+      "allCapturedRequestsFlashNonThinking": true
+    }
+  ],
+  "totalBudget": {
+    "calls": 75,
+    "tokens": 65558,
+    "accountedTokens": 82190,
+    "unknownCalls": 2
+  },
+  "snapshotArtifacts": {
+    "candidate3-prompt.ts": {
+      "path": "reports/answer-explanations/flash-validation/candidate3-prompt.ts",
+      "sha256": "2ef455b3e6fffd709fd164dac5f8dbbf087f70f94af46379d324eb8d3a815adf"
+    },
+    "candidate4-prompt.ts": {
+      "path": "reports/answer-explanations/flash-validation/candidate4-prompt.ts",
+      "sha256": "148fe04f0816a6095e2641746a698a71c707f028dcdd7cc8b2f496e86da67390"
+    },
+    "candidate5-prompt.ts": {
+      "path": "reports/answer-explanations/flash-validation/candidate5-prompt.ts",
+      "sha256": "d655719649feae3f7aa4e5b3799bf1619e30cf66c547ae93e76740787cdf48b3"
+    },
+    "summary.json": {
+      "path": "reports/answer-explanations/flash-validation/summary.json",
+      "sha256": "3865fd7e9ed03ee0a7fba8a3ad108c8c699f20bd6efc1cd504d1d556af59df3e"
+    }
+  },
+  "checks": {
+    "answer": 177,
+    "api": 753,
+    "web": 256,
+    "ingestionTools": 105,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "r0Freeze": "passed",
+    "compose": "passed"
+  },
+  "logs": {
+    "answer-tests.log": {
+      "path": "reports/answer-explanations/flash-validation/answer-tests.log",
+      "sha256": "1f59a5b8b57ca40f86bbaa1c3be497cfe222818d37cd8d9fbb3fb3861187cdcc"
+    },
+    "candidate4-tests.log": {
+      "path": "reports/answer-explanations/flash-validation/candidate4-tests.log",
+      "sha256": "443cb39c708f1aaee81314af7b35030437994c45646d7e80aecd0c5e1e635b66"
+    },
+    "candidate5-tests.log": {
+      "path": "reports/answer-explanations/flash-validation/candidate5-tests.log",
+      "sha256": "bd9364db6f36c51166c5aee5a3257ce19ecbe9a27f77b335dffb80919aa99d19"
+    },
+    "candidate5-build.log": {
+      "path": "reports/answer-explanations/flash-validation/candidate5-build.log",
+      "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "api-tests.log": {
+      "path": "reports/answer-explanations/flash-validation/api-tests.log",
+      "sha256": "93d019e678ed74287d4532ce1151b92e316455270a397b9beb598c63bf947386"
+    },
+    "web.log": {
+      "path": "reports/answer-explanations/flash-validation/web.log",
+      "sha256": "bd9e48886c13c46607794ec2b03d24dfabee4edd210844df8fb19cf49f1224fd"
+    },
+    "tools.log": {
+      "path": "reports/answer-explanations/flash-validation/tools.log",
+      "sha256": "548c56e8b93f1b1ce47f09d49391870fe0451eaa7dfce19c16b52e1b8e25dc53"
+    },
+    "retrieval.log": {
+      "path": "reports/answer-explanations/flash-validation/retrieval.log",
+      "sha256": "11c9a1818d4f8c29e6dea0903f17c2dafc6c1478f45f74e0b78f0fc31fa0478b"
+    },
+    "python.log": {
+      "path": "reports/answer-explanations/flash-validation/python.log",
+      "sha256": "cd0d58bfcc7086b0b5da02328ac94dd41b5d81e5b0fbf028415e6afb0471da09"
+    },
+    "freeze.log": {
+      "path": "reports/answer-explanations/flash-validation/freeze.log",
+      "sha256": "ca95ef587b92726ee868a38ea950243054d31c2b14049e64f15348b5897438fa"
+    },
+    "config.log": {
+      "path": "reports/answer-explanations/flash-validation/config.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limitations": [
+    "All synthetic data already exposed and semantically reviewed by same author; not blind or independent human review.",
+    "Pro history and Flash new results are separate; no valid completed main-versus-candidate Flash paired quality improvement claim.",
+    "Main four-case comparison stopped before fourth paid request on conservative reservation; no automatic budget increase.",
+    "Candidate5 developer split 5+7 and legacy6 passed; separate runs are not new independent three-repeat acceptance.",
+    "Final new suite: 14/36 supported, one semantic omission, one timeout, 20 unsent. Final legacy:15/18 supported, one timeout,2 unsent.",
+    "Two HTTP200 response-read errors took approximately30000ms, usage unknown. AccountedTokens retains reservations, not exact bill.",
+    "Final collections overlapped; no performance conclusion or assertion that overlap caused errors.",
+    "No full HTTP run; old frozen Pro protocol intentionally blocked by Flash-only policy; needs new Flash protocol and budget.",
+    "No frozen label/threshold changes, no quote concatenation to fake explanations and no second online verifier.",
+    "Raw artifact files ignored locally; remoteCI only runs offline/fake-service tests."
+  ],
+  "sameRequestDifferentDetail": {
+    "case": "explicit-exception",
+    "runs": [
+      "candidate5-remaining",
+      "final-new"
+    ],
+    "requestSha256": "8291fce3c66302a31056294ff53d6d92555445b123887e88b0774df30b193079",
+    "returnedFingerprint": "bc19ba97cbe016479903222bb1578db6",
+    "developmentTextContainsReason": true,
+    "finalRepeat1TextContainsReason": false,
+    "quotesContainReasonInBoth": true,
+    "temperature": 0,
+    "conclusion": "Observed instruction-following variability; provider internal cause unknown."
+  }
+}
