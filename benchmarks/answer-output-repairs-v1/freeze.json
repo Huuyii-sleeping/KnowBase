@@ -1,0 +1,6 @@
+{
+  "schema": "answer-crosscheck-freeze-v1",
+  "createdAt": "2026-11-29T14:45:52.398Z",
+  "casesSha256": "cdd92b7b465e66e9413b646d2cac197c7f4efc46b145974344512b7bfb835f63",
+  "exposure": "authored and inspected before completeness prompt implementation; not blind"
+}

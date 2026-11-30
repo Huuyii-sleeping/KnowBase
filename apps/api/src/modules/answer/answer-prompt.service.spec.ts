@@ -2,6 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { AnswerPromptService } from './answer-prompt.service';
 
 describe('AnswerPromptService', () => {
+  it('requires source-backed effective dates, explicit amounts and reasons without dataset-specific facts', () => {
+    const prompt = new AnswerPromptService().build(
+      '当前收费标准是什么？',
+      [],
+    );
+    expect(prompt).toContain('结论、对应数值与单位、适用条件');
+    expect(prompt).toContain('原文明示的生效日期');
+    expect(prompt).toContain('不得用“该金额”“建议费用”');
+    expect(prompt).toContain('未记载的日期、金额或原因不得补写');
+    expect(prompt).toContain('另写一个 claim 解释直接原因');
+
+    expect(prompt).toContain('引用明示各自主体职责的来源');
+    for (const gold of [
+      '264万元',
+      '9万元',
+      '2026-11-04',
+      '澜港',
+      '420元',
+      '青屿',
+    ])
+      expect(prompt).not.toContain(gold);
+  });
   it('builds a Chinese grounded prompt with stable source labels', () => {
     const prompt = new AnswerPromptService().build('如何搜索？', [
       {

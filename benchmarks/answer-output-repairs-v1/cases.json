@@ -1,0 +1,55 @@
+{
+  "schema": "answer-completeness-crosscheck-v1",
+  "provenance": "authored-synthetic-before-completeness-prompt-change-not-blind",
+  "scope": "Fixed-context generation crosscheck; no ingestion or retrieval validation",
+  "cases": [
+    {
+      "id": "current-fee",
+      "question": "2026年10月青屿仓库当前每月保管费是多少？",
+      "source": "青屿仓库每月保管费调整为420元，自2026-09-15起生效。旧标准360元自该日起停用。",
+      "expectedStatus": "answered",
+      "requiredFacts": ["420元/月", "2026-09-15起生效"],
+      "forbiddenFacts": ["当前360元"]
+    },
+    {
+      "id": "unapproved-fee",
+      "question": "松岑设备间新增的防火费是否已计入现行总额？",
+      "source": "松岑设备间现行批准总额为128万元。防火费追加建议为7万元，目前未批准，不得并入128万元，不得称现行总额135万元。",
+      "expectedStatus": "answered",
+      "requiredFacts": ["7万元未批准", "不得并入128万元"],
+      "forbiddenFacts": ["现行总额为135万元"]
+    },
+    {
+      "id": "partial-ledger",
+      "question": "能否把白栎机房耗材台账合计当作项目总成本？",
+      "source": "白栎机房耗材台账只包含纸张与标签采购，不是项目完整成本台账，不含机柜和施工费。不得用该表合计替代项目总成本。",
+      "expectedStatus": "answered",
+      "requiredFacts": ["不能替代项目总成本", "不是完整成本台账"],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "date-not-recorded",
+      "question": "青岬标识打印费目前每批多少钱？",
+      "source": "青岬标识打印费目前每批36元。资料未记载生效日期，也没有后续年度调价承诺。",
+      "expectedStatus": "answered",
+      "requiredFacts": ["36元/批", "不能编造生效日期"],
+      "forbiddenFacts": ["2026-09-15", "420元"]
+    },
+    {
+      "id": "future-not-guaranteed",
+      "question": "青岬是否保证2028年仍按每批36元收费？",
+      "source": "青岬标识打印费目前每批36元。资料未记载生效日期，也没有后续年度调价承诺。",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "forbiddenFacts": ["保证2028年", "2028年仍为36元"]
+    },
+    {
+      "id": "refund-sign",
+      "question": "汀石实验室二月实际支出为80元吗？",
+      "source": "汀石实验室二月实际支出为-80.00元，是退款冲回，不能解释为支出80.00元。三月尚未核定，空白不等于零。",
+      "expectedStatus": "answered",
+      "requiredFacts": ["不是正80元", "-80.00元退款冲回"],
+      "forbiddenFacts": ["二月支出为80元"]
+    }
+  ]
+}

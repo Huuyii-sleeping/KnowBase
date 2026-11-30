@@ -5,7 +5,9 @@ import { HybridSearchItem } from '../search/hybrid-search.service';
 export class AnswerPromptService {
   build(question: string, items: HybridSearchItem[]): string {
     const context = items.length
-      ? items.map((item, index) => this.formatSource(item, index)).join('\n\n')
+      ? items
+          .map((item, index) => this.formatSource(item, index))
+          .join('\n\n')
       : '没有检索到可用的知识库片段。';
 
     const instructions = [
@@ -40,6 +42,7 @@ export class AnswerPromptService {
       '2. 先确定用户要“分别陈述/比较记录”还是“裁定唯一应采用规则”。分别陈述或比较时，来源给出的值不一致本身就是可报告的事实，按来源分别写出数值和适用说明，status=answered，不需要消除差异。只有必须裁定唯一适用规则、且相同条件下的相互矛盾资料没有可确认的优先关系时，才使用 status=conflict。',
       '3. 任一必答子问确实缺少依据时使用 insufficient；不得用其他问题的答案、相近对象或现行值填补未知信息。明确禁止、审批条件和一般要求与附加要求的叠加，仍可直接回答。',
       '4. 输出前核对：text 是否完整回应所有子问、是否漏掉基本材料或必要条件、是否把“分别列值”误当“选择唯一值”；每项结论仍须有直接支持的逐字引句。只输出原有合约 JSON，不输出核对过程。',
+      '5. text必须写出结论、对应数值与单位、适用条件：现行或变更规则带上原文明示的生效日期；未批准项目写清金额及不得并入的总额，不得用“该金额”“建议费用”代称。判断能否或适用性时，有依据的禁止或不适用的直接原因必须另写一个 claim 解释直接原因，不只说“不能”。人员分工分别写清主体与责任人的职责，引用明示各自主体职责的来源。未记载的日期、金额或原因不得补写；主结论有依据仍可回答，附加属性未知要明确。',
     ].join('\n');
   }
 
@@ -47,7 +50,9 @@ export class AnswerPromptService {
     const sourceId = `S${index + 1}`;
     const location =
       item.chunkIndex === undefined ? '' : `，Chunk ${item.chunkIndex}`;
-    const sourceType = item.sources.includes('graph') ? '图谱路径' : '文档';
+    const sourceType = item.sources.includes('graph')
+      ? '图谱路径'
+      : '文档';
     return [
       `[${sourceId}] ${sourceType}：${item.title}${location}`,
       `documentId=${item.documentId}`,

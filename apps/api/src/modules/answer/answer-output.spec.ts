@@ -15,6 +15,87 @@ const encode = (claims: unknown[] = [claim], status = 'answered') =>
   JSON.stringify({ status, claims });
 
 describe('structured answer output', () => {
+  it('accepts a complete JSON wrapper when the closing fence immediately follows the object', () => {
+    expect(
+      parseAnswerOutput(`\`\`\`json\n${encode()}\`\`\``, items),
+    ).toEqual(parseAnswerOutput(encode(), items));
+  });
+  it.each(['json', 'JSON', ''])(
+    'accepts one complete %s fence around the same validated contract',
+    (language) => {
+      const wrapped = ` \n\`\`\`${language}\r\n${encode()}\r\n\`\`\`\n `;
+      expect(parseAnswerOutput(wrapped, items)).toEqual(
+        parseAnswerOutput(encode(), items),
+      );
+    },
+  );
+  it.each(['insufficient', 'conflict'])(
+    'preserves fenced %s without turning it into an answer',
+    (status) => {
+      expect(
+        parseAnswerOutput(
+          `\`\`\`json\n${encode([], status)}\n\`\`\``,
+          items,
+        ),
+      ).toEqual(parseAnswerOutput(encode([], status), items));
+    },
+  );
+  it.each([
+    (value: string) => `说明\n\`\`\`json\n${value}\n\`\`\``,
+    (value: string) => `\`\`\`json\n${value}\n\`\`\`\n说明`,
+    (value: string) =>
+      `\`\`\`json\n${value}\n\`\`\`\n\`\`\`json\n${value}\n\`\`\``,
+    (value: string) => `\`\`\`javascript\n${value}\n\`\`\``,
+    (value: string) => `~~~json\n${value}\n~~~`,
+    (value: string) => `\`\`\`\`json\n${value}\n\`\`\`\``,
+    (value: string) => `\`\`\`json ${value}\`\`\``,
+    (value: string) => `\`\`\`json\n${value}`,
+    (value: string) => `\`\`\`json\n${value}\n${value}\n\`\`\``,
+  ])(
+    'never extracts a contract from surrounding prose, ambiguous or malformed fences',
+    (wrap) => {
+      expect(parseAnswerOutput(wrap(encode()), items)).toBeNull();
+    },
+  );
+  it('keeps provenance, schema and total output limits for fenced contracts', () => {
+    for (const value of [
+      encode([
+        {
+          ...claim,
+          evidence: [{ sourceId: 'S9', quote: '甲组月费为310元。' }],
+        },
+      ]),
+      encode([
+        { ...claim, evidence: [{ sourceId: 'S1', quote: '伪造引句' }] },
+      ]),
+      JSON.stringify({ status: 'answered', claims: [claim], extra: true }),
+      encode([claim], 'insufficient'),
+    ])
+      expect(
+        parseAnswerOutput(`\`\`\`json\n${value}\n\`\`\``, items),
+      ).toBeNull();
+    expect(
+      parseAnswerOutput(
+        `\`\`\`json\n${encode()}${' '.repeat(65536)}\n\`\`\``,
+        items,
+      ),
+    ).toBeNull();
+    // Fence-looking text inside a JSON string is data and must remain byte-for-byte.
+    const quoted = source('x', '原文含```json标记。');
+    const value = JSON.stringify({
+      status: 'answered',
+      claims: [
+        {
+          text: '原文含标记。',
+          evidence: [{ sourceId: 'S1', quote: quoted.content }],
+        },
+      ],
+    });
+    expect(
+      parseAnswerOutput(`\`\`\`json\n${value}\n\`\`\``, [quoted])
+        ?.claims[0].evidence[0].quote,
+    ).toBe(quoted.content);
+  });
   it('allows distinct noncontiguous quotes from the same source for one conclusion', () => {
     const value = encode([
       {
@@ -64,7 +145,11 @@ describe('structured answer output', () => {
     '{}',
     encode([], 'answered'),
     encode([claim], 'refusal'),
-    JSON.stringify({ status: 'answered', claims: [claim], answer: 'draft' }),
+    JSON.stringify({
+      status: 'answered',
+      claims: [claim],
+      answer: 'draft',
+    }),
   ])('rejects invalid or ambiguous contracts: %s', (value) => {
     expect(parseAnswerOutput(value, items)).toBeNull();
   });
@@ -73,9 +158,18 @@ describe('structured answer output', () => {
     { ...claim, text: '？？？' },
     { ...claim, text: '来源 [S1]' },
     { ...claim, evidence: [] },
-    { ...claim, evidence: [{ sourceId: 'S9', quote: '甲组月费为310元。' }] },
-    { ...claim, evidence: [{ sourceId: 'S01', quote: '甲组月费为310元。' }] },
-    { ...claim, evidence: [{ sourceId: 'S2', quote: '甲组月费为310元。' }] },
+    {
+      ...claim,
+      evidence: [{ sourceId: 'S9', quote: '甲组月费为310元。' }],
+    },
+    {
+      ...claim,
+      evidence: [{ sourceId: 'S01', quote: '甲组月费为310元。' }],
+    },
+    {
+      ...claim,
+      evidence: [{ sourceId: 'S2', quote: '甲组月费为310元。' }],
+    },
     { ...claim, evidence: [{ sourceId: 'S1', quote: '甲组月费为…' }] },
     { ...claim, evidence: [{ sourceId: 'S1', quote: ' ' }] },
     { ...claim, evidence: [claim.evidence[0], claim.evidence[0]] },
@@ -95,10 +189,16 @@ describe('structured answer output', () => {
   it('bounds the output and each claim without truncating or repairing quotes', () => {
     expect(parseAnswerOutput(' '.repeat(65537), items)).toBeNull();
     expect(
-      parseAnswerOutput(encode(Array.from({ length: 13 }, () => claim)), items),
+      parseAnswerOutput(
+        encode(Array.from({ length: 13 }, () => claim)),
+        items,
+      ),
     ).toBeNull();
     expect(
-      parseAnswerOutput(encode([{ ...claim, text: '中'.repeat(1501) }]), items),
+      parseAnswerOutput(
+        encode([{ ...claim, text: '中'.repeat(1501) }]),
+        items,
+      ),
     ).toBeNull();
   });
   it('does not pretend literal quotation establishes semantic support', () => {
