@@ -10,7 +10,8 @@
 pnpm --filter @knowbase/api build
 QUALITY_RUNTIME_ENV_FILE=/path/to/local-api.env \
 node apps/api/test/ingestion/answer-output/crosscheck.cjs \
-reports/answer-explanations/new-run benchmarks/answer-explanations-v1
+reports/answer-explanations/new-plan benchmarks/answer-explanations-v1 \
+--model deepseek-flash
 ```
 
-输出目录须不存在；真实模型调用产生用量，凭据不进入报告。固定授权上下文不验证解析、检索和权限，完整 HTTP 回归仍按 R0 执行。
+输出目录须不存在。以上为免费计划预览；开发筛选、显式执行与完整三轮的命令见[评测 token 控制](../../docs/evaluation-token-budget.md)。开发单轮/子集不满足本套预先冻结的三轮验收，模型变更也不能与历史 Pro 输出混算。真实模型调用产生用量，凭据不进入报告。固定授权上下文不验证解析、检索和权限，完整 HTTP 回归仍按 R0 执行。
