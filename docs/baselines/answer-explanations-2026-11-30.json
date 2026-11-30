@@ -1129,5 +1129,38 @@
     "Some candidate runs overlapped; no latency or speed improvement claim.",
     "Supplier alias/fingerprint is not an immutable model revision.",
     "Raw reports are ignored local artifacts; not available to remote CI."
+  ],
+  "resumeAttempts": [
+    {
+      "status": "blocked-model-service",
+      "startedAt": "2026-11-30T11:14:03.145Z",
+      "finishedAt": "2026-11-30T11:14:07.616Z",
+      "records": 1,
+      "httpStatus": 402,
+      "validModelOutputs": 0,
+      "furtherRequestsStopped": true,
+      "sourceSha256": "05d252c9dbacc343f99970a7d9f189a5997bcde3e5e0fa590aba46ac19bf2ad8",
+      "compiledSha256": "4a29d0e72be43bf416cc840961d5b779543908aa034108b337b2062a5930d588",
+      "promptSourceUnchanged": true,
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/report.json",
+          "sha256": "a76e3f813b5d5616f8c87709b2f7e9854a0db672a320c2db0d08760067652019"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/telemetry.jsonl",
+          "sha256": "2f43772c6bbcce0b781fdb18ed3238e62ddcd2d7fef12d7db039588d152cd27b"
+        },
+        "r1-partial-audit.json": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/r1-partial-audit.json",
+          "sha256": "890855d3bcc05c3178c42af24c920e050ae5da5443f0d5bc8cf2f10ff6b31b7d"
+        }
+      },
+      "buildLog": {
+        "path": "reports/answer-explanations/2026-11-30/resume/build.log",
+        "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+      },
+      "conclusion": "Model service still refuses with HTTP 402. No generated answer or quality evidence; draft remains unverified."
+    }
   ]
 }
