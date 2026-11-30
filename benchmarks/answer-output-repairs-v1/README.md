@@ -12,7 +12,7 @@
 pnpm --filter @knowbase/api build
 node --test apps/api/test/ingestion/answer-output/*.test.cjs
 QUALITY_RUNTIME_ENV_FILE=/path/to/local-api.env \
-node apps/api/test/ingestion/answer-output/crosscheck.cjs reports/answer-output-repairs/new-crosscheck
+node apps/api/test/ingestion/answer-output/crosscheck.cjs reports/answer-output-repairs/new-plan --model deepseek-flash
 ```
 
-输出目录须不存在；实际调用固定请求别名 `deepseek-v4-pro`，每题重复 3 次，产生真实模型用量。命令只标记 `collected-requires-semantic-review`，不能自动把接口成功或 JSON 通过当作语义质量通过。结果解释与原有基线见 [修复路线](../../docs/ingestion-gaps-and-remediation.md)。
+输出目录须不存在；当前命令默认仅保存计划，不读取凭据或调用模型。历史运行固定使用 `deepseek-v4-pro`、每题 3 次，原记录不变。现在须明确 `--model deepseek-flash`（Pro 等其他别名拒绝），开发模式每题 1 次；显式 `--execute` 才实际调用，完整三轮另加 `--profile acceptance`。模型、子集、轮数与用量均写入新报告，不能把 Flash/单轮/子集视为原 Pro 三轮验收。预算选项、分层运行与实测消耗见[评测 token 控制](../../docs/evaluation-token-budget.md)。采集完成仍须语义复核，结果解释与原有基线见[修复路线](../../docs/ingestion-gaps-and-remediation.md)。

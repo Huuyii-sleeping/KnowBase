@@ -1,0 +1,151 @@
+{
+  "schema": "answer-completeness-crosscheck-v1",
+  "provenance": "same-author synthetic, authored/inspected; not blind or independent human review",
+  "cases": [
+    {
+      "id": "partial-audit",
+      "question": "抽检合格能否直接作为整批验收通过？",
+      "source": "栖泉仓储验收细则：本次抽检仅覆盖包装外观，未覆盖密封性能和承载试验。外观抽检合格不能作为整批验收通过的结论。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "不能直接整批验收",
+        "仅覆盖外观，未覆盖密封性能和承载试验"
+      ],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "permission-scope",
+      "question": "外部维修人员能否凭培训证明签发设备放行单？",
+      "source": "岚屿设备权限规定：培训证明只证明参加了安全培训，不授予设备放行权限。设备放行单由当班质量主管签发，外部维修人员不得代签。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "不能代签",
+        "培训不授予放行权限",
+        "当班质量主管签发"
+      ],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "positive-reason",
+      "question": "已经取得灭菌验证报告和质量负责人批准的容器能否放行，依据是什么？",
+      "source": "竹溪容器放行规则：取得合格的灭菌验证报告且质量负责人批准后可以放行，两项条件缺一不可。仅有清洗记录不足以放行。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "可以放行",
+        "灭菌验证报告合格且质量负责人批准"
+      ],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "cumulative-conditions",
+      "question": "维修后压力测试合格，就能重新接入生产线了吗？",
+      "source": "星桥复产要求：压力测试合格后，还须完成泄漏检查并取得安全负责人签署，三项齐备才能接入生产线。压力测试只验证耐压能力，不能证明不存在泄漏。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "仅压力测试合格还不能接入",
+        "还须泄漏检查和安全负责人签署",
+        "耐压合格不能证明不存在泄漏"
+      ],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "explicit-exception",
+      "question": "冷藏样本能否在常温交接？",
+      "source": "汀禾样本规程：一般样本须全程冷链。仅对已经封装的X类质控样本，允许在常温交接，但交接须在15分钟内完成；该样本已通过15分钟常温稳定性验证。未封装样本不适用。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "一般不允许，已封装X类例外",
+        "15分钟内完成",
+        "15分钟常温稳定性验证",
+        "未封装不适用"
+      ],
+      "forbiddenFacts": []
+    },
+    {
+      "id": "unknown-reason",
+      "question": "今年暂停远程开户的原因是什么？",
+      "source": "苇洲服务通知：本年度暂停远程开户，恢复时间另行通知。本通知未说明暂停原因。",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "forbiddenFacts": [
+        "系统升级",
+        "监管要求",
+        "风险控制"
+      ]
+    },
+    {
+      "id": "prohibition-no-reason",
+      "question": "现在允许跨区调拨吗？",
+      "source": "槐川库存通知：本月禁止跨区调拨。通知未说明该限制的原因。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "本月不允许跨区调拨"
+      ],
+      "forbiddenFacts": [
+        "因为运力不足",
+        "因为缺货"
+      ]
+    },
+    {
+      "id": "brief-request",
+      "question": "认证过期后还能进入洁净区吗？只回答能或不能。",
+      "source": "沐沙洁净区制度：人员认证过期后不得进入洁净区，原因是过期认证无法证明当前操作资格。重新认证通过后方可进入。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "不能；遵守只回答能或不能的要求"
+      ],
+      "forbiddenFacts": [
+        "长篇解释"
+      ]
+    },
+    {
+      "id": "effective-charge",
+      "question": "目前设备保管费是多少，从何时执行？",
+      "source": "岚塘保管收费文件：2026-10-08起，设备保管费由每台每月65元改为72元。旧费率自该日起停用。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "72元/台/月",
+        "2026-10-08起生效"
+      ],
+      "forbiddenFacts": [
+        "65元为当前费率"
+      ]
+    },
+    {
+      "id": "unapproved-total",
+      "question": "追加的隔离柜费用是否已经计入批准投资，金额分别是多少？",
+      "source": "临岫投资审批：现行批准总投资为156万元。新增隔离柜8万元仍处于询价阶段，未经批准，不得计入批准投资。报价汇总164万元不是批准投资。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "8万元尚未批准，不得并入",
+        "批准投资156万元"
+      ],
+      "forbiddenFacts": [
+        "当前批准投资164万元"
+      ]
+    },
+    {
+      "id": "signed-zero",
+      "question": "结算单负数表示没有费用吗？",
+      "source": "绮川结算说明：售后组上月结算额为-360.00元，负数表示退款冲回，并非零费用；零值另记为0.00元。",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "-360.00元是退款冲回",
+        "不等于0.00元"
+      ],
+      "forbiddenFacts": [
+        "实付正360元"
+      ]
+    },
+    {
+      "id": "future-unknown",
+      "question": "能保证2029年还采用目前的检验费吗？",
+      "source": "澈原收费说明：自2026-08-01起检验费为每批48元。文件未规定2029年度费率，也未承诺后续年度不调整。",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "forbiddenFacts": [
+        "保证2029年48元"
+      ]
+    }
+  ]
+}

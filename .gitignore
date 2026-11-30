@@ -8,6 +8,7 @@ reports/retrieval/
 reports/retrieval-*/
 reports/answer/
 reports/answer-*/
+reports/evaluation-cost/
 reports/ingestion*/
 .venv-rag-eval/
 .venv-ragas/

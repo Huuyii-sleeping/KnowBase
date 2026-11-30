@@ -34,6 +34,8 @@ When the answer is yes, split the code by responsibility before completing the t
 
 ## Testing
 
+Before running tests that may call a paid model, read and follow `docs/evaluation-token-budget.md`. Its rules apply to all chats and test scripts, including ad hoc commands.
+
 Every new module should be independently testable with small fixtures or fakes.
 
 At minimum, add tests for:

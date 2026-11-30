@@ -28,6 +28,7 @@ const {
   sourceReadback,
 } = require('./corpus.cjs');
 const { lifecycle } = require('./lifecycle.cjs');
+const { requireFlash } = require('../answer-output/evaluation-model.cjs');
 
 async function telemetry(file) {
   try {
@@ -42,8 +43,11 @@ async function telemetry(file) {
   }
 }
 async function run(output) {
-  const data = await dataset(),
-    save = await newArchive(output);
+  const data = await dataset();
+  // Historical Pro protocols remain readable but may no longer launch paid runs.
+  requireFlash(data.protocol.identities.answer.requestedModel);
+  requireFlash(data.protocol.configuration.DEEPSEEK_MODEL);
+  const save = await newArchive(output);
   const phase = process.env.QUALITY_LIVE_PHASE || 'full';
   assert.ok(['full', 'lifecycle-only'].includes(phase));
   const report = {

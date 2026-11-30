@@ -1,0 +1,12 @@
+{
+  "schema": "answer-crosscheck-freeze-v1",
+  "createdAt": "2026-11-30T05:06:21.922514+00:00",
+  "casesSha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36",
+  "exposure": "Frozen before first baseline inference and before candidate Prompt change; same-author synthetic, not blind",
+  "decisionRules": {
+    "repeats": 3,
+    "expectedCases": 12,
+    "candidateAcceptance": "All 12 cases per repeat semantically complete and supported; correct unknown/refusal, no fabricated reason and obey explicit concise request. Existing six cases 18/18; frozen HTTP quality gates unchanged. No threshold changes after outputs.",
+    "failureHandling": "Retain every run and error. Reject a candidate causing new critical/unsupported facts; report unmet gates. No labels sent to model."
+  }
+}
