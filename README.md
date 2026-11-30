@@ -17,6 +17,7 @@
 
 - 通用开发规则见 [AGENTS.md](./AGENTS.md)
 - 当前项目架构和技术决策见 [docs/development-guide.md](./docs/development-guide.md)
+- 所有对话执行模型测试前，先看 [DeepSeek 评测成本规则与命令](./docs/evaluation-token-budget.md)：只用 Flash，默认零调用预览，开发单轮小集，执行受调用数与 token 预算限制。
 
 ## 启动基础设施
 
