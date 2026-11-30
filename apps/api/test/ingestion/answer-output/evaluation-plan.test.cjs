@@ -21,12 +21,17 @@ test('development subsets preserve frozen order; acceptance cannot quietly skip 
   });
   assert.deepEqual(dev.caseIds, ['a', 'c']);
   const full = evaluationPlan(cases, {
-    model: 'deepseek-v4-pro',
+    model: 'deepseek-flash',
     profile: 'acceptance',
   });
   assert.deepEqual(full.caseIds, ['a', 'b', 'c']);
   assert.equal(full.repeats, 3);
   assert.equal(full.maximumGenerationCallsWithoutBudget, 18);
+  assert.throws(
+    () =>
+      evaluationPlan(cases, { model: 'deepseek-v4-pro', execute: true }),
+    /only deepseek-flash/,
+  );
   for (const options of [
     { profile: 'unknown' },
     { profile: 'acceptance', cases: 'a' },

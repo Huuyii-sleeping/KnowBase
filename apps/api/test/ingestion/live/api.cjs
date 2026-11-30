@@ -2,6 +2,8 @@ const path = require('node:path');
 const { writeFileSync } = require('node:fs');
 const { load } = require('../runtime.cjs');
 const { installTelemetry } = require('./telemetry.cjs');
+const { requireFlash } = require('../answer-output/evaluation-model.cjs');
+requireFlash(process.env.DEEPSEEK_MODEL);
 const trace = installTelemetry({
   Hybrid: load('retrieval/rerank/hybrid-rerank.service.js')
     .HybridRerankService,

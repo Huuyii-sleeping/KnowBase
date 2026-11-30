@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { parseArgs } = require('node:util');
+const { requireFlash } = require('./evaluation-model.cjs');
 
 function cliOptions(args) {
   const { values, positionals } = parseArgs({
@@ -36,6 +37,7 @@ function evaluationPlan(cases, options = {}) {
     model && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/.test(model),
     'Explicit --model is required; no implicit Pro fallback',
   );
+  requireFlash(model);
   let selected = cases;
   if (options.cases !== undefined) {
     assert.equal(

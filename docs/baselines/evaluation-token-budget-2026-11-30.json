@@ -135,5 +135,19 @@
     "Budget guard applies only to crosscheck; frozen live/run.cjs, KG and production endpoints unchanged.",
     "Explicit Flash selection has separate quality identity; historical Pro baseline remains unchanged.",
     "Raw artifacts are ignored local files and not bundled into remote CI."
-  ]
+  ],
+  "flashOnlyUpdate": {
+    "policy": "All new paid DeepSeek evaluations use deepseek-flash only. Pro is rejected before archive, services or network.",
+    "checks": {
+      "focused": 25,
+      "ingestionTools": 105,
+      "r0Freeze": "passed"
+    },
+    "log": {
+      "path": "reports/evaluation-cost/2026-11-30/flash-only-tests.log",
+      "sha256": "c212be09bdd47441547474d6fd5921b03c0c2ce18db6459da5fb1d30537736de"
+    },
+    "legacyHttp": "Frozen Pro protocol blocked; new Flash protocol required before future full HTTP evaluations. Historical files unchanged.",
+    "paidCalls": 0
+  }
 }
