@@ -1,0 +1,139 @@
+{
+  "schema": "evaluation-token-budget-validation-v1",
+  "date": "2026-11-30",
+  "scope": "DeepSeek API evaluation consumption only; not Codex desktop usage",
+  "status": "offline-and-local-http-checks-passed",
+  "actualPaidModelCallsThisChange": 0,
+  "productionCodeChanged": false,
+  "r0OrGoldChanged": false,
+  "parentCommit": "19bc22b",
+  "offlineAttribution": {
+    "path": "reports/evaluation-cost/2026-11-30/offline-attribution.json",
+    "sha256": "583667e8cd42cce83db43bb07756f33fc03d40b25e3fbb0997cc301ec963f1bb"
+  },
+  "historicalTrace": {
+    "path": "reports/answer-explanations/2026-11-30/baseline-fixed/telemetry.jsonl",
+    "sha256": "09b9139f571d60c12be3314db0582370d2dfc7e1f35bbd2a7f2500eab754f02c"
+  },
+  "historicalReport": {
+    "path": "reports/answer-explanations/2026-11-30/baseline-fixed/report.json",
+    "sha256": "74f0d772748bd0d041efa07d03176d59b9b2601897a4ab9fcc3926c99877159e"
+  },
+  "historicalComparison": {
+    "model": "deepseek-v4-pro",
+    "full": {
+      "positions": 36,
+      "tokens": 39062
+    },
+    "oneRepeat": {
+      "positions": 12,
+      "tokens": 13022,
+      "reductionFraction": 0.6666325328964211
+    },
+    "fourCaseScreening": {
+      "ids": [
+        "partial-audit",
+        "cumulative-conditions",
+        "unknown-reason",
+        "brief-request"
+      ],
+      "positions": 4,
+      "tokens": 4268,
+      "reductionFraction": 0.8907378014438585
+    },
+    "limitations": [
+      "Subset is developer screening, not acceptance",
+      "Actual new candidates may use different tokens and require repairs",
+      "Changing Pro to Flash affects price and model quality, not necessarily token count"
+    ]
+  },
+  "dryRuns": {
+    "development-plan": {
+      "report": {
+        "path": "reports/evaluation-cost/2026-11-30/development-plan/report.json",
+        "sha256": "a590d951206afad350211461d46fc6e8a22f1e648751d43200f01b2c25d1ed6b"
+      },
+      "plan": {
+        "path": "reports/evaluation-cost/2026-11-30/development-plan/plan.json",
+        "sha256": "87d449ebce82c2a5869ce70702c36758b70c323a9e71227dae6e9fa3a1adfc86"
+      },
+      "status": "plan-only-no-model-calls",
+      "budget": {
+        "calls": 0,
+        "observedTokens": 0
+      }
+    },
+    "acceptance-plan": {
+      "report": {
+        "path": "reports/evaluation-cost/2026-11-30/acceptance-plan/report.json",
+        "sha256": "4794a046b092c077997b01c4b68b3f126b72881b18c931394883309b1e56686d"
+      },
+      "plan": {
+        "path": "reports/evaluation-cost/2026-11-30/acceptance-plan/plan.json",
+        "sha256": "8a05af03f88d8e72fb986de79b9effd2860e393c7caa870fea44300ec649e592"
+      },
+      "status": "plan-only-no-model-calls",
+      "budget": {
+        "calls": 0,
+        "observedTokens": 0
+      }
+    }
+  },
+  "checks": {
+    "focusedOutputTools": 23,
+    "api": 753,
+    "web": 256,
+    "ingestionTools": 103,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "compose": "passed",
+    "offlineFrozenLockfile": "passed",
+    "r0Freeze": "passed"
+  },
+  "logs": {
+    "focused-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/focused-tests.log",
+      "sha256": "7904514cc45b44af80ea741861555d4d0c4622bd8200867fdfd95e20c60e4818"
+    },
+    "api-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/api-tests.log",
+      "sha256": "9cb4e161679e3bf2994d2fdcae46f966ca83952304d609481f8c541c57741389"
+    },
+    "web-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/web-tests.log",
+      "sha256": "3cd03209914820a91acf39c339319598ab3c87666d8456f8542f9cff4d325770"
+    },
+    "tools-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/tools-tests.log",
+      "sha256": "3425286e09d6da33367d98967cb24da955615698258783e570cb823ec653f6cd"
+    },
+    "retrieval-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/retrieval-tests.log",
+      "sha256": "65216bafbe48f9b119455d5391902cc91179ed390a78abc77b123961d8603d47"
+    },
+    "python-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/python-tests.log",
+      "sha256": "b387c49fb5dd656184dbc7c5c8344ed258bf108bc5ae8fbd2ed4cc3425a0520e"
+    },
+    "config.log": {
+      "path": "reports/evaluation-cost/2026-11-30/config.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lockfile.log": {
+      "path": "reports/evaluation-cost/2026-11-30/lockfile.log",
+      "sha256": "9ddb0cf5217c7c5bc738ca3bb8ad7eddd31e1ab32be0cf8c7019f78546535b16"
+    }
+  },
+  "limitations": [
+    "No new paid API calls or new generation-quality conclusion.",
+    "Historical single-pass and four-case reductions do not preserve full three-repeat coverage; they are development screening only.",
+    "Token admission uses conservative UTF-8 byte reservation plus max output; not exact tokenizer or a hard provider billing guarantee.",
+    "Response usage missing or error retains unknown reserved cost; cached tokens count toward total budget.",
+    "Actual returned usage can exceed reservation; subsequent calls then stop, but an already sent request cannot be undone.",
+    "Budget guard applies only to crosscheck; frozen live/run.cjs, KG and production endpoints unchanged.",
+    "Explicit Flash selection has separate quality identity; historical Pro baseline remains unchanged.",
+    "Raw artifacts are ignored local files and not bundled into remote CI."
+  ]
+}
