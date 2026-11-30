@@ -1,30 +1,21 @@
 const path = require('node:path');
-const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 const { parseEnv } = require('node:util');
 const { newArchive } = require('../assessment/archive.cjs');
-const { digest } = require('../protocol/validate.cjs');
 const { root } = require('../assessment/dataset.cjs');
 const { load } = require('../runtime.cjs');
 const { fingerprint, gitState } = require('../complex-quality/trace.cjs');
 const { installTelemetry } = require('../live/telemetry.cjs');
+const { frozenCases } = require('./crosscheck-input.cjs');
+const { collectGenerations } = require('./collect-generations.cjs');
 
-async function crosscheck(output) {
-  const bytes = await readFile(
-    path.join(root, 'benchmarks/answer-output-repairs-v1/cases.json'),
-  );
-  const cases = JSON.parse(bytes).cases,
+async function crosscheck(
+  output,
+  directory = path.join(root, 'benchmarks/answer-output-repairs-v1'),
+) {
+  const input = await frozenCases(directory);
+  const cases = input.cases,
     save = await newArchive(output);
-  const frozen = JSON.parse(
-    await readFile(
-      path.join(root, 'benchmarks/answer-output-repairs-v1/freeze.json'),
-    ),
-  );
-  assert.equal(
-    digest(bytes),
-    frozen.casesSha256,
-    'Crosscheck input changed after freeze',
-  );
   const credentials = parseEnv(
     await readFile(process.env.QUALITY_RUNTIME_ENV_FILE, 'utf8'),
   );
@@ -58,7 +49,8 @@ async function crosscheck(output) {
     schema: 'answer-completeness-crosscheck-report-v1',
     at: new Date().toISOString(),
     git: gitState(),
-    inputSha256: digest(bytes),
+    inputSha256: input.sha256,
+    inputDirectory: path.relative(root, directory),
     source: await fingerprint(
       path.join(root, 'apps/api/src/modules/answer'),
     ),
@@ -70,8 +62,9 @@ async function crosscheck(output) {
     records: [],
   };
   try {
-    for (let repeat = 1; repeat <= 3; repeat++)
-      for (const item of cases) {
+    await collectGenerations(
+      cases,
+      async (item) => {
         const context = {
           documentId: item.id,
           chunkId: item.id,
@@ -87,24 +80,14 @@ async function crosscheck(output) {
           sources: ['keyword'],
           rerankScore: 1,
         };
-        let record = { id: item.id, repeat };
-        try {
-          const result = await generation.generate(
-            prompts.build(item.question, [context]),
-            [context],
-          );
-          record = { ...record, status: 'ok', result };
-        } catch {
-          record = {
-            ...record,
-            status: 'error',
-            error: 'model-or-generation-failed',
-          };
-        }
-        await save(`r${repeat}-${item.id}.json`, record);
-        report.records.push(record);
-      }
-    report.status = 'collected-requires-semantic-review';
+        return generation.generate(
+          prompts.build(item.question, [context]),
+          [context],
+        );
+      },
+      save,
+      report,
+    );
   } finally {
     globalThis.fetch = original;
     report.finishedAt = new Date().toISOString();
@@ -117,12 +100,14 @@ if (require.main === module)
     path.resolve(
       process.argv[2] || 'reports/answer-output-repairs/crosscheck',
     ),
+    process.argv[3] ? path.resolve(process.argv[3]) : undefined,
   )
-    .then((r) =>
+    .then((r) => {
       console.log(
         JSON.stringify({ status: r.status, records: r.records.length }),
-      ),
-    )
+      );
+      if (r.status === 'blocked-model-service') process.exitCode = 1;
+    })
     .catch(() => {
       console.error(
         'Crosscheck failed; inspect the new local report directory',
