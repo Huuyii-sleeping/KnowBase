@@ -915,10 +915,7 @@
   ],
   "sameRequestDifferentDetail": {
     "case": "explicit-exception",
-    "runs": [
-      "candidate5-remaining",
-      "final-new"
-    ],
+    "runs": ["candidate5-remaining", "final-new"],
     "requestSha256": "8291fce3c66302a31056294ff53d6d92555445b123887e88b0774df30b193079",
     "returnedFingerprint": "bc19ba97cbe016479903222bb1578db6",
     "developmentTextContainsReason": true,
