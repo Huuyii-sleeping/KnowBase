@@ -1,41 +1,51 @@
-import { WebImportDialog } from '@/components/web-import-dialog';
-import { requestFailure, type RequestFailureInfo } from '@/lib/api-error';
-import { RequestFailure } from '@/components/request-failure';
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { ParseBadge, StatusBadge } from '@/components/status-badges';
-import { UploadDialog } from '@/components/upload-dialog';
+  ArrowDownWideNarrow,
+  BookOpen,
+  Globe2,
+  Grid2X2,
+  List,
+  Plus,
+  Search,
+  Upload,
+} from 'lucide-react';
 import {
   documentsApi,
   type DocumentMeta,
   type DocumentStatus,
 } from '@/lib/api';
-import { formatBytes, formatRelative } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { requestFailure, type RequestFailureInfo } from '@/lib/api-error';
+import { RequestFailure } from '@/components/request-failure';
+import { UploadDialog } from '@/components/upload-dialog';
+import { WebImportDialog } from '@/components/web-import-dialog';
+import { DocumentCollection } from '@/components/document-collection';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { PageHeader } from '@/components/page-header';
 import { EmptyState } from '@/components/empty-state';
-import { FileSymbol } from '@/components/file-symbol';
-import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
 
-const STATUS_FILTERS: Array<{ value: DocumentStatus | 'ALL'; label: string }> =
-  [
-    { value: 'ALL', label: '全部' },
-    { value: 'DRAFT', label: '草稿' },
-    { value: 'PENDING_REVIEW', label: '待审核' },
-    { value: 'PUBLISHED', label: '已发布' },
-    { value: 'REJECTED', label: '已驳回' },
-  ];
-
+const STATUS_FILTERS: { value: DocumentStatus | 'ALL'; label: string }[] = [
+  { value: 'ALL', label: '全部' },
+  { value: 'DRAFT', label: '草稿' },
+  { value: 'PENDING_REVIEW', label: '待审核' },
+  { value: 'PUBLISHED', label: '已发布' },
+  { value: 'REJECTED', label: '已驳回' },
+];
+const SORT_LABELS = {
+  recent: '本页最近更新',
+  ascending: '本页标题 A–Z',
+  descending: '本页标题 Z–A',
+};
 const PAGE_SIZE = 20;
 
 export function DocumentsPage() {
@@ -49,8 +59,24 @@ export function DocumentsPage() {
   const [error, setError] = useState<RequestFailureInfo | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [webOpen, setWebOpen] = useState(false);
-
+  const [view, setView] = useState<'grid' | 'list'>(() => {
+    try {
+      return localStorage.getItem('knowbase-documents-view') === 'list'
+        ? 'list'
+        : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+  const [sort, setSort] = useState<keyof typeof SORT_LABELS>('recent');
+  const createTrigger = useRef<HTMLButtonElement>(null);
+  const dialogTrigger = useRef<HTMLButtonElement | null>(null);
+  const returnDialogFocus = () => {
+    if (dialogTrigger.current?.isConnected) dialogTrigger.current.focus();
+  };
+  const sequence = useRef(0);
   const load = useCallback(async () => {
+    const current = ++sequence.current;
     setLoading(true);
     setError(null);
     try {
@@ -60,253 +86,293 @@ export function DocumentsPage() {
         page,
         pageSize: PAGE_SIZE,
       });
+      if (current !== sequence.current) return;
       setItems(result.items);
       setTotal(result.total);
     } catch (e) {
-      setError(requestFailure(e));
-      setItems([]);
-      setTotal(0);
+      if (current === sequence.current) {
+        setError(requestFailure(e));
+        setItems([]);
+        setTotal(0);
+      }
     } finally {
-      setLoading(false);
+      if (current === sequence.current) setLoading(false);
     }
   }, [status, keyword, page]);
-
   useEffect(() => {
     void load();
+    return () => {
+      sequence.current += 1;
+    };
   }, [load]);
-
+  const visible = useMemo(
+    () =>
+      [...items].sort((a, b) =>
+        sort === 'recent'
+          ? b.updatedAt.localeCompare(a.updatedAt)
+          : (sort === 'ascending' ? 1 : -1) *
+            a.title.localeCompare(b.title, 'zh-CN'),
+      ),
+    [items, sort],
+  );
+  const changeView = (next: 'grid' | 'list') => {
+    setView(next);
+    try {
+      localStorage.setItem('knowbase-documents-view', next);
+    } catch {
+      /* Persist when storage is available. */
+    }
+  };
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
   return (
-    <div>
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         eyebrow="Document library"
-        title="文档库"
-        description="让团队的每一份经验，都成为可复用的知识。"
+        title="团队文档库"
+        description="把分散的资料，整理成团队随时可用的知识。"
         actions={
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setWebOpen(true)}>
+            <Button
+              variant="outline"
+              onClick={(event) => {
+                dialogTrigger.current = event.currentTarget;
+                setWebOpen(true);
+              }}
+            >
+              <Globe2 size={15} />
               导入网页
             </Button>
-            <Button onClick={() => setUploadOpen(true)}>
-              <Icon name="upload" width={16} height={16} />
-              上传文档
-            </Button>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button ref={createTrigger}>
+                  添加知识
+                  <Plus size={16} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => {
+                    dialogTrigger.current = createTrigger.current;
+                    setUploadOpen(true);
+                  }}
+                >
+                  <Upload />
+                  上传文档
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => {
+                    dialogTrigger.current = createTrigger.current;
+                    setWebOpen(true);
+                  }}
+                >
+                  <Globe2 />
+                  导入网页
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         }
       />
-
-      <section className="knowledge-banner mb-7">
-        <div className="flex items-center gap-5">
-          <div className="knowledge-map hidden lg:block" aria-hidden="true">
-            <span className="left-1 top-6">
-              <Icon name="file" />
-            </span>
-            <span className="left-14 top-0">
-              <Icon name="spark" />
-            </span>
-            <span className="bottom-0 right-0">
-              <Icon name="graph" />
-            </span>
-          </div>
-          <div>
-            <h2 className="text-[17px] font-semibold tracking-tight">
-              知识不止于收藏，更在于连接。
-            </h2>
-            <p className="mt-1.5 text-[12px] leading-6 text-muted-foreground">
-              上传、整理、发布，让文档成为问答与探索的起点。
-            </p>
-          </div>
-        </div>
-        <Link
-          to="/ask"
-          className="inline-flex items-center gap-2 text-[12px] font-semibold text-primary hover:underline"
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b">
+        <div
+          aria-label="按文档状态筛选"
+          className="flex max-w-full gap-1 overflow-x-auto"
         >
-          向知识库提问
-          <Icon name="arrow" width={16} height={16} />
-        </Link>
-      </section>
-
-      <section className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center gap-4 border-b border-border px-5 py-4">
-          <div className="flex flex-wrap gap-1" aria-label="按文档状态筛选">
-            {STATUS_FILTERS.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                aria-pressed={status === f.value}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent',
-                  status === f.value &&
-                    'bg-accent text-primary hover:bg-accent',
-                )}
-                onClick={() => {
-                  setStatus(f.value);
-                  setPage(1);
-                }}
+          {STATUS_FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              aria-pressed={status === filter.value}
+              className={cn(
+                'document-tab',
+                status === filter.value && 'document-tab-active',
+              )}
+              onClick={() => {
+                setStatus(filter.value);
+                setPage(1);
+              }}
+            >
+              {filter.value === 'ALL' && <BookOpen size={15} />} {filter.label}
+            </button>
+          ))}
+        </div>
+        <div className="mb-2 flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-muted-foreground"
               >
-                {f.label}
+                <ArrowDownWideNarrow size={14} />
+                <span className="hidden sm:inline">{SORT_LABELS[sort]}</span>
+                <span className="sm:hidden">排序</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>对当前页排序</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={sort}
+                onValueChange={(value) =>
+                  setSort(value as keyof typeof SORT_LABELS)
+                }
+              >
+                {Object.entries(SORT_LABELS).map(([value, label]) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <div
+            role="group"
+            aria-label="文档视图"
+            className="flex gap-0.5 rounded-lg bg-secondary p-1"
+          >
+            {(
+              [
+                { value: 'grid', label: '网格视图', icon: Grid2X2 },
+                { value: 'list', label: '列表视图', icon: List },
+              ] as const
+            ).map((option) => (
+              <button
+                type="button"
+                key={option.value}
+                aria-label={option.label}
+                aria-pressed={view === option.value}
+                className={cn(
+                  'flex size-7 items-center justify-center rounded-md text-muted-foreground',
+                  view === option.value &&
+                    'bg-background text-foreground shadow-sm',
+                )}
+                onClick={() => changeView(option.value)}
+              >
+                <option.icon size={15} />
               </button>
             ))}
           </div>
-          <form
-            className="relative ml-auto w-full sm:w-[210px]"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setKeyword(keywordInput.trim());
-              setPage(1);
-            }}
-          >
-            <Icon
-              name="search"
-              width={15}
-              height={15}
-              className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground"
-            />
-            <Input
-              aria-label="搜索文档标题或文件名"
-              className="pl-9"
-              placeholder="搜索标题 / 文件名…"
-              value={keywordInput}
-              onChange={(e) => setKeywordInput(e.target.value)}
-            />
-          </form>
         </div>
-
-        <div className="overflow-x-auto">
-          <Table className="min-w-[720px]">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-[38%]">标题</TableHead>
-                <TableHead>分类 / 标签</TableHead>
-                <TableHead>状态</TableHead>
-                <TableHead>解析</TableHead>
-                <TableHead className="text-right">更新时间</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((doc) => (
-                <TableRow key={doc.id} className="group">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <FileSymbol fileName={doc.fileName} />
-                      <div className="min-w-0">
-                        <Link
-                          to={`/documents/${doc.id}`}
-                          className="line-clamp-2 text-[13px] font-semibold transition-colors group-hover:text-primary hover:underline"
-                        >
-                          {doc.title}
-                        </Link>
-                        <div className="mt-1 text-[11px] text-muted-foreground">
-                          {formatBytes(doc.fileSize)}
-                          <span className="mx-2 text-border">/</span>版本{' '}
-                          {doc.version}
-                        </div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-[12.5px] text-muted-foreground">
-                    <div>{doc.category || '未分类'}</div>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {doc.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={doc.status} />
-                  </TableCell>
-                  <TableCell>
-                    <ParseBadge status={doc.parseStatus} />
-                  </TableCell>
-                  <TableCell className="text-right text-[12.5px] text-muted-foreground">
-                    {formatRelative(doc.updatedAt)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        {!loading && !error && items.length === 0 && (
-          <EmptyState
-            title={
-              keyword || status !== 'ALL'
-                ? '没有匹配的文档'
-                : '从第一份文档开始'
-            }
-            description={
-              keyword || status !== 'ALL'
-                ? '试试其他关键词，或切换文档状态。'
-                : '上传团队文档，整理并发布后即可用于检索和问答。'
-            }
-            action={
-              <Button variant="outline" onClick={() => setUploadOpen(true)}>
-                <Icon name="upload" width={15} height={15} />
-                上传文档
-              </Button>
-            }
+      </div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          {loading ? (
+            '正在加载文档…'
+          ) : error ? (
+            '文档暂时不可用'
+          ) : (
+            <>
+              共 <span className="font-medium text-foreground">{total}</span>{' '}
+              篇文档{keyword && <> · 搜索“{keyword}”</>}
+            </>
+          )}
+        </p>
+        <form
+          className="relative w-full sm:w-[250px]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setKeyword(keywordInput.trim());
+            setPage(1);
+          }}
+        >
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-3 top-3 text-muted-foreground"
+            aria-hidden="true"
           />
-        )}
-        {error && (
-          <div className="p-5">
-            <RequestFailure
-              title="暂时无法加载文档"
-              failure={error}
-              onRetry={load}
-              onRefresh={load}
+          <Input
+            aria-label="搜索文档标题或文件名"
+            placeholder="搜索标题或文件名…"
+            className="h-9 pl-9"
+            value={keywordInput}
+            onChange={(event) => setKeywordInput(event.target.value)}
+          />
+        </form>
+      </div>
+      {loading ? (
+        <div
+          role="status"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+          aria-label="正在加载文档"
+        >
+          <span className="sr-only">正在加载文档…</span>
+          {[0, 1, 2].map((index) => (
+            <div
+              key={index}
+              className="h-64 animate-pulse rounded-xl bg-secondary motion-reduce:animate-none"
             />
-          </div>
-        )}
-        {loading && (
-          <div
-            role="status"
-            className="px-5 py-14 text-center text-[13px] text-muted-foreground"
-          >
-            正在加载文档…
-          </div>
-        )}
-        <div className="flex items-center border-t border-border px-5 py-3 text-[12.5px] text-muted-foreground">
-          <span>共 {total} 篇文档</span>
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              aria-label="上一页"
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              ‹
-            </Button>
-            <span>
-              {page} / {totalPages}
-            </span>
-            <Button
-              aria-label="下一页"
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              ›
-            </Button>
-          </div>
+          ))}
         </div>
-      </section>
-
-      <WebImportDialog
-        open={webOpen}
-        onOpenChange={setWebOpen}
-        onCreated={load}
-      />
+      ) : error ? (
+        <RequestFailure
+          title="暂时无法加载文档"
+          failure={error}
+          onRetry={load}
+          onRefresh={load}
+        />
+      ) : visible.length ? (
+        <DocumentCollection documents={visible} view={view} />
+      ) : (
+        <EmptyState
+          title={
+            keyword || status !== 'ALL' ? '没有匹配的文档' : '从第一份文档开始'
+          }
+          description={
+            keyword || status !== 'ALL'
+              ? '试试其他关键词，或切换文档状态。'
+              : '上传团队文档，整理并发布后即可用于检索和问答。'
+          }
+          action={
+            <Button
+              variant="outline"
+              onClick={(event) => {
+                dialogTrigger.current = event.currentTarget;
+                setUploadOpen(true);
+              }}
+            >
+              <Upload size={15} />
+              上传文档
+            </Button>
+          }
+        />
+      )}
+      <div className="mt-8 flex items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
+        <span>每页 {PAGE_SIZE} 篇</span>
+        <div className="flex items-center gap-3">
+          <Button
+            aria-label="上一页"
+            variant="outline"
+            size="sm"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((value) => value - 1)}
+          >
+            上一页
+          </Button>
+          <span>
+            {page} / {totalPages}
+          </span>
+          <Button
+            aria-label="下一页"
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((value) => value + 1)}
+          >
+            下一页
+          </Button>
+        </div>
+      </div>
       <UploadDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
-        onCreated={load}
+        onClosed={returnDialogFocus}
+        onCreated={() => void load()}
+      />
+      <WebImportDialog
+        open={webOpen}
+        onOpenChange={setWebOpen}
+        onClosed={returnDialogFocus}
+        onCreated={() => void load()}
       />
     </div>
   );

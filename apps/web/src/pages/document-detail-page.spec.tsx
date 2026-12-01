@@ -1,13 +1,26 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { documentsApi, type DocumentDetail } from '@/lib/api';
+import { authStorage, documentsApi, type DocumentDetail } from '@/lib/api';
 import { documentFixture } from '@/test-fixtures/document';
 import { httpError } from '@/lib/api-error';
 import { DocumentDetailPage } from './document-detail-page';
 
-vi.mock('@/lib/api', () => ({ documentsApi: { detail: vi.fn() } }));
+vi.mock('@/lib/api', () => ({
+  documentsApi: { detail: vi.fn() },
+  authStorage: { getUser: vi.fn() },
+}));
+
+beforeEach(() => {
+  vi.mocked(authStorage.getUser).mockReturnValue({
+    id: 'user-1',
+    username: 'owner',
+    displayName: 'Owner',
+    role: 'MEMBER',
+    team: 'quality',
+  });
+});
 
 afterEach(() => {
   cleanup();
@@ -122,4 +135,73 @@ it('shows the review state for a saved initial candidate instead of a parser fai
     '解析结果已保存为独立草稿，完成核对并采用后即可提交审核。',
   );
   expect(screen.getByRole('button', { name: '核对解析草稿' })).toBeDefined();
+});
+
+describe('document action permissions', () => {
+  it('keeps a shared published document readable without offering edit actions', async () => {
+    vi.mocked(documentsApi.detail).mockResolvedValue(
+      documentFixture({
+        status: 'PUBLISHED',
+        uploaderId: 'another-user',
+        ingestion: { canManage: false, task: null },
+      }),
+    );
+    openDocument();
+    await screen.findByText('Parsed body');
+    expect(screen.queryByRole('button', { name: '编辑元数据' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '编辑正文' })).toBeNull();
+    expect(screen.queryByText(/已发布文档可通过/)).toBeNull();
+  });
+
+  it('uses ownership when a legacy response omits ingestion capabilities', async () => {
+    vi.mocked(documentsApi.detail).mockResolvedValue(
+      documentFixture({
+        status: 'PUBLISHED',
+        uploaderId: 'another-user',
+      }),
+    );
+    openDocument();
+    await screen.findByText('Parsed body');
+    expect(screen.queryByRole('button', { name: '编辑元数据' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '编辑正文' })).toBeNull();
+  });
+
+  it('allows the uploader to edit but leaves review to administrators', async () => {
+    vi.mocked(documentsApi.detail).mockResolvedValue(
+      documentFixture({
+        status: 'PENDING_REVIEW',
+        ingestion: { canManage: true, task: null },
+      }),
+    );
+    openDocument();
+    await screen.findByRole('button', { name: '编辑元数据' });
+    expect(screen.queryByRole('button', { name: '通过并发布' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '驳回' })).toBeNull();
+    expect(screen.getByText('已提交审核，等待管理员处理。')).toBeDefined();
+  });
+
+  it('retains administrator review controls for another uploader', async () => {
+    vi.mocked(authStorage.getUser).mockReturnValue({
+      id: 'admin',
+      username: 'admin',
+      displayName: 'Admin',
+      role: 'ADMIN',
+      team: null,
+    });
+    vi.mocked(documentsApi.detail).mockResolvedValue(
+      documentFixture({ status: 'PENDING_REVIEW' }),
+    );
+    openDocument();
+    await screen.findByRole('button', { name: '通过并发布' });
+    expect(screen.getByRole('button', { name: '驳回' })).toBeDefined();
+  });
+
+  it('retains uploader editing for published documents', async () => {
+    vi.mocked(documentsApi.detail).mockResolvedValue(
+      documentFixture({ status: 'PUBLISHED' }),
+    );
+    openDocument();
+    await screen.findByRole('button', { name: '编辑元数据' });
+    expect(screen.getByRole('button', { name: '编辑正文' })).toBeDefined();
+  });
 });

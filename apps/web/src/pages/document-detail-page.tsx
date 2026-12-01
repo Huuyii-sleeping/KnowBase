@@ -24,7 +24,7 @@ import {
   requestFailure,
   type RequestFailureInfo,
 } from '@/lib/api-error';
-import { documentsApi, type DocumentDetail } from '@/lib/api';
+import { authStorage, documentsApi, type DocumentDetail } from '@/lib/api';
 import { formatBytes, formatDateTime, formatRelative } from '@/lib/format';
 import { DocumentParseProgress } from '@/components/document-parse-progress';
 
@@ -139,14 +139,20 @@ export function DocumentDetailPage() {
     );
   }
 
+  const user = authStorage.getUser();
+  const canManage =
+    doc.ingestion?.canManage ??
+    (user?.role === 'ADMIN' || user?.id === doc.uploaderId);
   const canEditContent =
-    doc.status === 'DRAFT' ||
-    doc.status === 'REJECTED' ||
-    doc.status === 'PUBLISHED';
+    canManage &&
+    (doc.status === 'DRAFT' ||
+      doc.status === 'REJECTED' ||
+      doc.status === 'PUBLISHED');
   const canSubmit =
+    canManage &&
     (doc.status === 'DRAFT' || doc.status === 'REJECTED') &&
     doc.parseStatus === 'READY';
-  const canReview = doc.status === 'PENDING_REVIEW';
+  const canReview = user?.role === 'ADMIN' && doc.status === 'PENDING_REVIEW';
 
   return (
     <div>
@@ -172,9 +178,15 @@ export function DocumentDetailPage() {
           >
             ‹ 返回列表
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setMetaOpen(true)}>
-            编辑元数据
-          </Button>
+          {canManage && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMetaOpen(true)}
+            >
+              编辑元数据
+            </Button>
+          )}
           {canEditContent && (
             <Button
               variant="outline"
@@ -270,79 +282,90 @@ export function DocumentDetailPage() {
             )}
           </div>
 
-          <div className="rounded-lg border border-border bg-background">
-            <div className="px-4 pt-3 text-[12px] font-medium text-muted-foreground">
-              操作
-            </div>
-            <div className="flex flex-col gap-2 px-4 pb-4 pt-2">
-              {(doc.status === 'DRAFT' || doc.status === 'REJECTED') && (
-                <>
-                  <Button
-                    disabled={!canSubmit || acting}
-                    onClick={() =>
-                      act(() => documentsApi.submitReview(doc.id), '已提交审核')
-                    }
-                  >
-                    提交审核
-                  </Button>
-                  <Button
-                    variant="destructiveOutline"
-                    disabled={acting}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `确认删除「${doc.title}」？该操作不可恢复。`,
+          {canManage && (
+            <div className="rounded-lg border border-border bg-background">
+              <div className="px-4 pt-3 text-[12px] font-medium text-muted-foreground">
+                操作
+              </div>
+              <div className="flex flex-col gap-2 px-4 pb-4 pt-2">
+                {(doc.status === 'DRAFT' || doc.status === 'REJECTED') && (
+                  <>
+                    <Button
+                      disabled={!canSubmit || acting}
+                      onClick={() =>
+                        act(
+                          () => documentsApi.submitReview(doc.id),
+                          '已提交审核',
                         )
-                      ) {
-                        void act(async () => {
-                          await documentsApi.remove(doc.id);
-                          navigate('/documents');
-                        }, '已删除');
                       }
-                    }}
-                  >
-                    删除文档
-                  </Button>
-                  {!canSubmit && (
+                    >
+                      提交审核
+                    </Button>
+                    <Button
+                      variant="destructiveOutline"
+                      disabled={acting}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `确认删除「${doc.title}」？该操作不可恢复。`,
+                          )
+                        ) {
+                          void act(async () => {
+                            await documentsApi.remove(doc.id);
+                            navigate('/documents');
+                          }, '已删除');
+                        }
+                      }}
+                    >
+                      删除文档
+                    </Button>
+                    {!canSubmit && (
+                      <p className="text-[12px] text-muted-foreground/70">
+                        仅解析状态为「就绪」的文档可提交审核
+                      </p>
+                    )}
+                  </>
+                )}
+                {canReview && (
+                  <>
+                    <Button
+                      variant="success"
+                      disabled={acting}
+                      onClick={() =>
+                        act(
+                          () => documentsApi.review(doc.id, true),
+                          '已通过并发布',
+                        )
+                      }
+                    >
+                      通过并发布
+                    </Button>
+                    <Button
+                      variant="destructiveOutline"
+                      disabled={acting}
+                      onClick={() => setRejectOpen(true)}
+                    >
+                      驳回
+                    </Button>
                     <p className="text-[12px] text-muted-foreground/70">
-                      仅解析状态为「就绪」的文档可提交审核
+                      审核操作将记录审核人与审核时间
                     </p>
-                  )}
-                </>
-              )}
-              {canReview && (
-                <>
-                  <Button
-                    variant="success"
-                    disabled={acting}
-                    onClick={() =>
-                      act(
-                        () => documentsApi.review(doc.id, true),
-                        '已通过并发布',
-                      )
-                    }
-                  >
-                    通过并发布
-                  </Button>
-                  <Button
-                    variant="destructiveOutline"
-                    disabled={acting}
-                    onClick={() => setRejectOpen(true)}
-                  >
-                    驳回
-                  </Button>
+                  </>
+                )}
+                {doc.status === 'PENDING_REVIEW' && !canReview && (
                   <p className="text-[12px] text-muted-foreground/70">
-                    审核操作将记录审核人与审核时间
+                    已提交审核，等待管理员处理。
                   </p>
-                </>
-              )}
-              {doc.status === 'PUBLISHED' && (
-                <p className="text-[12px] text-muted-foreground/70">
-                  已发布文档可通过「编辑正文」产生新版本，版本号 +1 并回到草稿。
-                </p>
-              )}
+                )}
+                {doc.status === 'PUBLISHED' && (
+                  <p className="text-[12px] text-muted-foreground/70">
+                    已发布文档可通过「编辑正文」产生新版本，版本号 +1
+                    并回到草稿。
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

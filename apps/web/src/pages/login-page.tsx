@@ -24,7 +24,7 @@ export function LoginPage() {
     try {
       await authApi.login(username.trim(), password);
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from || '/documents', { replace: true });
+      navigate(from || '/dashboard', { replace: true });
     } catch (reason) {
       setError(requestFailure(reason));
     } finally {
@@ -34,7 +34,7 @@ export function LoginPage() {
 
   return (
     <main className="grid min-h-dvh bg-background lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[#edf5f6] p-12 lg:flex xl:p-16">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[#f0eefe] dark:bg-secondary p-12 lg:flex xl:p-16">
         <div className="flex items-center gap-3">
           <div className="brand-mark">
             <Icon name="book" />
@@ -56,7 +56,7 @@ export function LoginPage() {
             把团队积累的经验，变成随时可用的知识。
           </p>
           <div
-            className="mt-12 flex max-w-sm items-center justify-between rounded-2xl border border-primary/15 bg-white/65 p-6 text-primary"
+            className="mt-12 flex max-w-sm items-center justify-between rounded-2xl border border-primary/15 bg-background/65 p-6 text-primary"
             aria-hidden="true"
           >
             <Icon name="files" width={30} height={30} />

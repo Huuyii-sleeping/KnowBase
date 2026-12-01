@@ -5,25 +5,46 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 207 31% 17%;
+    --foreground: 230 16% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 207 31% 17%;
+    --card-foreground: 230 16% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 207 31% 17%;
-    --primary: 183 68% 29%;
+    --popover-foreground: 230 16% 14%;
+    --primary: 247 78% 61%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 25% 97%;
-    --secondary-foreground: 207 31% 17%;
-    --muted: 210 24% 96%;
-    --muted-foreground: 207 13% 44%;
-    --accent: 183 35% 94%;
-    --accent-foreground: 183 68% 25%;
-    --destructive: 0 61% 45%;
+    --secondary: 230 20% 97%;
+    --secondary-foreground: 230 16% 14%;
+    --muted: 230 20% 96%;
+    --muted-foreground: 228 9% 45%;
+    --accent: 246 50% 96%;
+    --accent-foreground: 247 58% 44%;
+    --destructive: 0 65% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 207 23% 90%;
-    --input: 207 20% 83%;
-    --ring: 183 68% 29%;
+    --border: 230 15% 91%;
+    --input: 230 13% 87%;
+    --ring: 247 78% 61%;
     --radius: 0.75rem;
+  }
+  .dark {
+    --background: 232 17% 12%;
+    --foreground: 230 18% 93%;
+    --card: 232 17% 12%;
+    --card-foreground: 230 18% 93%;
+    --popover: 232 16% 15%;
+    --popover-foreground: 230 18% 93%;
+    --primary: 247 95% 76%;
+    --primary-foreground: 232 25% 12%;
+    --secondary: 232 15% 16%;
+    --secondary-foreground: 230 18% 93%;
+    --muted: 232 15% 18%;
+    --muted-foreground: 230 12% 65%;
+    --accent: 245 25% 22%;
+    --accent-foreground: 247 90% 83%;
+    --destructive: 0 85% 72%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 232 13% 23%;
+    --input: 232 13% 29%;
+    --ring: 247 95% 76%;
   }
 
   * {
@@ -53,7 +74,8 @@
     outline-offset: 3px;
   }
   ::selection {
-    background: #cee9e9;
+    background: #dedbfc;
+    color: #242136;
   }
   button,
   a,
@@ -65,13 +87,13 @@
 
 @layer components {
   .eyebrow {
-    @apply mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary;
+    @apply mb-2 text-[10px] font-medium uppercase tracking-[0.13em] text-muted-foreground;
   }
   .page-header {
-    @apply mb-7 flex flex-wrap items-center justify-between gap-4;
+    @apply mb-8 flex flex-wrap items-center justify-between gap-4;
   }
   .page-title {
-    @apply break-words text-[27px] font-semibold leading-tight tracking-tight md:text-[30px];
+    @apply break-words text-[24px] font-semibold leading-tight tracking-tight md:text-[26px];
   }
   .panel {
     @apply rounded-xl border border-border bg-background;
@@ -89,35 +111,8 @@
   .file-symbol {
     @apply flex h-10 w-9 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border text-[8px] font-bold tracking-wide;
   }
-  .nav-link {
-    @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-white hover:text-foreground;
-  }
-  .nav-link-active {
-    @apply bg-white text-primary shadow-sm ring-1 ring-border/70;
-  }
-  .nav-link-active::before {
-    content: '';
-    @apply absolute -left-3 h-5 w-[3px] rounded-r-full bg-primary;
-  }
   .brand-mark {
     @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white;
-  }
-  .knowledge-banner {
-    @apply flex flex-wrap items-center justify-between gap-5 rounded-xl border border-primary/10 bg-[#edf6f6] p-5 md:px-6;
-  }
-  .knowledge-map {
-    @apply relative h-[80px] w-[150px] shrink-0;
-  }
-  .knowledge-map::before {
-    content: '';
-    position: absolute;
-    inset: 15px 20px;
-    border: 1px solid #a1cbce;
-    transform: rotate(-18deg);
-    border-radius: 50%;
-  }
-  .knowledge-map span {
-    @apply absolute flex h-9 w-9 items-center justify-center rounded-xl border border-[#bddcde] bg-white text-primary shadow-sm;
   }
 }
 
@@ -197,4 +192,257 @@
   .graph-control {
     @apply flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-primary disabled:opacity-40;
   }
+}
+
+/* Adapted from the supplied Demostack dashboard: quiet sidebar, inset frame,
+   soft collection covers and compact controls. All dimensions use Tailwind 3. */
+@layer components {
+  .dashboard-layout {
+    background: hsl(var(--secondary));
+  }
+  .dashboard-sidebar {
+    background: hsl(var(--secondary));
+  }
+  .dashboard-frame {
+    box-shadow: 0 1px 3px #23263a03;
+  }
+  .dashboard-topbar {
+    background: hsl(var(--background));
+  }
+  .dashboard-scroll {
+    scrollbar-gutter: stable;
+  }
+  .dashboard-icon-button {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground;
+  }
+  .dashboard-nav-link {
+    @apply flex min-h-11 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground;
+  }
+  .dashboard-nav-link-active {
+    @apply border-border bg-background font-medium text-foreground;
+    box-shadow: 0 1px 2px #21213803;
+  }
+  .dashboard-avatar {
+    @apply inline-flex items-center justify-center rounded-full border-2 border-background bg-[#e6e2f7] font-medium text-[#584c90];
+  }
+  .dark .dashboard-avatar {
+    @apply bg-[#3f3857] text-[#d4c9ff];
+  }
+  .dashboard-text-link {
+    @apply inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-primary;
+  }
+  .dashboard-action-card {
+    @apply block w-full rounded-2xl border bg-background px-4 pb-4 pt-4 text-left transition-colors hover:bg-secondary/60;
+  }
+  .dashboard-action-icon {
+    @apply relative flex size-11 items-center justify-center overflow-hidden rounded-lg text-white;
+  }
+  .action-wave {
+    background:
+      radial-gradient(ellipse at 10% 100%, #b9a8fd 0%, transparent 60%),
+      repeating-radial-gradient(
+        ellipse at 80% -10%,
+        #8a76f3 0 3px,
+        #6951d9 5px 8px
+      );
+  }
+  .action-mesh {
+    background:
+      radial-gradient(circle at 20% 10%, #d1a6f8 0, transparent 70%),
+      repeating-linear-gradient(135deg, #8c56b3 0 2px, #b17eab 4px 5px);
+  }
+  .action-sky {
+    background:
+      radial-gradient(ellipse at 90% 0, #d0d9ff 0, transparent 65%),
+      linear-gradient(145deg, #a4c2e9, #5a80c8);
+  }
+  .dashboard-guide-art {
+    @apply relative flex h-36 items-center justify-center overflow-hidden rounded-xl sm:h-40;
+  }
+  .guide-paper {
+    @apply relative flex h-28 w-[84px] -rotate-6 flex-col items-center gap-2 rounded-lg border border-white/70 bg-white/80 pt-5 shadow-sm transition-transform duration-200;
+  }
+  .group:hover .guide-paper {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  .guide-paper span {
+    width: 42px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.2;
+  }
+  .guide-paper span:last-child {
+    width: 30px;
+  }
+  .guide-step {
+    @apply absolute bottom-3 left-3 text-[10px] font-medium opacity-70;
+  }
+  .dashboard-resource-art {
+    @apply flex h-40 items-center justify-center rounded-xl bg-secondary;
+  }
+  .document-tab {
+    @apply relative inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+  .document-tab-active {
+    @apply border-primary text-primary;
+  }
+  .document-cover {
+    @apply relative flex h-44 items-center justify-center overflow-hidden rounded-xl;
+  }
+  .cover-format {
+    @apply absolute left-4 top-3 text-[10px] font-semibold tracking-widest opacity-70;
+  }
+  .cover-corner {
+    @apply absolute bottom-3 right-4 text-[9px] tracking-wide opacity-50;
+  }
+  .document-cover-paper {
+    @apply mt-5 flex h-32 w-[94px] -rotate-6 flex-col items-start gap-2.5 rounded-t-lg border border-white/80 bg-white/80 p-4 shadow-sm transition-transform duration-200;
+  }
+  .document-cover-paper span {
+    width: 48px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  .document-cover-paper span:last-child {
+    width: 33px;
+  }
+  .document-card:hover .document-cover-paper {
+    transform: rotate(0deg) translateY(-4px);
+  }
+  .dark .dashboard-resource-art {
+    background: hsl(var(--secondary));
+  }
+}
+
+/* Existing business notices retain their semantic colors in either appearance. */
+.dark :is(.bg-white, .bg-white\/95, .bg-white\/90) {
+  background-color: hsl(var(--background));
+}
+.dark :is(.bg-red-50, .bg-rose-50) {
+  background-color: #40252c;
+}
+.dark :is(.text-red-700, .text-rose-700, .text-rose-800) {
+  color: #fda4af;
+}
+.dark :is(.bg-amber-50, .bg-orange-50) {
+  background-color: #39301e;
+}
+.dark
+  :is(.text-amber-700, .text-amber-800, .text-orange-700, .text-orange-800) {
+  color: #f6cf81;
+}
+.dark :is(.bg-emerald-50, .bg-green-50) {
+  background-color: #1b352f;
+}
+.dark
+  :is(.text-emerald-700, .text-emerald-800, .text-green-700, .text-green-800) {
+  color: #93d6b7;
+}
+.dark :is(.bg-sky-50, .bg-blue-50) {
+  background-color: #203348;
+}
+.dark :is(.text-sky-700, .text-sky-800, .text-blue-700, .text-blue-800) {
+  color: #a2c8f3;
+}
+.dark :is(.bg-violet-50, .bg-purple-50) {
+  background-color: #332747;
+}
+.dark
+  :is(.text-violet-700, .text-violet-800, .text-purple-700, .text-purple-800) {
+  color: #d4baff;
+}
+.dark .graph-network-canvas {
+  background-color: #fbfdfe;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-paper,
+  .document-cover-paper {
+    transition: none;
+  }
+}
+/* Variant names are chosen from document metadata at runtime, so retain these
+   outside Tailwind's tree-shaken component layer. */
+.guide-violet {
+  background: #eae6f7;
+  color: #7965b5;
+}
+.guide-peach {
+  background: #f4e7df;
+  color: #ab816d;
+}
+.guide-blue {
+  background: #e2ebf4;
+  color: #6588ae;
+}
+.guide-green {
+  background: #e1ece5;
+  color: #648974;
+}
+.cover-text {
+  background: #f0edf9;
+  color: #8b7aaf;
+}
+.cover-sheet {
+  background: #e9f0e9;
+  color: #739279;
+}
+.cover-slides {
+  background: #f5eae2;
+  color: #ae8e78;
+}
+.cover-web {
+  background: #e8eef6;
+  color: #7c93b4;
+}
+.cover-image {
+  background: #f5eaf0;
+  color: #b38caa;
+}
+.resource-blue svg:first-child {
+  filter: hue-rotate(-36deg) saturate(0.7);
+}
+
+.dark .guide-violet,
+.dark .cover-text {
+  background: #302c43;
+  color: #b4a3db;
+}
+.dark .guide-peach,
+.dark .cover-slides {
+  background: #3d302e;
+  color: #d4ab91;
+}
+.dark .guide-blue,
+.dark .cover-web {
+  background: #29364a;
+  color: #a0bada;
+}
+.dark .guide-green,
+.dark .cover-sheet {
+  background: #293a33;
+  color: #a0c8ac;
+}
+.dark .cover-image {
+  background: #3e2c3a;
+  color: #d0a2bf;
+}
+.dark .guide-paper,
+.dark .document-cover-paper {
+  background: #ffffff0a;
+  border-color: #ffffff18;
+}
+
+/* G6 uses a light canvas palette in both themes; controls and legends inside
+   that canvas must use the matching light text tokens as well. */
+.dark .graph-network-canvas {
+  --background: 0 0% 100%;
+  --foreground: 230 16% 14%;
+  --muted-foreground: 228 9% 45%;
+  --border: 230 15% 87%;
+  --primary: 247 78% 61%;
+  --muted: 230 20% 96%;
+  color: hsl(var(--foreground));
 }

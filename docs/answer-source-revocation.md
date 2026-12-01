@@ -49,3 +49,5 @@ DELIVERY_TEST_PULL_POLICY=never pnpm --filter @knowbase/api test:answer-access
 ```
 
 业务链路原始工件位于本机排除提交的 `reports/access-lifecycle/2026-12-01-inflight/`，临时数据、日志和凭据不提交；测试服务、容器、卷和网络运行后清理。本次没有部署、重启主环境，也没有重新跑付费容量测试；[此前的本机容量结果](local-capacity-acceptance-2026-12-01.md)属于修改前版本，不直接当作新增轮询后的容量实测。
+
+后续容量复验见[撤权保护合入后的容量复验](revocation-capacity-recheck-2026-12-01.md)：请求全部成功，但持续负载 P95 8.00 秒，5 秒目标未通过；来源检查为毫秒级，保留保护功能。
