@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AnswerContextService } from './answer-context.service';
 import { AnswerPromptService } from './answer-prompt.service';
 import { source } from './answer.fixture';
+import { ANSWER_PROMPT_MAX_BYTES } from './answer-budget';
 
 const prompts = new AnswerPromptService();
 const builder = new AnswerContextService(prompts);
@@ -118,16 +119,34 @@ describe('AnswerContextService', () => {
   });
 
   it('retains a near-budget complete source alongside the task review instructions', () => {
-    const item = source(
-      'long',
-      `${'背景说明。'.repeat(1400)}末尾领取上限27份。`,
+    const question = '领取上限是多少？';
+    const fact = '末尾领取上限27份。';
+    const unit = '背景说明。';
+    const overhead = Buffer.byteLength(
+      prompts.repair(prompts.build(question, [source('long', fact)])),
     );
-    const result = builder.build('领取上限是多少？', [item]);
+    // Prompt instructions evolve independently; exercise the current byte
+    // boundary without assuming a fixed amount of space for source content.
+    const repeats = Math.floor(
+      (ANSWER_PROMPT_MAX_BYTES - overhead) / Buffer.byteLength(unit),
+    );
+    expect(repeats).toBeGreaterThan(0);
+    const item = source('long', `${unit.repeat(repeats)}${fact}`);
+    const result = builder.build(question, [item]);
     expect(result.items).toEqual([item]);
-    expect(result.prompt).toContain('末尾领取上限27份。');
+    expect(result.prompt).toContain(fact);
     expect(
       Buffer.byteLength(prompts.repair(result.prompt)),
-    ).toBeLessThanOrEqual(26000);
+    ).toBeLessThanOrEqual(ANSWER_PROMPT_MAX_BYTES);
+    expect(
+      ANSWER_PROMPT_MAX_BYTES -
+        Buffer.byteLength(prompts.repair(result.prompt)),
+    ).toBeLessThan(Buffer.byteLength(unit));
+    const oversized = source('long', `${unit}${item.content}`);
+    expect(
+      Buffer.byteLength(prompts.repair(prompts.build(question, [oversized]))),
+    ).toBeGreaterThan(ANSWER_PROMPT_MAX_BYTES);
+    expect(builder.build(question, [oversized]).items).toEqual([]);
   });
 
   it.each([

@@ -29,25 +29,106 @@ LANGFUSE_ENVIRONMENT=local
 LANGFUSE_RELEASE=knowbase-local
 ```
 
-## Trace 结构
+## 请求关联与记录范围
 
-每次 `POST /api/v1/rag/answer` 创建一个 `rag.answer` Trace，并记录：
+每次进入问答控制器的请求由服务器生成 UUID，响应头 `X-Request-Id`、本地事件的 `requestId` 和 Langfuse Trace ID 使用同一编号。失败响应同样保留该头。不会使用调用方任意传入的编号覆盖服务器编号。
+
+认证、DTO 校验等在进入控制器之前失败的请求不属于本轮问答观测范围。直接调用 `AnswerService` 时自动生成内部编号；不额外改变回答 JSON。
+
+Langfuse 未启用时仍写本地单行 JSON 事件，保留 Nest 的日志前缀。事件包含 `schemaVersion: 1`，本地记录只含阶段、模型名、计数、状态与用量，不记录问题、Prompt、文档正文、引用原文、凭据或上游原始错误。开启 Langfuse 时，原有问题、Prompt 与回答内容的记录继续保留在其 Trace 中。
+
+## 阶段与调用结构
 
 ```text
-rag.answer
-├── retrieval.hybrid-search
-├── retrieval.grounding
-└── generation.ollama
+rag.answer（同一个 requestId）
+├── retrieval.total
+│   ├── recall.keyword / recall.semantic（并行）
+│   │   ├── visibility
+│   │   ├── embedding（仅 semantic）
+│   │   ├── index
+│   │   └── metadata
+│   ├── recall.merge
+│   ├── rerank.total
+│   │   └── rerank.bge（实际调用时）
+│   └── graph.retrieval（实际走图谱时）
+├── context.build
+├── generation.total
+│   ├── model.call（每次实际传输调用，包括恢复与引用修正）
+│   └── citation.validate（每次内容输出的结构与引句校验）
+└── citation.build（生成最终引用结构）
 ```
 
-Trace 输入包含问题和 `topK`；检索 Span 记录候选数量、文档/Chunk 标识和耗时；Grounding Span 记录筛选后的 Chunk；Generation 记录 Prompt、模型、输出和耗时；Trace 输出记录最终回答、引用数量和上下文数量。
+耗时使用单调时钟。`rerank.bge` 包含请求序列化、HTTP 往返、模型评分与响应验证，不能当成纯 GPU 内核时间。父阶段包含子阶段，两条召回路径并行，不能将所有阶段耗时相加当作总耗时。
 
-## 验证
+Langfuse 保留原有 `retrieval.hybrid-search`、`retrieval.grounding` 和 `generation.answer` 内容快照；查看实际模型调用时间与用量应使用新记录 `model.call`。新阶段与模型调用使用实际开始、结束时间导出。观测 SDK 的创建、记录创建、结束、刷新和关闭均隔离异常，不向业务抛出上报故障。
+
+## 事件与统计口径
+
+| 事件                                         | 用途                                                      |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `rag.answer.started`                         | 标识一次问答开始；可识别截断日志中的未结束请求            |
+| `rag.answer.stage`                           | 阶段耗时和 completed/error/interrupted 状态               |
+| `rag.answer.rerank`                          | 最终使用 BGE 或规则，以及原因                             |
+| `rag.answer.model`                           | 每次实际模型调用的耗时、结果、用途、完成原因与 Token 用量 |
+| `rag.answer.retry`                           | 已安排的传输恢复及等待时间                                |
+| `rag.answer.repair`                          | 开始一次引用结构修正；与传输恢复分别计数                  |
+| `rag.answer.completed` / `rag.answer.failed` | 每请求唯一终态，包含各阶段统计、调用计数与用量汇总        |
+
+终态记录后，仍在等待的阶段和模型调用记为 `interrupted`，迟到结果不修改终态或追加事件。该记录不代表基础设施已停止工作，取消边界仍见[问答可靠性](answer-reliability.md)。
+
+BGE 路径原因：`model_selected` 表示使用模型结果；`configured_rule` 表示显式规则配置；`empty_pool` 表示没有候选；其余包括 `api_busy`、`cooldown`、`unsupported_input`、`runtime_busy`、`timeout`、`unavailable`、`invalid_response`、`request_too_large`、`unknown_error`。运行时对忙碌和推理失败都返回 503，所以只有识别到固定的 `model busy` 响应才记为 `runtime_busy`；不能仅凭 503 判断繁忙。
+
+本地回退继续归在 `path=rule`，实际采用 BM25 补齐的事件及终态 `reranks` 带 `strategy=rule_anchors_bm25`，剩余候选无正词项匹配而沿用 RRF 时带 `rule_anchors_rrf`。汇总 `rerank.bm25Fallback`、`rerank.rrfFallback` 分别统计，两者均是 `rule` 的子集；没有标记的历史日志不推断为新策略。回退率原口径保持不变，新选块不增加 BGE 容量。BM25 方案的质量取舍见[对照结果](answer-stage3-fallback-evidence-validation.md)，正式接入与并发验证见[结果](answer-stage3-bm25-adoption-validation.md)。
+
+Token 使用 LangChain 标准 `usage_metadata`，兼容旧 Ollama 计数。缺失或无效字段记为 `null`，不会把没有上报用量当作零。只有输入、输出都已知时才可推导缺失总量。截断、空输出等响应仍保留其已上报用量，连接失败或超时的消耗通常未知。
+
+模型失败事件可附带 `failure`：`phase=fetch|invoke` 标明最早观察到异常的边界，`names` 和 `codes` 仅保存固定白名单内、最多四层去重 cause 链中的异常名与传输码；未知名称为 `other`，`httpStatus` 只接受 400–599 整数。DeepSeek 在 SDK 归一化异常前捕获 fetch 原因，因此 `UND_ERR_CONNECT_TIMEOUT` 不会因 SDK 改抛 `TimeoutError` 而丢失。已观察到本地预算/取消时可有 `deadline=model|answer|caller`；提前终结的调用仍以 `interrupted` 与固定错误码为准，不补写迟到诊断。字段不含异常消息、URL、地址、头部、供应商错误正文或凭据，既有错误分类和恢复策略保持不变。只有笼统超时名称时不能推断连接或供应商根因；验证及现存限制见[传输诊断](answer-stage3-model-transport-validation.md)。
+
+DeepSeek 的逐次 `rag.answer.model` 事件还可带 `transport`，由实际 fetch 边界计时，不全局挂接 Socket 或修改网络参数：
+
+| 字段                                               | 含义                                                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `fetchCount`                                       | 该次模型调用实际进入 fetch 委托的次数；不等于 TCP 连接数                                      |
+| `responseCount`                                    | 终结前 fetch 已返回 Response 的次数，包括 HTTP 错误响应；不是模型成功数                       |
+| `firstResponseHeadersMs` / `lastResponseHeadersMs` | 从本次模型调用开始，到首次/末次 fetch 返回响应头的单调时钟耗时；没有响应时省略                |
+| `afterResponseHeadersMs`                           | 末次响应头返回后，到模型调用完成/失败/被中断的耗时，包含正文传输和 SDK 解析；没有响应头时省略 |
+
+`responseCount=0` 只能说明终结前没有响应头返回到 fetch 调用方，不能证明服务端未收到请求，也不能因此自动重试。收到响应头后的失败，结合 `failure` 判断 HTTP 错误、正文读取或其他失败；不能将前后两段直接当作建连和纯推理耗时。没有经过此委托的提供方和旧日志省略 `transport`，不是零耗时。恢复与引用修正的各次调用单独计时，终态以后迟到响应、用量及诊断不修改已发布事件。新字段不含正文、地址或凭据，不改变原参数、Response 身份、body 使用或取消行为。
+
+终态中的 `usage.reported*Tokens` 只累加已知部分，必须同时查看 `completeCalls` 与 `unknownCalls`。这些统计涵盖实际传输恢复和引用修正；`modelCalls` 不等于原始用户问题数，也不是账单费用。
+
+## 日志汇总命令
+
+下面的路径为已有日志文件的示例，不启动或重启服务：
 
 ```bash
-curl -X POST http://localhost:3000/api/v1/rag/answer \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"RAG 的基本流程是什么？","topK":3}'
+node tools/observability/summarize-answers.cjs /path/to/api.log
+# 合并轮转日志，按 requestId 去重终态
+node tools/observability/summarize-answers.cjs /path/to/api.1.log /path/to/api.2.log
+# 也支持从标准输入读取
+cat /path/to/api.log | node tools/observability/summarize-answers.cjs
 ```
 
-等待几秒后在 Langfuse 的 Traces 页面查看 `rag.answer`。SDK 使用批量上报和 `flushAsync`，关闭 API 时会等待队列完成发送。Langfuse v4 的 API 查询可以使用 `/api/public/v2/observations`。
+输出 JSON 包含：
+
+- 请求终态数、开始数、缺失终态数、缺失开始记录数、重复终态数与无效事件数。
+- 服务成功率、回答/拒答/错误数、错误类别和业务 outcome 分布。
+- 全部终态及按状态分组的 P50/P95，各阶段的 P50/P95、失败和中断数。
+- BGE 与规则次数、原因分布和回退率。
+- 实际模型调用、传输恢复、引用修正次数，以及已上报用量和未知用量调用数。
+
+服务成功率为 `(正常回答 + 正常拒答) / 已记录终态`，不能当作回答正确率。`invalid-evidence` 等业务 outcome 继续单列；日志没有人工标准答案，无法独立判断引用是否语义支持、答案是否完整。缺失终态不计成功或失败，而是明确列出。
+
+回退率为“原计划使用 BGE、实际回到规则的次数 / 使用 BGE 或发生此类回退的次数”；显式规则模式和空候选不计该分母。阶段分位数是每请求该阶段累计耗时的分布，未出现的阶段不补零；P95 使用 nearest-rank 方法。重复读取同一终态只计一次，冲突或不完整日志应结合诊断计数排查。
+
+汇总器顺序读取文件，但为去重与精确分位数会保留本次窗口的请求统计。应按压测批次或有限时间窗口运行，不作为无限日志流的常驻聚合器。生产日志保留、告警阈值与容量承诺在后续负载验收后确定。
+
+## 验证与边界
+
+[阶段 1 验证记录](answer-observability-validation.md)包含单元测试、实际 SDK 的本地 HTTP 合约及三种问答路径的编译产物检查。本轮未修改模型、提示词、选块规则、并发准入或超时预算，也未部署新的指标平台。
+
+可在已运行且已更新代码的环境中发起一次正常问答，记录 `X-Request-Id`，然后对照本地 JSON 事件与 Langfuse 同编号 Trace。SDK 使用批量上报与 `flushAsync`；服务关闭时尝试发送剩余记录，上报失败不阻断业务。Langfuse v4 API 查询可使用 `/api/public/v2/observations`。
+
+本地日志与 SDK 上报仍有运行开销，当前不做采样；持续流量下的影响属于阶段 2。当前没有承诺日志持久化、告警送达或服务异常退出时零丢失。
+
+客户端断开取消使用固定错误码 `ANSWER_CANCELLED`，沿用每请求唯一失败终态，阶段及实际模型调用次数仍保留；汇总 errors 可按该码单独识别。当前汇总的 failed 包含用户取消，分析模型可用率时需将取消单列，不能将其解释为供应商故障。断开连接没有 HTTP 成功响应，日志中的终态不等于响应已交付。实现与验证见[取消修复](answer-cancellation-validation.md)。

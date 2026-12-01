@@ -19,6 +19,13 @@ async function collectGenerations(
         };
       } catch (error) {
         record = { ...record, status: 'error', ...modelFailure(error) };
+        // Production failure categories may omit the SDK cause. The send-layer
+        // meter remains authoritative about why evaluation must stop.
+        const reason = stopped();
+        if (reason) {
+          record.blocked = true;
+          if (reason !== 'model-http-error') record.stopReason = reason;
+        }
       }
       await save(`r${repeat}-${id}.json`, record);
       report.records.push(record);

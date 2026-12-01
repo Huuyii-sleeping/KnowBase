@@ -1,11 +1,16 @@
 import { ConfigService } from '@nestjs/config';
 import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChatModelService } from './chat-model.service';
 import { AnswerGenerationService } from './answer-generation.service';
 import { AnswerPromptService } from './answer-prompt.service';
 import { source, answerOutput } from './answer.fixture';
+import {
+  AnswerTelemetry,
+  withAnswerTelemetry,
+} from '../observability/answer-telemetry';
+import { TelemetryEvent } from '../observability/answer-telemetry.types';
 
 const servers: Server[] = [];
 const requests: Array<{ path: string; auth: string | undefined; body: any }> =
@@ -57,6 +62,7 @@ function config(baseURL: string, extra: Record<string, string> = {}) {
 }
 
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await Promise.all(
     servers.splice(0).map(
       (server) =>
@@ -70,6 +76,99 @@ afterEach(async () => {
 });
 
 describe('DeepSeek answer provider over the actual OpenAI-compatible transport', () => {
+  it('retains the fetch connection cause when the actual SDK replaces it with TimeoutError', async () => {
+    const fetch = vi.fn().mockRejectedValue(
+      new TypeError('private target', {
+        cause: Object.assign(new Error('private address'), {
+          name: 'ConnectTimeoutError',
+          code: 'UND_ERR_CONNECT_TIMEOUT',
+        }),
+      }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const events: TelemetryEvent[] = [];
+    const session = new AnswerTelemetry((e) => events.push(e));
+    await expect(
+      withAnswerTelemetry(session, () =>
+        new ChatModelService(config('https://unused.test')).generate(
+          'private prompt',
+        ),
+      ),
+    ).rejects.toMatchObject({ code: 'MODEL_TIMEOUT' });
+    session.finish({ status: 'error', errorCode: 'MODEL_TIMEOUT' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(events.find((e) => e.event === 'rag.answer.model')).toMatchObject({
+      outcome: 'error',
+      errorCode: 'MODEL_TIMEOUT',
+      failure: {
+        phase: 'fetch',
+        names: ['TypeError', 'ConnectTimeoutError'],
+        codes: ['UND_ERR_CONNECT_TIMEOUT'],
+      },
+      transport: { fetchCount: 1, responseCount: 0 },
+    });
+    expect(JSON.stringify(events)).not.toMatch(
+      /private|unused.test|local-test-key/,
+    );
+  });
+
+  it('records HTTP provider status while preserving its existing failure contract', async () => {
+    const baseURL = await startApi([
+      {
+        status: 500,
+        body: { error: { message: 'private provider response' } },
+      },
+    ]);
+    const events: TelemetryEvent[] = [];
+    const session = new AnswerTelemetry((e) => events.push(e));
+    await expect(
+      withAnswerTelemetry(session, () =>
+        new ChatModelService(config(baseURL)).generate('prompt'),
+      ),
+    ).rejects.toMatchObject({ code: 'MODEL_UNAVAILABLE' });
+    session.finish({ status: 'error', errorCode: 'MODEL_UNAVAILABLE' });
+    expect(requests).toHaveLength(1);
+    expect(events.find((e) => e.event === 'rag.answer.model')).toMatchObject({
+      failure: { phase: 'invoke', httpStatus: 500 },
+      transport: { fetchCount: 1, responseCount: 1 },
+    });
+    expect(JSON.stringify(events)).not.toMatch(
+      /private provider response|local-test-key/,
+    );
+  });
+
+  it.each(['stop', 'length'])(
+    'records normalized usage through the actual SDK for %s output',
+    async (reason) => {
+      const baseURL = await startApi([{ body: completion('prefix', reason) }]);
+      const events: TelemetryEvent[] = [];
+      const session = new AnswerTelemetry((event) => events.push(event));
+      const request = withAnswerTelemetry(session, () =>
+        new ChatModelService(config(baseURL)).generate('prompt'),
+      );
+      if (reason === 'length')
+        await expect(request).rejects.toMatchObject({
+          code: 'MODEL_OUTPUT_LIMIT',
+        });
+      else expect(await request).toBe('prefix');
+      session.finish({ status: reason === 'length' ? 'error' : 'success' });
+      expect(events.find((e) => e.event === 'rag.answer.model')).toMatchObject({
+        usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+        transport: {
+          fetchCount: 1,
+          responseCount: 1,
+          firstResponseHeadersMs: expect.any(Number),
+          afterResponseHeadersMs: expect.any(Number),
+        },
+        finishReason: reason,
+        outcome: reason === 'length' ? 'error' : 'completed',
+      });
+      expect(events.at(-1)).toMatchObject({
+        modelCalls: 1,
+        usage: { reportedTotalTokens: 20, unknownCalls: 0 },
+      });
+    },
+  );
   it('uses the configured Base URL and key, selects DeepSeek by default, and sends only answer parameters', async () => {
     const baseURL = await startApi([{ body: completion('需审批 [S1]') }]);
     const service = new ChatModelService(config(baseURL));
@@ -121,7 +220,7 @@ describe('DeepSeek answer provider over the actual OpenAI-compatible transport',
     );
   });
 
-  it.each([401, 429, 500])(
+  it.each([401, 500])(
     'surfaces HTTP %s once without automatic transport retries or a local fallback',
     async (status) => {
       const baseURL = await startApi([

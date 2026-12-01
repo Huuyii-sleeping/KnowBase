@@ -5,9 +5,7 @@ import { HybridSearchItem } from '../search/hybrid-search.service';
 export class AnswerPromptService {
   build(question: string, items: HybridSearchItem[]): string {
     const context = items.length
-      ? items
-          .map((item, index) => this.formatSource(item, index))
-          .join('\n\n')
+      ? items.map((item, index) => this.formatSource(item, index)).join('\n\n')
       : '没有检索到可用的知识库片段。';
 
     const instructions = [
@@ -28,6 +26,7 @@ export class AnswerPromptService {
       `问题：${question}\n\n知识库上下文：\n${context}\n\n`,
       this.taskReview(),
       '最终核对（以原问题的必答事实为准）：核对每条结论的主体、属性与引句中的主体、属性是否一致。其他机构、项目或相近术语的真实数字不能移给问题中的对象；来源标题含相同编号或“甲乙”不代表属于所问业务。找不到所问对象的依据时使用 insufficient，不用相似业务代答。',
+      '来源适用性核对：逐项确认引句适用于问题中的业务主体和所问操作。标题只提供归属线索，不保证正文含有所问事实；通知延迟、提交、审批和归档等不同操作不能相互替代。跨业务资料只有明示通用适用、名称对应或引用关系时才能联合支持；同一业务的主手册与补充可联合使用，比较多个业务时分别陈述。不能确定适用范围或缺少任一必答事实时使用 insufficient；不得将其他业务的相同数字、岗位或流程改写为当前业务。',
     ].join('\n\n');
   }
 
@@ -50,13 +49,12 @@ export class AnswerPromptService {
     const sourceId = `S${index + 1}`;
     const location =
       item.chunkIndex === undefined ? '' : `，Chunk ${item.chunkIndex}`;
-    const sourceType = item.sources.includes('graph')
-      ? '图谱路径'
-      : '文档';
+    const sourceType = item.sources.includes('graph') ? '图谱路径' : '文档';
     return [
       `[${sourceId}] ${sourceType}：${item.title}${location}`,
       `documentId=${item.documentId}`,
       item.content?.trim() || '该来源仅提供文档元数据。',
+      `[${sourceId}] 归属核对：该来源标题为${JSON.stringify(item.title)}。正文省略主语的条款须结合该来源自身的标题与正文确定适用范围，不能因问题提到了另一业务，就改成另一业务的规定。`,
     ].join('\n');
   }
 }

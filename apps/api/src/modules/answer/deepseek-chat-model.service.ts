@@ -6,6 +6,7 @@ import {
 } from './answer-budget';
 import { invokeAnswerModel } from './chat-model-invocation';
 import { ChatModelProvider } from './chat-model.types';
+import { fetchWithModelDiagnostics } from './model-fetch';
 
 export class DeepSeekChatModelService implements ChatModelProvider {
   readonly modelName: string;
@@ -43,7 +44,10 @@ export class DeepSeekChatModelService implements ChatModelProvider {
     this.model = new ChatOpenAI({
       apiKey,
       model: this.modelName,
-      configuration: { baseURL: baseURL.replace(/\/+$/, '') },
+      configuration: {
+        baseURL: baseURL.replace(/\/+$/, ''),
+        fetch: fetchWithModelDiagnostics,
+      },
       useResponsesApi: false,
       streaming: false,
       temperature: 0,
@@ -57,6 +61,9 @@ export class DeepSeekChatModelService implements ChatModelProvider {
   }
 
   generate(prompt: string): Promise<string> {
-    return invokeAnswerModel((signal) => this.model.invoke(prompt, { signal }));
+    return invokeAnswerModel(
+      (signal) => this.model.invoke(prompt, { signal }),
+      this.modelName,
+    );
   }
 }

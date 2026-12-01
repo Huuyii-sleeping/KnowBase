@@ -58,6 +58,45 @@ test('quota failure is saved once and stops further requests without exposing pr
   assert.ok(!JSON.stringify(report).includes('private'));
 });
 
+test('retains the budget stop reason when production normalizes a transport error', async () => {
+  const report = { records: [] },
+    saved = [];
+  let calls = 0;
+  await collectGenerations(
+    cases,
+    async () => {
+      calls++;
+      throw { code: 'MODEL_UNAVAILABLE', message: 'private details' };
+    },
+    async (_name, row) => saved.push(row),
+    report,
+    { stopped: () => 'call-limit' },
+  );
+  assert.equal(calls, 1);
+  assert.equal(report.status, 'stopped-evaluation-budget');
+  assert.equal(saved[0].stopReason, 'call-limit');
+  assert.ok(!JSON.stringify(saved).includes('private'));
+});
+
+test('a metered HTTP failure stays a blocked service after production error normalization', async () => {
+  const report = { records: [] };
+  let calls = 0;
+  await collectGenerations(
+    cases,
+    async () => {
+      calls++;
+      throw { code: 'MODEL_PAYMENT_REQUIRED' };
+    },
+    async () => {},
+    report,
+    { stopped: () => 'model-http-error' },
+  );
+  assert.equal(calls, 1);
+  assert.equal(report.status, 'blocked-model-service');
+  assert.equal(report.records[0].blocked, true);
+  assert.equal(report.records[0].stopReason, undefined);
+});
+
 test('transient failure remains recorded and archive failure aborts instead of losing later outputs', async () => {
   let calls = 0;
   const report = { records: [] };
