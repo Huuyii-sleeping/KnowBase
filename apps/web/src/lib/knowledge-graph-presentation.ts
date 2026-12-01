@@ -9,8 +9,8 @@ export type GraphLayoutMode = 'network' | 'flow';
 export const GRAPH_PALETTES = {
   seed: {
     label: '查询实体',
-    fill: '#18777c',
-    stroke: '#18777c',
+    fill: '#6255e9',
+    stroke: '#6255e9',
     ink: '#ffffff',
   },
   document: {

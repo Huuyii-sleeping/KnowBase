@@ -15,10 +15,12 @@ export function WebImportDialog({
   open,
   onOpenChange,
   onCreated,
+  onClosed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  onClosed?: () => void;
 }) {
   const [url, setUrl] = useState(''),
     [busy, setBusy] = useState(false),
@@ -66,7 +68,16 @@ export function WebImportDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={
+          onClosed
+            ? (event) => {
+                event.preventDefault();
+                onClosed();
+              }
+            : undefined
+        }
+      >
         <DialogHeader>
           <DialogTitle>导入网页</DialogTitle>
           <DialogDescription>

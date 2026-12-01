@@ -13,6 +13,8 @@ import { AskPage } from '@/pages/ask-page';
 import { SearchPage } from '@/pages/search-page';
 import { GraphPage } from '@/pages/graph-page';
 import { RequireAuth, RequireRole } from '@/components/require-auth';
+import { ThemeProvider } from '@/components/dashboard/theme-provider';
+import { DashboardPage } from '@/pages/dashboard-page';
 import { AppErrorPage } from '@/pages/app-error-page';
 
 const router = createBrowserRouter([
@@ -25,7 +27,8 @@ const router = createBrowserRouter([
     ),
     errorElement: <AppErrorPage />,
     children: [
-      { path: '/', element: <Navigate to="/documents" replace /> },
+      { path: '/', element: <Navigate to="/dashboard" replace /> },
+      { path: '/dashboard', element: <DashboardPage /> },
       { path: '/documents', element: <DocumentsPage /> },
       { path: '/documents/:id', element: <DocumentDetailPage /> },
       { path: '/ask', element: <AskPage /> },
@@ -52,7 +55,11 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <ThemeProvider>
+      <RouterProvider router={router} />
+    </ThemeProvider>
+  );
 }
 
 export default App;

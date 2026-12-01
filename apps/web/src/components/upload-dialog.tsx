@@ -27,12 +27,14 @@ interface UploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  onClosed?: () => void;
 }
 
 export function UploadDialog({
   open,
   onOpenChange,
   onCreated,
+  onClosed,
 }: UploadDialogProps) {
   const [failure, setFailure] = useState<ReturnType<
     typeof requestFailure
@@ -124,7 +126,16 @@ export function UploadDialog({
         else onOpenChange(true);
       }}
     >
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={
+          onClosed
+            ? (event) => {
+                event.preventDefault();
+                onClosed();
+              }
+            : undefined
+        }
+      >
         <DialogHeader>
           <div>
             <DialogTitle>上传文档</DialogTitle>

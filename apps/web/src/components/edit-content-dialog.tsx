@@ -69,7 +69,7 @@ export function EditContentDialog({
           <div>
             <DialogTitle>编辑正文</DialogTitle>
             <DialogDescription className="mt-1">
-              保存后生成新的 content_id，版本号 +1 并回到草稿状态。
+              保存后生成新版本并回到草稿，审核通过后即可重新发布。
             </DialogDescription>
           </div>
         </DialogHeader>

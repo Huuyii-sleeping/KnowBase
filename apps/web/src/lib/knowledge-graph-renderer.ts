@@ -97,7 +97,7 @@ export function createKnowledgeGraphRenderer(
             edge: {
               type: 'quadratic',
               style: getGraphEdgeStyle,
-              state: { hover: { lineWidth: 2.5, stroke: '#18777c' } },
+              state: { hover: { lineWidth: 2.5, stroke: '#6255e9' } },
             },
             behaviors: [
               'drag-canvas',
