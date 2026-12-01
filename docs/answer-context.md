@@ -2,7 +2,7 @@
 
 项目问答默认已改为 DeepSeek API，运行配置与接入验收见[模型接入](answer-model-provider.md)，用户配置的 Flash 实测见[DeepSeek 验证](answer-deepseek-validation.md)。本文 Qwen2.5 7B 的模型质量数字是此前历史结果，不能当作 DeepSeek 质量评测。
 
-问答消费已经完成权限与发布版本复查、合并和重排的检索结果。本轮基于 DeepSeek Flash 的实测移除消费端的词面筛选，直接按预算保留上游候选，避免旧规则命中而现行规则漏选。当前策略验收见[上下文与回答收尾验证](answer-refinement-validation.md)，新来源、实际 HTTP 和容量边界见[第二轮验收](answer-acceptance-validation.md)；本文后半部分保留本地小模型时期的历史结果。
+问答消费完成权限与发布版本复查、合并和重排的检索结果。入选来源在生成前、生成期间和最终响应发送前接受复查，检查时点见[在途问答撤权保护](answer-source-revocation.md)。本轮基于 DeepSeek Flash 的实测移除消费端的词面筛选，直接按预算保留上游候选，避免旧规则命中而现行规则漏选。当前策略验收见[上下文与回答收尾验证](answer-refinement-validation.md)，新来源、实际 HTTP 和容量边界见[第二轮验收](answer-acceptance-validation.md)；本文后半部分保留本地小模型时期的历史结果。
 
 ## 上下文选择
 

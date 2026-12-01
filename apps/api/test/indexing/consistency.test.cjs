@@ -681,6 +681,57 @@ test('keyword chunks restrict results to allowed documents and return no hits fo
   );
 });
 
+test('authorized revisions bind each document/version pair before search counts and graph reads', async () => {
+  const first = await document();
+  const originalSecond = await document();
+  // Deliberately prepare different current revisions to detect a cross-product
+  // ID/version filter that would incorrectly authorize both documents.
+  await env.source.query('UPDATE kh_document SET version=2 WHERE id=$1', [
+    originalSecond.id,
+  ]);
+  const second = await heads.capture(originalSecond.id, 2);
+  const ids = [first.id, second.id];
+  const correct = [
+    { documentId: first.id, version: 1 },
+    { documentId: second.id, version: 2 },
+  ];
+  const swapped = [
+    { documentId: first.id, version: 2 },
+    { documentId: second.id, version: 1 },
+  ];
+  for (const pipeline of ['search', 'kg']) {
+    await build(pipeline, first, 'AuthorizedFirst');
+    await build(pipeline, second, 'AuthorizedSecond');
+    const active = await heads.active(pipeline, ids);
+    assert.equal(active.length, 2);
+    assert.deepEqual(
+      new Set(await heads.active(pipeline, ids, correct)),
+      new Set(active),
+    );
+    assert.deepEqual(await heads.active(pipeline, ids, swapped), []);
+    assert.deepEqual(await heads.active(pipeline, ids, []), []);
+  }
+  assert.deepEqual(
+    await vector.searchDocuments({
+      page: 2,
+      pageSize: 1,
+      allowedDocumentIds: ids,
+      allowedDocumentScope: swapped,
+    }),
+    { items: [], total: 0, page: 2, pageSize: 1 },
+  );
+  assert.deepEqual(
+    await graph.searchRelated({
+      query: 'seed',
+      maxHops: 2,
+      limit: 10,
+      allowedDocumentIds: ids,
+      allowedDocumentScope: swapped,
+    }),
+    [],
+  );
+});
+
 test('CJK recall requires a generation rebuild for old text and preserves visibility after migration', async () => {
   const { Client } = require('@elastic/elasticsearch');
   const esPort = (await env.compose('port', 'elasticsearch', '9200'))
