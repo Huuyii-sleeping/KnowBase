@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import neo4j, { type Driver } from 'neo4j-driver';
 import { GraphGenerationWriter } from './graph-generation.writer';
 import { IndexGenerationStore } from '../../indexing/index-generation.store';
+import type { PublishedDocumentVersion } from '../../authorization/document-version-scope';
 
 export interface GraphMentionInput {
   chunkId: string;
@@ -12,6 +13,7 @@ export interface GraphMentionInput {
 export interface GraphSearchInput {
   query: string;
   allowedDocumentIds: string[];
+  allowedDocumentScope?: readonly PublishedDocumentVersion[];
   maxHops: number;
   limit: number;
 }
@@ -24,6 +26,7 @@ export interface GraphSearchPath {
     type: string;
     documentId: string;
     chunkId: string;
+    documentVersion: number;
   }>;
 }
 
@@ -69,6 +72,7 @@ export class GraphIndexService implements OnModuleDestroy {
     const generations = await this.generations.active(
       'kg',
       input.allowedDocumentIds,
+      input.allowedDocumentScope,
     );
     if (!generations.length) return [];
     const maxHops = Math.min(Math.max(Math.trunc(input.maxHops), 1), 3);
@@ -93,7 +97,10 @@ export class GraphIndexService implements OnModuleDestroy {
              key: relation.key,
              type: relation.type,
              documentId: relation.documentId,
-             chunkId: relation.chunkId
+             chunkId: relation.chunkId,
+             documentVersion: head([(document:KnowledgeDocument)-[:HAS_CHUNK]->(chunk:DocumentChunk)
+               WHERE chunk.id = relation.chunkId AND chunk.generationId = relation.generationId
+                 AND chunk.documentId = relation.documentId | toFloat(chunk.version)])
            }] AS relations
          ORDER BY length(path)
          LIMIT $limit`,

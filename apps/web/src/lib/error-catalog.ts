@@ -39,6 +39,10 @@ export const ERROR_CATALOG = {
     message: '请求的内容不存在或已被移除，请刷新后再试。',
     action: 'refresh',
   },
+  ANSWER_SOURCE_CHANGED: {
+    message: '回答所用来源或访问权限已变化，本次问答已停止，请重新提问。',
+    action: 'edit_input',
+  },
   CONFLICT: {
     message: '内容状态已发生变化，请刷新后再操作。',
     action: 'refresh',

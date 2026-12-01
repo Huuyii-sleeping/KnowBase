@@ -1,3 +1,6 @@
+import { AnswerSourceAccessService } from './answer-source-access.service';
+import { AnswerSourceAccessStore } from './answer-source-access.store';
+import { AuthorizationModule } from '../authorization/authorization.module';
 import { Module } from '@nestjs/common';
 import { SearchModule } from '../search/search.module';
 import { AnswerCitationService } from './answer-citation.service';
@@ -13,9 +16,16 @@ import { AnswerRetrievalService } from './answer-retrieval.service';
 import { GraphIntentService } from './graph-intent.service';
 
 @Module({
-  imports: [SearchModule, ObservabilityModule, KnowledgeGraphModule],
+  imports: [
+    SearchModule,
+    ObservabilityModule,
+    KnowledgeGraphModule,
+    AuthorizationModule,
+  ],
   controllers: [AnswerController],
   providers: [
+    AnswerSourceAccessService,
+    AnswerSourceAccessStore,
     AnswerCitationService,
     AnswerPromptService,
     AnswerService,

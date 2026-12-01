@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { GenerationRetentionStore } from './generation-retention.store';
 import { DataSource, EntityManager } from 'typeorm';
+import type { PublishedDocumentVersion } from '../authorization/document-version-scope';
 import {
   Document,
   DocumentStatus,
@@ -75,14 +76,31 @@ export class IndexGenerationStore {
   async active(
     pipeline: IndexPipeline,
     allowedIds?: string[],
+    allowedVersions?: readonly PublishedDocumentVersion[],
   ): Promise<string[]> {
-    if (allowedIds?.length === 0) return [];
+    if (allowedIds?.length === 0 || allowedVersions?.length === 0) return [];
+    const parameters: unknown[] = [pipeline];
+    const filters: string[] = [];
+    if (allowedIds) {
+      parameters.push(allowedIds);
+      filters.push(`AND d.id = ANY($${parameters.length}::uuid[])`);
+    }
+    if (allowedVersions) {
+      parameters.push(JSON.stringify(allowedVersions));
+      // A previously visible ID cannot authorize a later private revision.
+      // Filter before the external query so pagination counts remain scoped too.
+      filters.push(`AND EXISTS (
+        SELECT 1 FROM jsonb_to_recordset($${parameters.length}::jsonb)
+          AS authorized("documentId" uuid, version integer)
+        WHERE authorized."documentId" = h.document_id AND authorized.version = h.version
+      )`);
+    }
     const rows: { generation: string }[] = await this.source.query(
       `SELECT h.generation FROM kh_index_head h JOIN kh_document d ON d.id = h.document_id
        WHERE h.pipeline = $1 AND NOT h.deleted AND h.generation IS NOT NULL
          AND d.status = 'PUBLISHED' AND d.version = h.version
-         ${allowedIds ? 'AND d.id = ANY($2::uuid[])' : ''}`,
-      allowedIds ? [pipeline, allowedIds] : [pipeline],
+         ${filters.join('\n')}`,
+      parameters,
     );
     return rows.map((row) => row.generation);
   }

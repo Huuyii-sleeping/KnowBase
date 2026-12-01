@@ -8,6 +8,7 @@ import { AuthUser } from '../auth/auth.types';
 import { DocumentAccessService } from '../authorization/document-access.service';
 import { ParseTaskStore } from './ingestion/parse-task.store';
 import { ConfigService } from '@nestjs/config';
+import type { PublishedDocumentVersion } from '../authorization/document-version-scope';
 
 @Injectable()
 export class DocumentQueryService {
@@ -136,15 +137,20 @@ export class DocumentQueryService {
   }
 
   async findVisiblePublishedIds(user: AuthUser): Promise<string[]> {
-    const builder = this.documentRepository
-      .createQueryBuilder('document')
+    const rows = await this.visiblePublishedQuery(user)
       .select('document.id', 'id')
-      .where('document.status = :publishedStatus', {
-        publishedStatus: DocumentStatus.PUBLISHED,
-      });
-    this.access?.applyVisibilityFilter(builder, user);
-    const rows = await builder.getRawMany<{ id: string }>();
+      .getRawMany<{ id: string }>();
     return rows.map((row) => row.id);
+  }
+
+  async findVisiblePublishedScope(
+    user: AuthUser,
+  ): Promise<PublishedDocumentVersion[]> {
+    if (!this.access) return [];
+    return this.visiblePublishedQuery(user)
+      .select('document.id', 'documentId')
+      .addSelect('document.version', 'version')
+      .getRawMany<PublishedDocumentVersion>();
   }
 
   async findPublishedByIds(
@@ -169,6 +175,16 @@ export class DocumentQueryService {
       throw new NotFoundException('document not found');
     }
     return document;
+  }
+
+  private visiblePublishedQuery(user: AuthUser) {
+    const builder = this.documentRepository
+      .createQueryBuilder('document')
+      .where('document.status = :publishedStatus', {
+        publishedStatus: DocumentStatus.PUBLISHED,
+      });
+    this.access?.applyVisibilityFilter(builder, user);
+    return builder;
   }
 
   private toMetadata(document: Document) {

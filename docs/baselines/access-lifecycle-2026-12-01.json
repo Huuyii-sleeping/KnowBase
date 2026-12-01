@@ -1,0 +1,440 @@
+{
+  "schema": "access-lifecycle-baseline-v1",
+  "date": "2026-12-01",
+  "status": "passed-with-explicit-in-flight-snapshot-boundary",
+  "testedGitState": {
+    "commit": "86603d07557ebd34153eafd820d5e878ab776157",
+    "workingTreeDirty": true
+  },
+  "businessSourceEqualsMain": "f84469c0f8950c1517e3f1e2f7c93cdc35aa1710",
+  "scope": "Real JWT HTTP, native TXT parser, production services/workers and six isolated stores. Deterministic embeddings, nonempty graph and answer fixtures. No real model quality/performance or instantaneous in-flight revocation claim.",
+  "checks": {
+    "api": 892,
+    "web": 258,
+    "newHttpScenarios": 24,
+    "existingStateAndDeliveryIntegration": 43,
+    "newToolTests": 3,
+    "evaluationTools": 107,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "deploymentCompose": "passed",
+    "isolatedCompose": "passed",
+    "r0Freeze": "passed"
+  },
+  "trackedHttpStatuses": {
+    "200": 399,
+    "201": 270,
+    "202": 1,
+    "204": 25,
+    "400": 1,
+    "401": 1,
+    "403": 146
+  },
+  "trackedHttpRequests": 843,
+  "additionalDirectTicketAssertions": {
+    "requests": 8,
+    "statuses": {
+      "200": 2,
+      "401": 3,
+      "403": 3
+    },
+    "healthPollsIncluded": false
+  },
+  "accessMatrix": {
+    "policyAndStateConfigurations": 8,
+    "identities": 6,
+    "combinations": 48,
+    "accessAssertionsPerCombination": 9
+  },
+  "unauthorizedMutations": {
+    "rejected": 28,
+    "metadataContentTasksAndOutboxUnchanged": true
+  },
+  "answerRequests": 66,
+  "fixtureModelCalls": 26,
+  "realModelCalls": 0,
+  "paidModelCalls": 0,
+  "testChildFetchAttempts": 0,
+  "inFlightContract": "Per-service authorization read boundaries; already authorized answer snapshots may finish after permission/version/deletion changes. Subsequent requests recheck current access. No instantaneous revocation or single atomic multi-source snapshot claim.",
+  "cases": [
+    {
+      "name": "mixed-documents-hide-private-candidates-and-shared-graph-branches",
+      "status": "passed",
+      "evidence": {
+        "coexistingDocuments": 2,
+        "sharedEntityGraph": true,
+        "hiddenCandidatesOrBranches": 0,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-private",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PUBLISHED",
+        "visibility": "PRIVATE",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-team",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PUBLISHED",
+        "visibility": "TEAM",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-public",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PUBLISHED",
+        "visibility": "PUBLIC",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-allow-list",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PUBLISHED",
+        "visibility": "PRIVATE",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-team-restricted",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PUBLISHED",
+        "visibility": "TEAM",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-draft",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "DRAFT",
+        "visibility": "PUBLIC",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-pending",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "PENDING_REVIEW",
+        "visibility": "PUBLIC",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "access-rejected",
+      "status": "passed",
+      "evidence": {
+        "identities": 6,
+        "probesPerIdentity": 9,
+        "state": "REJECTED",
+        "visibility": "PUBLIC",
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "readers-cannot-mutate-or-publish-and-rejections-have-no-write-effects",
+      "status": "passed",
+      "evidence": {
+        "rejectedMutations": 28,
+        "metadataBodiesTasksAndOutboxUnchanged": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "candidate-and-historical-assets-remain-management-only",
+      "status": "passed",
+      "evidence": {
+        "publishedReaders": 4,
+        "managementIdentities": 2,
+        "assetKinds": 3,
+        "draftEvidenceDenied": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "storage-ticket-is-scoped-and-rechecks-current-document-access",
+      "status": "passed",
+      "evidence": {
+        "wrongKey": 401,
+        "wrongPurpose": 401,
+        "afterRevocation": 403,
+        "afterDeletion": 403,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "existing-JWT-and-ticket-use-current-active-user-and-team",
+      "status": "passed",
+      "evidence": {
+        "changedTeam": 403,
+        "inactiveUser": 401,
+        "originalJWTReused": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "content-update-withdraws-old-index-until-new-version-is-published",
+      "status": "passed",
+      "evidence": {
+        "oldVersionHiddenWhileDraft": true,
+        "newVersion": 2,
+        "oldFactAbsentFromPrompt": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "permission-tightening-hides-old-generations-and-republish-stays-private",
+      "status": "passed",
+      "evidence": {
+        "withdrawalByMetadataRevision": true,
+        "privateAfterRepublish": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "obsolete-index-completion-cannot-replace-revised-private-generation",
+      "status": "passed",
+      "evidence": {
+        "oldGenerationDiscarded": true,
+        "currentVersion": 2,
+        "unauthorizedReaderDenied": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "both-recall-routes-recheck-permission-before-answer-context",
+      "status": "passed",
+      "evidence": {
+        "staleRawRoutes": 2,
+        "eligibleContexts": 0,
+        "modelCalls": 0,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "permission-change-before-retrieval-never-reaches-model",
+      "status": "passed",
+      "evidence": {
+        "modelCalls": 0,
+        "unauthorizedContext": false,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "metadata-recheck-drops-index-snapshot-after-permission",
+      "status": "passed",
+      "evidence": {
+        "rawSnapshotPaused": true,
+        "staleResultsReturned": 0,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "metadata-recheck-drops-index-snapshot-after-version",
+      "status": "passed",
+      "evidence": {
+        "rawSnapshotPaused": true,
+        "staleResultsReturned": 0,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "metadata-recheck-drops-index-snapshot-after-delete",
+      "status": "passed",
+      "evidence": {
+        "rawSnapshotPaused": true,
+        "staleResultsReturned": 0,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "already-authorized-answer-snapshot-after-permission",
+      "status": "passed",
+      "evidence": {
+        "inFlightContract": "authorized-retrieval-snapshot",
+        "oldFactOnlyInPreviouslyAuthorizedRequest": true,
+        "subsequentRequestRechecked": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "already-authorized-answer-snapshot-after-version",
+      "status": "passed",
+      "evidence": {
+        "inFlightContract": "authorized-retrieval-snapshot",
+        "oldFactOnlyInPreviouslyAuthorizedRequest": true,
+        "subsequentRequestRechecked": true,
+        "deletionCleanup": true
+      }
+    },
+    {
+      "name": "already-authorized-answer-snapshot-after-delete",
+      "status": "passed",
+      "evidence": {
+        "inFlightContract": "authorized-retrieval-snapshot",
+        "oldFactOnlyInPreviouslyAuthorizedRequest": true,
+        "subsequentRequestRechecked": true,
+        "deletionCleanup": true
+      }
+    }
+  ],
+  "fingerprintsVerified": true,
+  "isolatedServicesRemoved": true,
+  "fingerprints": {
+    "source": {
+      "sha256": "b26361cfc55bf19f706b8bf25056e92ba275b56f18793c72ce6fe5325daafaaf",
+      "fileCount": 394
+    },
+    "compiled": {
+      "sha256": "9e376d6760f8f732a011e3c4fed77e064e9633666b3d3d2aa21d884448e1c8ba",
+      "fileCount": 768
+    },
+    "tools": {
+      "sha256": "4833aaa59ddee38fa391c74873f8c4fb35defd2589938374857093eb707f6c67",
+      "fileCount": 10
+    }
+  },
+  "toolSourceFiles": {
+    "apps/api/test/access-lifecycle/access-cases.cjs": "e7dc996a54f7259bb48d3de065e958bffb776f71d58f09b20c7bb830504e6647",
+    "apps/api/test/access-lifecycle/environment.cjs": "bd42ca5f9cd1a3e373b52320ec31aa011be9bd21c5fad0d75beee578d7bfe71c",
+    "apps/api/test/access-lifecycle/fixtures.cjs": "cf57ae3f38bd4350a6f0d44b0cf70efecb5e6d23dea625fb3ad58a7d9f648f0d",
+    "apps/api/test/access-lifecycle/fixtures.test.cjs": "da68c9b2ba5386fc06e6cdfa9e4a0b131eae9c9103b7cfd3097286fd4dde2ae3",
+    "apps/api/test/access-lifecycle/inflight-cases.cjs": "4ff79b51e47597bdf7ea71ba24e9e2a1c0f4ae2bcda6b89f2df11704dfff32ac",
+    "apps/api/test/access-lifecycle/lifecycle-cases.cjs": "3716e16a3f19a8bda4fe21cef7d04b79404b8ba5834755ab8e4bb4ca25597912",
+    "apps/api/test/access-lifecycle/model-fixtures.cjs": "6b8210235b61c457090f78b63f01e80e97861559e25c39503c89091ba78cc747",
+    "apps/api/test/access-lifecycle/scenarios.test.cjs": "9c1ab166b497956f29386c89c5c16c05fa2fee26f3074c34e1d2bc1064afa4c9",
+    "apps/api/test/access-lifecycle/source-cases.cjs": "09574ee11e3aa8abe280228dfb3aa19d55e54c558fd9d0b810d59985ec349993",
+    "apps/api/test/access-lifecycle/test-app.cjs": "7beb801d6cefd14c93d5e62add86db107baf9f50210ff0a1362f671adb2062b9"
+  },
+  "reusedTestHelperFiles": {
+    "apps/api/test/ingestion/acceptance/environment.cjs": "24f3a3db30c5fe29c3ef9d6ef3262c0f56ee9f4d8dc90d59ec6b94b096d1a670",
+    "apps/api/test/ingestion/acceptance/http.cjs": "9e6c7f9c82a82b73a0e8d7354fadc98ec17a8b18a66ee18538d79e40da95a8fd",
+    "apps/api/test/ingestion/resilience/environment.cjs": "1ff9b8fe6e0eec11696203c7c6b7ce2e2bc5c27545aa01cc4baf053700cda60b",
+    "apps/api/test/ingestion/resilience/fault-control.cjs": "a3e57b9254aacbd1b910d67687f9c1a380cf60bf457a90daa4b03b9c33ecf2f8",
+    "apps/api/test/delivery/environment.cjs": "549d1411c340c7fa433c8494ee4422ae35d6a920deaca912e4b7811069295cd6",
+    "apps/api/test/delivery/runtime.cjs": "63d581e20902b4ce1fddd414e60a2fc08706a1cf6d086293c47d453853b20cbc",
+    "apps/api/test/ingestion/complex-quality/trace.cjs": "a68597b9d94bcc2403fb61125100fe33f55873ad46098e212174dc43886bdb00"
+  },
+  "dependencyFiles": {
+    "pnpm-lock.yaml": "c2601b2bb674af7b31f82127df3014d396d44c372a440ef6db855c7ef8cd70cd",
+    "apps/api/package.json": "d8167de5b9b40f1f21c3fd5484263214a03c613ae3ec7443e457e828f6a2706f"
+  },
+  "artifacts": {
+    "run-4/report.json": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/run-4/report.json",
+      "sha256": "35ae31731ae60beed7df177b9f25ee59d43814ef998af1d688df0e9a90d8addf"
+    },
+    "run-4/answer-traces.json": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/run-4/answer-traces.json",
+      "sha256": "61784a9b45e369468329561c3d3552863b7d38079ef8e3853fbbba43d24741b5"
+    },
+    "run-4/api.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/run-4/api.log",
+      "sha256": "cc75f1c02cecc7d15e33ae2cc2c41d8ab4a51581fdda24b1409180aa60b69181"
+    },
+    "final.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/final.log",
+      "sha256": "6c1ddc274e09821595a369759e38724a2c3b2a189a3063fce8deba73d7d150f1"
+    },
+    "existing-integration.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/existing-integration.log",
+      "sha256": "4f16e804688faf73f312d6602373321dc39e9ff69118b416c23a56f6f79da128"
+    },
+    "api-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/api-tests.log",
+      "sha256": "6aab990da54fafdeefdb39de29f62a241ae52a6c08aba46862cca838873efc09"
+    },
+    "web-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/web-tests.log",
+      "sha256": "17e77592a86ccde1beaa66cd63aa1a555b43cd5f2ccfaba33546e73000df349b"
+    },
+    "build-initial.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/build-initial.log",
+      "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "web-build.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/web-build.log",
+      "sha256": "99138a67837097bf00878d45e33e59feae002f49db2592e099220a17fe09a226"
+    },
+    "fixtures-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/fixtures-tests.log",
+      "sha256": "7530d65487d02d0128fe4f35eac773bb34d6875bf155717eb649b45871d072cb"
+    },
+    "tools-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/tools-tests.log",
+      "sha256": "5055904c541d1413048c29baa973f3c72c5f32d134b0121c643efb11cfbe53f3"
+    },
+    "retrieval-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/retrieval-tests.log",
+      "sha256": "8b325710684b2b3081164ead23a983fe34b1a9554b2f47d4f42b6ab160cba8a6"
+    },
+    "python-tests.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/python-tests.log",
+      "sha256": "95c7aae1b69ae1bcdceb90d016ad192647842838943689e76a9b422bb3c7a162"
+    },
+    "freeze.log": {
+      "path": "reports/access-lifecycle/stage4-2026-12-01/freeze.log",
+      "sha256": "ca95ef587b92726ee868a38ea950243054d31c2b14049e64f15348b5897438fa"
+    }
+  },
+  "previousRuns": [
+    {
+      "run": "run-1",
+      "status": "failed",
+      "passed": 11,
+      "cases": 21,
+      "isolatedServicesRemoved": true,
+      "reportSha256": "26eea5ddd44e029d3b53cb7eeed4d4ddab445190cbe64e7bc67d6de108140404",
+      "reason": "Missing required candidate rejection acknowledgment; residual fixtures contaminated later cases."
+    },
+    {
+      "run": "run-2",
+      "status": "failed",
+      "passed": 20,
+      "cases": 21,
+      "isolatedServicesRemoved": true,
+      "reportSha256": "b551786c6e14ec29905e5ef6f9468a077dd7312dbd9a7c56e47361866a3661e7",
+      "reason": "Original upload was incorrectly expected to contain edited Markdown."
+    },
+    {
+      "run": "run-3",
+      "status": "failed",
+      "passed": 23,
+      "cases": 24,
+      "isolatedServicesRemoved": true,
+      "reportSha256": "7748710905a31cd6b267e075b74a1009b9b20163eaf0b8df4bed7846a6a5c37e",
+      "reason": "New denial test queried a nonexistent outbox document_id column instead of JSON body.documentId."
+    }
+  ],
+  "limitations": [
+    "Synthetic state/permission fixtures, not real model quality or production incident probability.",
+    "G1 remains open; G2 public web, source location, production capacity and cross-store backup recovery are not closed by this stage.",
+    "Production business source was unchanged. Test worktree was dirty at execution; source and tool hashes identify the executed version."
+  ]
+}

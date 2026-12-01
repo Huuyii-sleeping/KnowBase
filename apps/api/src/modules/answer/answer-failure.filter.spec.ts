@@ -28,6 +28,8 @@ describe('answer failure HTTP boundary', () => {
     ['MODEL_CONFIGURATION_ERROR', 503],
     ['MODEL_INVALID_RESPONSE', 502],
     ['MODEL_OUTPUT_LIMIT', 502],
+    ['ANSWER_SOURCE_CHANGED', 409],
+    ['ANSWER_ACCESS_UNAVAILABLE', 503],
   ])('maps %s to %s without exposing internal details', (code, status) => {
     const response = {
       status: vi.fn().mockReturnThis(),

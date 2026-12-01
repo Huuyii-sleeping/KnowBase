@@ -33,6 +33,7 @@ export function mergeChunkCandidates(
     const semanticScore = semantics.get(item.chunkId)?.score ?? null;
     return {
       documentId: item.documentId,
+      documentVersion: item.documentVersion,
       chunkId: item.chunkId,
       chunkIndex: item.chunkIndex,
       content: item.content,

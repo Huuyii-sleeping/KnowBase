@@ -1,3 +1,5 @@
+import { AnswerSourceAccessService } from './answer-source-access.service';
+import { AnswerFailure } from './answer-failure';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
@@ -94,12 +96,24 @@ async function fixture(replies: Reply[]) {
     failAnswer: (_trace: unknown, _error: unknown, metadata: unknown) =>
       events.push({ type: 'failure', metadata }),
   };
+  let sourceChanged = false;
+  const validate = async () => {
+    if (sourceChanged)
+      throw new AnswerFailure('ANSWER_SOURCE_CHANGED', 'changed');
+  };
   const service = new AnswerService(
     { retrieve: async () => ({ items: facts, graphUsed: false }) } as any,
     new AnswerContextService(prompts),
     new AnswerGenerationService(model, prompts),
     new AnswerCitationService(),
     observability as any,
+    new AnswerSourceAccessService({
+      validate,
+      publish: async (_r: unknown, _u: unknown, send: () => void) => {
+        await validate();
+        send();
+      },
+    } as any),
   );
   // Vitest's TS transform omits decorator type metadata; Nest build emits it.
   Reflect.defineMetadata(
@@ -115,6 +129,9 @@ async function fixture(replies: Reply[]) {
   apps.push(app);
   await app.listen(0, '127.0.0.1');
   return {
+    revoke: () => {
+      sourceChanged = true;
+    },
     calls: () => calls,
     abortedCalls: () => abortedCalls,
     events,
@@ -149,6 +166,41 @@ afterEach(async () => {
 });
 
 describe('answer fault injection over actual Nest HTTP and model SDK', () => {
+  it('stops generation after source revocation and returns no answer, contexts or citations', async () => {
+    const f = await fixture([{ hang: true }]);
+    const pending = ask(f);
+    const wait = async (check: () => boolean) => {
+      const end = Date.now() + 3000;
+      while (!check()) {
+        if (Date.now() > end)
+          throw new Error('source cancellation not observed');
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    };
+    await wait(() => f.calls() === 1);
+    f.revoke();
+    const result = await pending;
+    expect(result).toMatchObject({
+      status: 409,
+      body: { code: 'ANSWER_SOURCE_CHANGED', retryable: false },
+    });
+    expect(result.body).not.toHaveProperty('answer');
+    expect(result.body).not.toHaveProperty('contexts');
+    expect(result.body).not.toHaveProperty('citations');
+    await wait(() => f.abortedCalls() === 1);
+    await new Promise((resolve) => setTimeout(resolve, 550));
+    expect(f.calls()).toBe(1);
+    expect(f.events).toEqual([
+      {
+        type: 'failure',
+        metadata: expect.objectContaining({
+          modelCalls: 1,
+          transportRetries: 0,
+        }),
+      },
+    ]);
+  });
+
   it('closes the upstream SDK connection on client disconnect and isolates another request', async () => {
     const f = await fixture([
       { hang: true },

@@ -6,6 +6,16 @@ const responses: Record<
   AnswerFailureCode,
   { status: number; message: string; retryable: boolean }
 > = {
+  ANSWER_SOURCE_CHANGED: {
+    status: 409,
+    message: '回答所用来源或访问权限已变化，本次问答已停止，请重新提问。',
+    retryable: false,
+  },
+  ANSWER_ACCESS_UNAVAILABLE: {
+    status: 503,
+    message: '暂时无法确认来源访问权限，本次问答已停止，请稍后重试。',
+    retryable: true,
+  },
   ANSWER_CANCELLED: {
     status: 499,
     message: '本次问答已取消。',

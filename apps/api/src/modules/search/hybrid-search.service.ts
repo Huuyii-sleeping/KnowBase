@@ -16,6 +16,8 @@ export type HybridSearchSource = 'keyword' | 'semantic' | 'graph';
 
 export interface HybridSearchItem {
   documentId: string;
+  documentVersion?: number;
+  sourceRevisions?: Array<{ documentId: string; version: number }>;
   chunkId?: string;
   chunkIndex?: number;
   title: string;

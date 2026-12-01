@@ -14,10 +14,16 @@ export class SearchQueryService {
     @Optional() private readonly documentQuery?: DocumentQueryService,
   ) {}
 
-  async searchDocuments(query: SearchDocumentsDto, user?: AuthUser): Promise<DocumentSearchResult> {
-    const allowedDocumentIds = user
-      ? await this.documentQuery?.findVisiblePublishedIds(user) ?? []
+  async searchDocuments(
+    query: SearchDocumentsDto,
+    user?: AuthUser,
+  ): Promise<DocumentSearchResult> {
+    const allowedDocumentScope = user
+      ? ((await this.documentQuery?.findVisiblePublishedScope(user)) ?? [])
       : undefined;
+    const allowedDocumentIds = allowedDocumentScope?.map(
+      (item) => item.documentId,
+    );
     return this.vectorIndex.searchDocuments({
       keyword: this.clean(query.keyword),
       category: this.clean(query.category),
@@ -26,6 +32,7 @@ export class SearchQueryService {
       page: query.page,
       pageSize: query.pageSize,
       allowedDocumentIds,
+      ...(allowedDocumentScope ? { allowedDocumentScope } : {}),
     });
   }
 
