@@ -4,11 +4,7 @@ const { parseEnv } = require('node:util');
 const os = require('node:os');
 const { dataset } = require('../assessment/dataset.cjs');
 const { newArchive } = require('../assessment/archive.cjs');
-const {
-  fingerprint,
-  gitState,
-  root,
-} = require('../complex-quality/trace.cjs');
+const { fingerprint, gitState, root } = require('../complex-quality/trace.cjs');
 const { digest } = require('../protocol/validate.cjs');
 const { bgeIdentity, mineruIdentity } = require('./identity.cjs');
 const { preflight } = require('./preflight.cjs');
@@ -21,6 +17,7 @@ async function runPreflight(output) {
     createdAt: new Date().toISOString(),
     git: gitState(),
     dataset: data.identity,
+    dependencySnapshot: data.dependencySnapshot,
     tools: await fingerprint(__dirname),
     status: 'running',
     modelEvaluation: 'not-run',
@@ -37,9 +34,7 @@ async function runPreflight(output) {
   };
   try {
     const fromFile = process.env.QUALITY_RUNTIME_ENV_FILE
-      ? parseEnv(
-          await readFile(process.env.QUALITY_RUNTIME_ENV_FILE, 'utf8'),
-        )
+      ? parseEnv(await readFile(process.env.QUALITY_RUNTIME_ENV_FILE, 'utf8'))
       : {};
     // No environment, endpoint URL, headers or key is copied into reports.
     const env = { ...fromFile, ...process.env };
@@ -61,11 +56,7 @@ async function runPreflight(output) {
         identities[name] = {
           ...(name === 'mineru'
             ? mineruIdentity(snapshot, data.protocol.identities.mineru)
-            : bgeIdentity(
-                snapshot,
-                JSON.parse(manifestBytes),
-                manifestBytes,
-              )),
+            : bgeIdentity(snapshot, JSON.parse(manifestBytes), manifestBytes)),
           snapshotSha256: digest(bytes),
         };
       } catch {

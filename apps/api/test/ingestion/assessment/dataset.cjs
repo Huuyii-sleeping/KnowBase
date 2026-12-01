@@ -1,14 +1,13 @@
 const path = require('node:path');
 const { readFile } = require('node:fs/promises');
 const { localFile, digest } = require('../protocol/validate.cjs');
-const { verifyFreeze } = require('../protocol/freeze.cjs');
+const { verifyWorkingInputs } = require('../protocol-history/verify.cjs');
 const root = path.resolve(__dirname, '../../../../..');
 const directory = path.join(root, 'benchmarks/ingestion-acceptance-v1');
 
 async function dataset() {
-  await verifyFreeze();
-  const json = async (file) =>
-    JSON.parse(await localFile(directory, file));
+  const dependencySnapshot = await verifyWorkingInputs();
+  const json = async (file) => JSON.parse(await localFile(directory, file));
   const corpus = await json('corpus.json');
   const documents = await Promise.all(
     corpus.documents.map(async (doc) => {
@@ -22,6 +21,7 @@ async function dataset() {
     }),
   );
   return {
+    dependencySnapshot,
     documents,
     questions: (await json('questions.json')).cases,
     protocol: await json('protocol.json'),
