@@ -1,0 +1,97 @@
+{
+  "schema": "acceptance-corpus-v1",
+  "provenance": "authored-synthetic-chengyue-v1",
+  "background": "background.md",
+  "documents": [
+    {
+      "id": "01-charter",
+      "file": "documents/01-charter.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "02-approved-change",
+      "file": "documents/02-approved-change.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "03-proposal",
+      "file": "documents/03-proposal.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "04-contract",
+      "file": "documents/04-contract.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "05-ledger",
+      "file": "documents/05-ledger.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "06-incident",
+      "file": "documents/06-incident.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "07-draft",
+      "file": "documents/07-draft.md",
+      "kind": "markdown",
+      "status": "DRAFT",
+      "visibility": "TEAM",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    },
+    {
+      "id": "08-private",
+      "file": "documents/08-private.md",
+      "kind": "markdown",
+      "status": "PUBLISHED",
+      "visibility": "PRIVATE",
+      "team": "quality",
+      "uploader": "owner",
+      "source": "authored-synthetic-chengyue-v1",
+      "exposure": "authored-and-reviewed-not-inferred"
+    }
+  ],
+  "questions": "questions.json",
+  "modelInputs": "document bytes only; questions sent only at query time; gold never sent to parsing/indexing"
+}

@@ -2,6 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { createApiError, httpError, requestFailure } from './api-error';
 
 describe('API error presentation', () => {
+  it('shows the recognized model payment failure as an admin action without trusting provider text', () => {
+    const error = httpError(503, {
+      code: 'MODEL_PAYMENT_REQUIRED',
+      message: 'private provider billing secret',
+      retryable: true,
+    });
+    expect(requestFailure(error)).toMatchObject({
+      code: 'MODEL_PAYMENT_REQUIRED',
+      action: 'contact_admin',
+      retryable: false,
+    });
+    expect(error.message).toContain('计费');
+    expect(error.message).not.toContain('private');
+    expect(httpError(500, { code: 'MODEL_PAYMENT_REQUIRED' }).code).toBe(
+      'SERVICE_UNAVAILABLE',
+    );
+  });
+
   it.each([
     [401, '登录已失效', false],
     [403, '权限', false],

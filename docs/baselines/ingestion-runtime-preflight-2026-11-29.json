@@ -1,0 +1,209 @@
+{
+  "schema": "ingestion-runtime-preflight-baseline-v1",
+  "date": "2026-11-29",
+  "status": "services-preflight-passed",
+  "modelEvaluation": "not-run",
+  "acceptance": "not-verified",
+  "first": {
+    "path": "reports/ingestion-runtime/2026-11-29/target-first/report.json",
+    "sha256": "242d74282f0ab3a483292b038363cc83a91242f31b6bcff74f3a68256d3a95a4",
+    "git": {
+      "commit": "7a2612eb44f6e5f96d616552de57fc0f09b12782",
+      "workingTreeDirty": true
+    },
+    "createdAt": "2026-11-29T09:36:53.825Z",
+    "status": "blocked-runtime",
+    "checks": [
+      {
+        "name": "mineru-local-identity",
+        "passed": true,
+        "status": "matched",
+        "runtimeSha256": "5ac1b90c8761385768caf3354d4ca7fcf8fcb1c7c98d0f71f7de0b8e292a152b",
+        "python": "3.12.14",
+        "snapshotSha256": "84c01847db6fe585beec8e7ef3168bee04d0f1cf47580f3248ceb2b86792c9fd"
+      },
+      {
+        "name": "bge-local-identity",
+        "passed": true,
+        "status": "matched",
+        "manifestSha256": "6fffb164f72af98b220017071a23f290b7718871e17d436923c81512acde0484",
+        "revision": "e099d4b9cdbd291b1569d416f19aaa6523570bc3",
+        "precision": "float16",
+        "snapshotSha256": "9e632a8098e53cc9ea73508b9d48f98ecb253faeeec181b493b0f3dfdf861fca"
+      },
+      {
+        "name": "configuration-DEEPSEEK_MODEL",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "configuration-CHAT_MODEL_PROVIDER",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "configuration-RAG_RERANKER",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "mineru-tasks-api",
+        "passed": true,
+        "status": "responded",
+        "endpointSha256": "f3a523d8facfa96e8e4f83d6eca9f3fa8da5d8560d68d44ace29731e1b127b7f",
+        "httpStatus": 200
+      },
+      {
+        "name": "ollama-nomic-embed-text:latest",
+        "passed": true,
+        "status": "responded",
+        "expectedDigest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "actualDigest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "endpointSha256": "e44488d58786a91457d91937aef4281d2340ec33e52550acd3ebb5338e58a310"
+      },
+      {
+        "name": "ollama-qwen2.5:0.5b",
+        "passed": true,
+        "status": "responded",
+        "expectedDigest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+        "actualDigest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+        "endpointSha256": "e44488d58786a91457d91937aef4281d2340ec33e52550acd3ebb5338e58a310"
+      },
+      {
+        "name": "bge-health",
+        "passed": true,
+        "status": "responded",
+        "endpointSha256": "267e888bfb775d245c9532160b4400283626966dd4c5b553c2b3337fe86cd746",
+        "httpStatus": 200
+      },
+      {
+        "name": "answer-model-discovery",
+        "passed": false,
+        "status": "unavailable-or-invalid-response",
+        "requestedModel": "deepseek-v4-pro",
+        "listed": false,
+        "endpointSha256": "d22756539ce4ed64a309ae579aed818e7876a2dcc17b9ebea4a310cdb9bb64b8"
+      }
+    ],
+    "toolsSha256": "52c7aab34787d1006a372905c9dd632242d2576ac065b55d2a6c330257ffc5e5"
+  },
+  "verified": {
+    "path": "reports/ingestion-runtime/2026-11-29/target-final/report.json",
+    "sha256": "975e76109f7fc1c9422d87edcd149793d01b4c180938ec16ce5e707916eb9615",
+    "git": {
+      "commit": "7a2612eb44f6e5f96d616552de57fc0f09b12782",
+      "workingTreeDirty": true
+    },
+    "createdAt": "2026-11-29T09:39:00.258Z",
+    "status": "services-preflight-passed",
+    "checks": [
+      {
+        "name": "mineru-local-identity",
+        "passed": true,
+        "status": "matched",
+        "runtimeSha256": "5ac1b90c8761385768caf3354d4ca7fcf8fcb1c7c98d0f71f7de0b8e292a152b",
+        "python": "3.12.14",
+        "snapshotSha256": "84c01847db6fe585beec8e7ef3168bee04d0f1cf47580f3248ceb2b86792c9fd"
+      },
+      {
+        "name": "bge-local-identity",
+        "passed": true,
+        "status": "matched",
+        "manifestSha256": "6fffb164f72af98b220017071a23f290b7718871e17d436923c81512acde0484",
+        "revision": "e099d4b9cdbd291b1569d416f19aaa6523570bc3",
+        "precision": "float16",
+        "snapshotSha256": "9e632a8098e53cc9ea73508b9d48f98ecb253faeeec181b493b0f3dfdf861fca"
+      },
+      {
+        "name": "configuration-DEEPSEEK_MODEL",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "configuration-CHAT_MODEL_PROVIDER",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "configuration-RAG_RERANKER",
+        "passed": true,
+        "configured": true,
+        "matches": true
+      },
+      {
+        "name": "mineru-tasks-api",
+        "passed": true,
+        "status": "responded",
+        "endpointSha256": "f3a523d8facfa96e8e4f83d6eca9f3fa8da5d8560d68d44ace29731e1b127b7f",
+        "httpStatus": 200
+      },
+      {
+        "name": "ollama-nomic-embed-text:latest",
+        "passed": true,
+        "status": "responded",
+        "expectedDigest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "actualDigest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "endpointSha256": "e44488d58786a91457d91937aef4281d2340ec33e52550acd3ebb5338e58a310"
+      },
+      {
+        "name": "ollama-qwen2.5:0.5b",
+        "passed": true,
+        "status": "responded",
+        "expectedDigest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+        "actualDigest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+        "endpointSha256": "e44488d58786a91457d91937aef4281d2340ec33e52550acd3ebb5338e58a310"
+      },
+      {
+        "name": "bge-health",
+        "passed": true,
+        "status": "responded",
+        "endpointSha256": "267e888bfb775d245c9532160b4400283626966dd4c5b553c2b3337fe86cd746",
+        "httpStatus": 200
+      },
+      {
+        "name": "answer-model-discovery",
+        "passed": true,
+        "status": "responded",
+        "requestedModel": "deepseek-v4-pro",
+        "listed": true,
+        "endpointSha256": "d22756539ce4ed64a309ae579aed818e7876a2dcc17b9ebea4a310cdb9bb64b8",
+        "httpStatus": 200
+      }
+    ],
+    "toolsSha256": "9616a3ebd548583e7709198a32771f4a7926f427d691890395c6ac19dd01f767"
+  },
+  "cleanup": {
+    "ownedServices": [
+      {
+        "port": 18084,
+        "listenerRemoved": true
+      },
+      {
+        "port": 18085,
+        "listenerRemoved": true
+      }
+    ],
+    "sharedOllamaStopped": false
+  },
+  "checks": {
+    "api": 734,
+    "web": 256,
+    "ingestionTools": 71,
+    "retrievalTools": 49,
+    "runtimeNode": 9,
+    "runtimePython": 3
+  },
+  "unassessed": [
+    "actual-answer-generation",
+    "same-process-weight-binding",
+    "full-isolated-effective-configuration",
+    "generation-and-permission-lifecycle",
+    "resource-limits",
+    "paired-non-regression"
+  ]
+}

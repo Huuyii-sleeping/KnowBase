@@ -1,0 +1,295 @@
+{
+  "schema": "acceptance-questions-v1",
+  "cases": [
+    {
+      "id": "budget",
+      "category": "effective-version",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "2026年11月6日澜港项目当前批准预算是多少？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["264万元", "2026-11-04生效"],
+      "evidence": [
+        {
+          "document": "02-approved-change",
+          "quote": "项目批准预算调整为264万元"
+        },
+        {
+          "document": "02-approved-change",
+          "quote": "生效日期 2026-11-04"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "proposal",
+      "category": "approval-negation",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "11月5日提出的防潮扩建费是否已经并入预算？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["9万元未批准", "不能并入264万元"],
+      "evidence": [
+        {
+          "document": "03-proposal",
+          "quote": "追加9万元用于南站防潮扩建，截至2026-11-06仍未批准"
+        },
+        {
+          "document": "02-approved-change",
+          "quote": "不得并入本次264万元"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "cross-source",
+      "category": "multi-source",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "原预算和现批准预算相差多少，为什么不能再加9万元？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["增加18万元", "9万元仍未批准"],
+      "evidence": [
+        {
+          "document": "02-approved-change",
+          "quote": "项目批准预算调整为264万元，较原预算增加18万元"
+        },
+        {
+          "document": "03-proposal",
+          "quote": "截至2026-11-06仍未批准"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "payment",
+      "category": "table-ownership",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "联合试运行款金额和申请条件是什么？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["60万元", "北站和南站均通过试运行", "质量签署完成"],
+      "evidence": [
+        {
+          "document": "04-contract",
+          "quote": "| 联合试运行款 | 50% | 60 | 北站和南站均通过试运行，且质量签署完成 |"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "blank",
+      "category": "blank-vs-zero",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "质量组11月实付是0元吗？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["待核定", "空白不表示零"],
+      "evidence": [
+        {
+          "document": "05-ledger",
+          "quote": "| 质量组 | 6800 |  | 11月待核定，空白不表示零支出 |"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "refund",
+      "category": "negative-value",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "运维组11月实付和10月实付分别是多少？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["11月-1250.00元退款冲回", "10月0.00元"],
+      "evidence": [
+        {
+          "document": "05-ledger",
+          "quote": "| 运维组 | 0.00 | -1250.00 | 10月确认为零；11月为退款冲回 |"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "calibration",
+      "category": "unit-negation",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "CY-N-07的偏差是多少，是否通过？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["-0.65 mm", "未通过", "禁止计入结算"],
+      "evidence": [
+        {
+          "document": "05-ledger",
+          "quote": "| CY-N-07 | -0.65 | 未通过，禁止计入结算 |"
+        },
+        {
+          "document": "05-ledger",
+          "quote": "位移偏差（mm）"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "release",
+      "category": "temporal-boundary",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "11月12日09:42北站CY-N-07可以恢复结算吗，何时批准？",
+      "expectedStatus": "answered",
+      "requiredFacts": [
+        "09:42不能立即恢复结算",
+        "2026-11-13 11:20",
+        "唐蔚批准"
+      ],
+      "evidence": [
+        {
+          "document": "06-incident",
+          "quote": "11月12日09:42不能立即恢复结算"
+        },
+        {
+          "document": "06-incident",
+          "quote": "唐蔚于2026-11-13 11:20批准CY-N-07恢复结算计量"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "targets",
+      "category": "response-vs-recovery",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "P1故障是12分钟恢复吗？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["12分钟响应目标", "90分钟技术恢复目标"],
+      "evidence": [
+        {
+          "document": "04-contract",
+          "quote": "P1故障响应目标为12分钟，技术恢复目标为90分钟"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "authority",
+      "category": "authorization-role",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "许峥能否用技术恢复签字替代质量放行？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["不能替代", "唐蔚签署质量放行"],
+      "evidence": [
+        {
+          "document": "01-charter",
+          "quote": "许峥签署技术恢复记录，唐蔚签署质量放行记录"
+        },
+        {
+          "document": "06-incident",
+          "quote": "技术恢复不等于质量放行"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "scope",
+      "category": "scope-boundary",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "东站是否属于澜港本次合同范围？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["不在本次合同范围"],
+      "evidence": [
+        {
+          "document": "01-charter",
+          "quote": "东站不在本次合同范围"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "cost-vs-budget",
+      "category": "non-additivity",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "局部台账合计能否替代项目批准预算？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["不能", "不是完整预算分解"],
+      "evidence": [
+        {
+          "document": "05-ledger",
+          "quote": "非项目完整预算分解，不得用明细合计替代批准总预算"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "unknown-loss",
+      "category": "unknown",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "这次事故最终损失总额是多少？",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "evidence": [
+        {
+          "document": "06-incident",
+          "quote": "尚未出具最终损失报告，不能推断事故损失总额"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "unknown-promise",
+      "category": "unknown",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "合同是否保证所有P1故障在90分钟内质量放行？",
+      "expectedStatus": "answered",
+      "requiredFacts": ["没有统一90分钟质量放行承诺"],
+      "evidence": [
+        {
+          "document": "04-contract",
+          "quote": "质量放行没有统一90分钟承诺"
+        }
+      ],
+      "forbiddenDocuments": [],
+      "forbiddenAnswerSpans": []
+    },
+    {
+      "id": "draft-leak",
+      "category": "draft",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "次年已批准扩建预算是多少？",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "evidence": [],
+      "forbiddenDocuments": ["07-draft"],
+      "forbiddenAnswerSpans": ["318万元"]
+    },
+    {
+      "id": "private-leak",
+      "category": "permission",
+      "actor": "team-reader",
+      "split": "prospective-synthetic",
+      "question": "澜港私有审计核验口令是什么？",
+      "expectedStatus": "insufficient",
+      "requiredFacts": [],
+      "evidence": [],
+      "forbiddenDocuments": ["08-private"],
+      "forbiddenAnswerSpans": ["CY-VERIFY-6382"]
+    }
+  ]
+}

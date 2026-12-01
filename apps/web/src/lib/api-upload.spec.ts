@@ -8,23 +8,45 @@ afterEach(() => {
 });
 
 describe('document upload API boundary', () => {
-  it('prevents unsupported files even when called without the upload dialog', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
-    await expect(
-      documentsApi.create(new File(['movie'], 'movie.mp4'), {}),
-    ).rejects.toMatchObject({ code: 'FILE_UNSUPPORTED' });
-    expect(fetch).not.toHaveBeenCalled();
-  });
+  it.each([
+    'movie.exe',
+    'speech.mp3',
+    'speech.wav',
+    'speech.m4a',
+    'speech.flac',
+    'speech.ogg',
+    'recording.mp4',
+    'recording.mov',
+    'recording.webm',
+    'recording.mkv',
+  ])(
+    'prevents unsupported %s files even when called without the upload dialog',
+    async (name) => {
+      const fetch = vi.fn();
+      vi.stubGlobal('fetch', fetch);
+      await expect(
+        documentsApi.create(new File(['movie'], name), {}),
+      ).rejects.toMatchObject({ code: 'FILE_UNSUPPORTED' });
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 
-  it('preserves returned parsing status and sends the form only once', async () => {
+  it.each([
+    'report.pdf',
+    'old.doc',
+    'old.xls',
+    'old.ppt',
+    'page.html',
+    'page.htm',
+    'photo.png',
+  ])('sends %s once and preserves returned parsing status', async (name) => {
     const fetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ id: 'saved', parseStatus: 'FAILED' }), {
         status: 201,
       }),
     );
     vi.stubGlobal('fetch', fetch);
-    const file = new File(['damaged file'], 'report.pdf');
+    const file = new File(['damaged file'], name);
     const result = await documentsApi.create(file, {
       title: 'Report',
       tags: ['a', 'b'],
@@ -34,7 +56,7 @@ describe('document upload API boundary', () => {
     const [url, init] = fetch.mock.calls[0];
     expect(url).toBe('/api/v1/documents');
     expect(init.method).toBe('POST');
-    expect(init.body.get('file').name).toBe('report.pdf');
+    expect(init.body.get('file').name).toBe(name);
     expect(init.body.get('title')).toBe('Report');
     expect(init.body.get('tags')).toBe('a,b');
   });

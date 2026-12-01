@@ -1,0 +1,33 @@
+{
+  "schema": "acceptance-runtime-requirements-v1",
+  "status": "not-captured-not-ready-for-production-acceptance",
+  "policy": "Copy requirements into a new ignored run directory; capture actual values without keys, bearer tokens, userinfo or private endpoint URLs. Existing hashes are expected identities, not proof of a running service.",
+  "requiredBeforeQualityRun": [
+    "Actual UTC start/end, API commit and dirty state, compiled/source/tool/lockfile hashes",
+    "Actual public configuration values and digest matching protocol; endpoint fingerprints and isolated index names",
+    "Fresh MinerU Python/package/model snapshot matching expected identity and successful Tasks API preflight",
+    "Actual Ollama embedding/KG model tags and digests, dimensions and both task prefixes",
+    "BGE runtime /health, manifest/weights/runtime hashes and fallback count (must be zero for quality pass)",
+    "DeepSeek requested model, actual response model/fingerprint when supplied, UTC evaluation window, non-thinking settings and credentials configured locally",
+    "Actual host/VM CPU and memory, per-container limits, parser/model devices, memory limits and other concurrent workloads",
+    "Frozen corpus/gold hashes, run order, all failures, actual counts and exposure log"
+  ],
+  "requiredBeforeCapacityRun": [
+    "Immutable binary input manifest with bytes/page/row/image counts, facts, generation tool and font hashes",
+    "Bounded admission/arrival driver, actual global task/model concurrency, observer overhead and configured resource limits",
+    "Capacity runtime limits measured against stop rules; absent metrics marked unknown rather than zero"
+  ],
+  "requiredBeforeRecoveryRun": [
+    "One quiesced checkpoint, independent per-store backup hashes, explicit index rebuild plan and fixed model space",
+    "Independent restore target with no production connections and enough resources for the fixed lab target",
+    "Clock boundaries, negative-case plan and full data/permissions verification before accepting traffic"
+  ],
+  "unresolvedProductionTargets": {
+    "deploymentResources": null,
+    "p95Seconds": null,
+    "failureRateBudget": null,
+    "rpoSeconds": null,
+    "rtoSeconds": null,
+    "retentionPolicy": null
+  }
+}

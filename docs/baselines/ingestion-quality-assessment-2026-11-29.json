@@ -1,0 +1,38 @@
+{
+  "schema": "ingestion-quality-assessment-v1",
+  "date": "2026-11-29",
+  "status": "delivery-passed",
+  "modelEvaluation": "not-run",
+  "acceptance": "not-verified",
+  "run": {
+    "path": "reports/ingestion-assessment/2026-11-29/delivery-final/report.json",
+    "sha256": "b4304dacbe645bd199707742ade2154795de5ba838797f03ba2e50497039a5da",
+    "git": {
+      "commit": "9814c4212722e30baacbe2f2cfd3bc65f4135e6e",
+      "workingTreeDirty": true
+    },
+    "dataset": {
+      "inventorySha256": "ec09c564313c6f086724d5e5a4b527d1b50fb607ce6a1a4e3b8c9fc268e44f5c",
+      "protocolSha256": "c0ca4d659441324c7f834e1821da556d8fecc52f19047f9a8cd4b1d13d8e3fc1"
+    },
+    "sourceSha256": "d2f1e59aeba7b28ed143ab17f80142d51e847b710cc7f4775d58b3ae008f6aa2",
+    "compiledSha256": "fcf7602677e4a780a8174e3bcf492b8086e10d6cf1b1c741c97565c6a9665b68",
+    "toolsSha256": "0687e86cd78901e6db07128d61b664e544b87464503f0ac167823d1563e7b35f"
+  },
+  "delivery": {
+    "documents": 8,
+    "evidenceExpected": 20,
+    "evidenceParsed": 20,
+    "evidenceSourceMatched": 20,
+    "chunks": 21,
+    "chunkStrategy": "structure-v5:1000:150",
+    "byteStable": true
+  },
+  "unassessed": [
+    "DeepSeek/BGE inference",
+    "real HTTP persistence/index lifecycle",
+    "permissions and generation activation",
+    "paired non-regression",
+    "MinerU/OCR formats"
+  ]
+}

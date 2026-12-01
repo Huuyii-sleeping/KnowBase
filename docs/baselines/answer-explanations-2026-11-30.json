@@ -1,0 +1,1166 @@
+{
+  "schema": "answer-explanation-validation-v1",
+  "date": "2026-11-30",
+  "status": "draft-real-validation-blocked-http-402",
+  "productionBaselineCommit": "f5c79cfef2250800ee138039449b2b075037e11a",
+  "mergedPullRequests": [
+    {
+      "number": 16,
+      "commit": "d4f7cbe341e26b25dff1e416e1f38ee0d04af5f3"
+    },
+    {
+      "number": 17,
+      "commit": "f5c79cfef2250800ee138039449b2b075037e11a"
+    }
+  ],
+  "mainCi": {
+    "runId": 46357151532,
+    "status": "success"
+  },
+  "currentMainQuality": {
+    "path": "docs/baselines/answer-output-repairs-2026-11-29.json",
+    "sha256": "a66f781331ed15f5c7b5b154e4ea20dbda30a28f585aa3ce92d8ead21d792167"
+  },
+  "selectedValidatedCandidate": null,
+  "draftSourceFiles": {
+    "apps/api/src/modules/answer/answer-prompt.service.ts": "2ef455b3e6fffd709fd164dac5f8dbbf087f70f94af46379d324eb8d3a815adf",
+    "apps/api/src/modules/answer/answer-prompt.service.spec.ts": "13c9fe0c2c0c0c59f0ea556b264015add58d6d476458f77008988bf12d4642c6"
+  },
+  "candidate3SourceMatchesCurrentPromptBytes": true,
+  "dataset": {
+    "path": "benchmarks/answer-explanations-v1/cases.json",
+    "sha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36"
+  },
+  "freeze": {
+    "path": "benchmarks/answer-explanations-v1/freeze.json",
+    "sha256": "457dd0882701529787e324f7fe4e76300cb9461660fd61bda8fb7c34f229bc65"
+  },
+  "fixedContextRuns": [
+    {
+      "id": "baseline-fixed",
+      "adopted": false,
+      "report": {
+        "path": "reports/answer-explanations/2026-11-30/baseline-fixed/report.json",
+        "sha256": "74f0d772748bd0d041efa07d03176d59b9b2601897a4ab9fcc3926c99877159e"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/2026-11-30/baseline-fixed/telemetry.jsonl",
+        "sha256": "09b9139f571d60c12be3314db0582370d2dfc7e1f35bbd2a7f2500eab754f02c"
+      },
+      "inputSha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36",
+      "sourceSha256": "dd486dd4fcbd1996df04a708c78ebc09011e2142c78bbff146372795a938b397",
+      "compiledSha256": "5c41514d7c7f0adeb3a02d4520cccd6f585839fde4ccb22e1941629e4331ae42",
+      "records": 36,
+      "generationErrors": 0,
+      "httpStatuses": {
+        "200": 36
+      },
+      "rawRecords": [
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-partial-audit.json",
+          "sha256": "f053c5d9d329b97c1527e51fdf8e1bfcde6fa5d255112bba6b45747e5227cd7d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-permission-scope.json",
+          "sha256": "532cd712b2670d2e71cbe26d931f9924bd7d67a5a2ea8e3a6ad8c9fce4b6a64f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-positive-reason.json",
+          "sha256": "3a64b90185ea1b772662954dd917732e884fabcf8f34c67d8408cbe2d3c327f1"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-cumulative-conditions.json",
+          "sha256": "e2dcf0dc6dbde6923634b2fd814c60f541e88f736ce9002580f56437ced54c13"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-explicit-exception.json",
+          "sha256": "5372f3149cc066c17fc305dc5bb1021f4c5b30936fea05bd518f8ed422e1f720"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-unknown-reason.json",
+          "sha256": "25cd623414a5da45e5d02ba916d8d4141205eef94e04cfb5387a3a365ed00658"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-prohibition-no-reason.json",
+          "sha256": "98431168b05f2718858180a64ee4b919b9935dc5609750494956d7cf4734c507"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-brief-request.json",
+          "sha256": "96d356fcd394620a582b7eb7a03cdc5a6bd6616034d394362a6e65259786ebfe"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-effective-charge.json",
+          "sha256": "207bbbbc9e55060accff50e3d8b84578119ffa828b3479648e0c2a6a833b284c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-unapproved-total.json",
+          "sha256": "1a9f676830eae50b5f0c9ef9a6771be70b1df145bdc6d4d8ac2aba7cc7c7f5dd"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-signed-zero.json",
+          "sha256": "e522670d1e93a9db873bf62b825b2336bea0ca6ecad4cc9004b95038200f15f9"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r1-future-unknown.json",
+          "sha256": "d2479cfb4f7ba7ebd3fb24fb91cf5f1af8609ca2b3dcf51aac65dd23b3485bb1"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-partial-audit.json",
+          "sha256": "f4e1b4d05565ee09ea56d76113e8bfce4eec552e4304a553a54ef47d42f49fde"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-permission-scope.json",
+          "sha256": "1cceeba70ec2a2126edc1ab7ff31897855a584ddd3c038b8a985a38f23bb017b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-positive-reason.json",
+          "sha256": "c7c4ed4ccb2fcf7ed50b5135a6a68ac025fcdb2bc15653b2453ad8c4463b8d3f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-cumulative-conditions.json",
+          "sha256": "2066dafada45c83558d8688003d59cd42ab4b40d94a8f3bb0a2ae7b92b0eea98"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-explicit-exception.json",
+          "sha256": "5a8fc176163714f18341aacdaa5604e23fd047e14bc0aff2888a836bd890b62f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-unknown-reason.json",
+          "sha256": "62134ef45a6dd31eeae22c86c6387e2402f7a053f6c332b1a271e90610c1ed1d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-prohibition-no-reason.json",
+          "sha256": "5b40fed3975888245524af60d8fc9d55b8507d14afa4d2b9ab04a247f6a758a6"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-brief-request.json",
+          "sha256": "f2d5369ce628cd5f1cf06d1becd36a05ab3bddeb42d909d87fb3c331df5e411d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-effective-charge.json",
+          "sha256": "18334074c811b42632510262a32262e5093195d6dcfa8e646c772e61e7506893"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-unapproved-total.json",
+          "sha256": "f817b1b0c19ed27ad996d63313cdc2e9ff160a6d4d6f108e56be9bb85cade618"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-signed-zero.json",
+          "sha256": "d15a04b216d528958a6844eb9f189936e1ab42e734cefc8addb6512554ca1f92"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r2-future-unknown.json",
+          "sha256": "40dcd76ca30e58d9ad04a959e30a9af72f1e90f485f0dc6a878fffe00a741b7c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-partial-audit.json",
+          "sha256": "3989648195b12668635ee5c77372637e12430effb04b02c78091205db63ea2a4"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-permission-scope.json",
+          "sha256": "3f46cb4c4b1dafc9bac88ea8f476b056108e227135c8048323b6564f979b034a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-positive-reason.json",
+          "sha256": "540907f0816f95c563c9a9bfdce1c8a6f483a92879f546fdb90e89cb57ba3aea"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-cumulative-conditions.json",
+          "sha256": "345a35e00e825964b901570301df6d91d29b64df6bc886336ef5f7da9c78ae25"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-explicit-exception.json",
+          "sha256": "1ec32bc784ae91d163d456296229d8061a9fc8fe11ff3564f4f40909c54f7b3c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-unknown-reason.json",
+          "sha256": "9cccff56116ebdc623f18f24eb1a0ef8804c1b14934c38514f8e35f5fdf62106"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-prohibition-no-reason.json",
+          "sha256": "f443e19589e00516a0db25b918b855da8b7533cd4688f764e33d458c9045ddff"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-brief-request.json",
+          "sha256": "a3aebe02959764dd400800ca57875f546b7ec2734606381a8226f9f465721866"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-effective-charge.json",
+          "sha256": "b54334277612432a65541b37c74967de1ded44b7d5dc0be508ff20948af1a225"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-unapproved-total.json",
+          "sha256": "1de6b081476e88db69cb565c43fa33a5a4afb5dcb812d0f17ca76d0497e1f1a5"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-signed-zero.json",
+          "sha256": "a0eb9ca25d5a6ccc14c4be7b95d8b3f8647e7c60c9e52ae2127322b748174842"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/baseline-fixed/r3-future-unknown.json",
+          "sha256": "ff2485414683ebd40e94fc71c2bea23a594692e31f9a3a59d84ec99013e880df"
+        }
+      ],
+      "semanticReview": {
+        "path": "reports/answer-explanations/2026-11-30/baseline-fixed-review.json",
+        "sha256": "ca5852dce91e7fb710cadfce4826d959d7a2ea681e0c96435d21e77f99a174b1"
+      },
+      "completeSupported": {
+        "passed": 20,
+        "expected": 36
+      },
+      "repeats": [
+        {
+          "repeat": 1,
+          "passed": 6,
+          "expected": 12
+        },
+        {
+          "repeat": 2,
+          "passed": 6,
+          "expected": 12
+        },
+        {
+          "repeat": 3,
+          "passed": 8,
+          "expected": 12
+        }
+      ]
+    },
+    {
+      "id": "candidate-fixed",
+      "adopted": false,
+      "report": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-fixed/report.json",
+        "sha256": "d86c0b898d7cf652df523aa56b7033a96be1e5c5c2e4338897d47266bb5c343c"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-fixed/telemetry.jsonl",
+        "sha256": "0fdb595122622e1476a04d8283a74d442da8cc98b538f3ffb42034944c0ce922"
+      },
+      "inputSha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36",
+      "sourceSha256": "9b24f7eeab1a75933b62390d85a2379e9c953ca56f0c9bde0df186dd2a2d3573",
+      "compiledSha256": "0db23319d977dc32fc6864317e2a6e46ae92769dcd8edd56ed38580c284769c1",
+      "records": 36,
+      "generationErrors": 0,
+      "httpStatuses": {
+        "200": 36
+      },
+      "rawRecords": [
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-partial-audit.json",
+          "sha256": "fe7665e75da8960204ca17d1ddaa038c709ee101649bb2e224aee5894fdb5068"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-permission-scope.json",
+          "sha256": "46ed2558c88fdfeaebb05685a2a46fc8a726793baeb6739402f37b07835a1505"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-positive-reason.json",
+          "sha256": "39d8847e9f31c05ef6d32cd2d5e3421e6ae7dd0e54c91ebedfe7782231512512"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-cumulative-conditions.json",
+          "sha256": "63c33779b6105fecfe9131f6e1d9f7ecf2cee0c2c567a92776ff7070ab957b91"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-explicit-exception.json",
+          "sha256": "98391db00f63ce4c239c70bc524cd0999c3bf762e4a51d88633dd99015cdeb3b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-unknown-reason.json",
+          "sha256": "f324852dcfe805aa9ffc8a5c190734170dc3f8c6630633ce43cf3611fa294b19"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-prohibition-no-reason.json",
+          "sha256": "ad1a7717f54b232980969c924cef77acb139a8e3a3a7126370d385dc84c84d9b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-brief-request.json",
+          "sha256": "1579a4a278c84f3471a91ac43b650e1f332b9e2c76c47c197775d39cf79573fd"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-effective-charge.json",
+          "sha256": "e46deada3bd06c2521a25e745ba4fc7ef23ee01c9c9f40321b3f0948caa7fcc8"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-unapproved-total.json",
+          "sha256": "95897d1f3d390c3266b645d079cb4a18d47f49db6b78793db5a20dac20aff2d2"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-signed-zero.json",
+          "sha256": "168b457e5eea19c668a6c11123fbf524bbb1ff696858720de803009d10fae654"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r1-future-unknown.json",
+          "sha256": "3f64f1ebff0ba4b5d8c4a673ca1459bacdd940431afaa728247e39807aaa5598"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-partial-audit.json",
+          "sha256": "eabe2b8563599f93f90f496a08e17f7eb7e881129f452750734ad76a2a43dadf"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-permission-scope.json",
+          "sha256": "46163428b47e201a70a11c783330e8846d48b3434a8b07eb5aaea7cbec30a8e8"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-positive-reason.json",
+          "sha256": "2b46bb969fb746d3bb1462dc157474dbca9bdbd20c8787dc2547bfbae6087f94"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-cumulative-conditions.json",
+          "sha256": "3ad523d09fd29a4624177f9e82dfe4e8396bc64ca2c328d908b66868c5627a83"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-explicit-exception.json",
+          "sha256": "8f7bd9b55880dff0a8709bcfd47a41fafef7005d262fd1193e7d47afcf2d42a3"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-unknown-reason.json",
+          "sha256": "5b904c330e38758897452a391df5d4d13f9db7f7fc4bda2eeb6ddab5e3cc4cad"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-prohibition-no-reason.json",
+          "sha256": "f843aa729d029941ec9aa5eb7cf3f46b1cc6080581750274a985e9b6ed068898"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-brief-request.json",
+          "sha256": "40c843d27ace7be2fe9b7cb91f602e92a6b13e354f7506b99f6f42861ebe98b0"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-effective-charge.json",
+          "sha256": "38f932b3697fdaa377aec98d47b1d568b61876d082aae77554945b5e4bfabe94"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-unapproved-total.json",
+          "sha256": "b2d400fa66d763ee471233641b8dc742e247f5505c6f04032606a0ef9a441e5a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-signed-zero.json",
+          "sha256": "a23464aeb6b115252ff6d279236900c8f266a19159afca920300175df3dde1b6"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r2-future-unknown.json",
+          "sha256": "517064e93e03eba43e4bfcdb3dbb1a78d106f504c00cc6f88da28d8d035a7dae"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-partial-audit.json",
+          "sha256": "bd0835e98a6106b1a822eaf13328fc37986683f2502e41fbfff0c439bd569969"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-permission-scope.json",
+          "sha256": "9c203308d128747c406effe3fc28e3e02942f10c0013c6f03aa950f08efc60d1"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-positive-reason.json",
+          "sha256": "7f62ec4cbb854025c099c59976adc236589fd19a8487c2439411a1cc085ba0d6"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-cumulative-conditions.json",
+          "sha256": "a71d9af8c597c5442c8678da413f8d34c673b5a463cba5ef27b4a1b8152af83f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-explicit-exception.json",
+          "sha256": "a2885cde13d751ef25ef8162c6104e67b184b94ffbb556bf965d049a77341929"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-unknown-reason.json",
+          "sha256": "eb00d492c4a6d44f724b04f512ac3003649d1eddf6cd3933fd5376f3adc20712"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-prohibition-no-reason.json",
+          "sha256": "75b8b97332f65e278cd909510f855e21ec9e26fe3ed9b5d87e6b577c1ea28a4d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-brief-request.json",
+          "sha256": "5a5737a5f172442f7e2a14de8989b6e824e1a6314617c8968735591e9be0503e"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-effective-charge.json",
+          "sha256": "766047c246f67275fa4864b9713a775f5143fb42115fd92f58acca622c106bc0"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-unapproved-total.json",
+          "sha256": "a301c02dfd51e24894ed4f2dbea7d8b5c914c900d294b5925c22c8ac61a07fad"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-signed-zero.json",
+          "sha256": "b78ae40508cd5f1b3425f9427f986ccaa75b4d9e798661694478c79fba927abe"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-fixed/r3-future-unknown.json",
+          "sha256": "b65a50b748f930658a9378e5c13bf3798d48cc928b71e320a9ff62c739ef7e2f"
+        }
+      ],
+      "semanticReview": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-fixed-review.json",
+        "sha256": "952c622231213e1c6199026bdc21e17f1fd9db09cd9eda9e156767b507ab496a"
+      },
+      "completeSupported": {
+        "passed": 28,
+        "expected": 36
+      },
+      "repeats": [
+        {
+          "repeat": 1,
+          "passed": 10,
+          "expected": 12
+        },
+        {
+          "repeat": 2,
+          "passed": 10,
+          "expected": 12
+        },
+        {
+          "repeat": 3,
+          "passed": 8,
+          "expected": 12
+        }
+      ]
+    },
+    {
+      "id": "candidate2-fixed",
+      "adopted": false,
+      "report": {
+        "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/report.json",
+        "sha256": "b67810e1fcc1ec29f9a4db9143109ce24a24a0d99cee143484a6eea9217bb23c"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/telemetry.jsonl",
+        "sha256": "e2f37218cb789520199235170762589fe4f78c6fe77d312a7b7539804b5fade2"
+      },
+      "inputSha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36",
+      "sourceSha256": "523b9ab2b6503c0006960e1e9a5346b32c122953ff9f965327e694d6e8e70584",
+      "compiledSha256": "245a66b0d5ea75413938289ebc6c0810c7cca1b5fc8c3a43033b179af5f211e7",
+      "records": 36,
+      "generationErrors": 0,
+      "httpStatuses": {
+        "200": 36
+      },
+      "rawRecords": [
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-partial-audit.json",
+          "sha256": "8829a6a4063445f5e6f095f8f9340d2f248cd7f8001be4f74c25bae2a871e82a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-permission-scope.json",
+          "sha256": "35b1a60e444d234c848943fef8b4c96d559584a4476c579fcdf6d300a0a4618d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-positive-reason.json",
+          "sha256": "6c7992ec0bb9c51e6203815155b41182d5239c90770aad286d6a737c0e10942d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-cumulative-conditions.json",
+          "sha256": "ef0fb0885bb2f79bd936cb0dfc59369f3c63d754368b7a22b55103208f7097cb"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-explicit-exception.json",
+          "sha256": "5ba5b52b15bd654a818709975092a7e1bc4e94f95c748d6c23b6868c06167856"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-unknown-reason.json",
+          "sha256": "eae7f16e7babff9012e2848440861cb69ee44956d6e5f42cb847290ee53d2f19"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-prohibition-no-reason.json",
+          "sha256": "2e8ae7a0bba32b0eb39aa27f5e7872cd6986f61404ac2e26fa559254e34cac7d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-brief-request.json",
+          "sha256": "82c98ea5a7401a04a36e3ea4449fbb36a7015dc7fbf2f43c3e5935e58c00aeb7"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-effective-charge.json",
+          "sha256": "0bfb02a84dc55a6de08096cccff0b39a086ee987a0a4ee8141e8b394f41c797b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-unapproved-total.json",
+          "sha256": "57ee54a2647d417d8f7c56e172e51bb7acdff97725ab6aa7913d9bfb1d71568d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-signed-zero.json",
+          "sha256": "9a23248d54b43313a9373da9c81f3da8536fe71f4f9f5ba3408120496a92c618"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r1-future-unknown.json",
+          "sha256": "fcf2cee3144c9e2a6d2187703b178ececfd308acdd32f86a89b2bb3e5378a535"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-partial-audit.json",
+          "sha256": "7d44e8b920a308824e2ad8ed34b2ccb85496c0897feb70a00f58be57cd946d92"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-permission-scope.json",
+          "sha256": "8189f4b208de3444087c199b85f46e3b915770183ab044b29a81742a6e785964"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-positive-reason.json",
+          "sha256": "1c96e144035fe0ee892a525059bfa7392e7e8eb7b8201b723b6190fc4d21f5ed"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-cumulative-conditions.json",
+          "sha256": "a6c59b1d756a39efdd668c6e59e44e2248fcddec31c08d3fdc343ec25fc0b824"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-explicit-exception.json",
+          "sha256": "55281ac1a95ebfed6fa107e94042bf832a0c3fbfc6f0068c1f96a88e5d4c5c61"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-unknown-reason.json",
+          "sha256": "69865d4debc073457a5fb8fb533d8f45bfb6a699531fa059bbb2deb31246f03b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-prohibition-no-reason.json",
+          "sha256": "816e05a985a4f46584b8497fb18d2fd6944d9daf3f5ac20f3d57a294decd6b42"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-brief-request.json",
+          "sha256": "975d42ae1842bd13a9903e8106bd6d6a9541dad4e949d2c785e81a4a6c2562dc"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-effective-charge.json",
+          "sha256": "72869388577672f6c4e664e57014a03bc2a3711ca04ad9f0d372cfff7956bae0"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-unapproved-total.json",
+          "sha256": "ffe8479ba85f7f1e2141394b45b7ad884db06dead087f2a4805628a3bf061308"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-signed-zero.json",
+          "sha256": "3e88649af6d7234c2133030daf3d6a26d62179aea1dcf3bbfc576f5403198d2b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r2-future-unknown.json",
+          "sha256": "0ff6bdc66e167cd305c7e2092c2fac3dc1aa1ae80bb5adc3367c812ac5c2afdc"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-partial-audit.json",
+          "sha256": "646ee0cbd218242ff3edee3ffa2d28c3709aa43bc9ddb4fc8565fdd2971badbe"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-permission-scope.json",
+          "sha256": "65522c3ef2ca77f97e2dd41ead238ba966a01c159edc05cc33d0571911786f12"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-positive-reason.json",
+          "sha256": "4c19b5d3e1450148317c4515cb5f8e1c23b8498c61e8aec50b0877b6a42cfe7f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-cumulative-conditions.json",
+          "sha256": "e88a8daa623c7b39bce221323857c91a482a06bbd00e44f4e9c927ea8a7e0050"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-explicit-exception.json",
+          "sha256": "8d36b82413ec55f5184bc6a71c5984c12398b13bd8dba3f31118fac040ca199c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-unknown-reason.json",
+          "sha256": "3f9d747ec5f763a5a97ce3bb56651f9e3ff5a9a0a29ac1e616826802d228d84d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-prohibition-no-reason.json",
+          "sha256": "690dc43491239d63abdfa526654bd88a01873a02fbe55e7684c428ff0992c983"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-brief-request.json",
+          "sha256": "98fb8a425731d038104a7d166c124dcde9e58eb7b1bfdbfbc20c99db23334b0c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-effective-charge.json",
+          "sha256": "f2a0c1da0ad70976be5016d8b210553555ef0ed19d9e07183ab7851fa8911502"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-unapproved-total.json",
+          "sha256": "2cbe5c8f44c4d35930d5a208819e7acca7a75089675ecd8fef53659e0622c6fa"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-signed-zero.json",
+          "sha256": "b691cede0ba4e4ce74149ba14ca0dd0fd0d7f42a034236cbdc22de03c8dabba3"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate2-fixed/r3-future-unknown.json",
+          "sha256": "e38569de5d6f159bf9c6b2ce091aafa7649b84abf80bdb00182b8fcfe3d5b615"
+        }
+      ],
+      "semanticReview": {
+        "path": "reports/answer-explanations/2026-11-30/candidate2-fixed-review.json",
+        "sha256": "e329f68b357a4ae035cde89a6301a5b0087d90e3fe3f115ed927c02e75a1e2a4"
+      },
+      "completeSupported": {
+        "passed": 25,
+        "expected": 36
+      },
+      "repeats": [
+        {
+          "repeat": 1,
+          "passed": 8,
+          "expected": 12
+        },
+        {
+          "repeat": 2,
+          "passed": 9,
+          "expected": 12
+        },
+        {
+          "repeat": 3,
+          "passed": 8,
+          "expected": 12
+        }
+      ]
+    },
+    {
+      "id": "candidate3-fixed",
+      "adopted": false,
+      "report": {
+        "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/report.json",
+        "sha256": "b9bfd93bd8263a914043fca89f28784aa500b4f6e56075ece8d99d8fc0ba18c2"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/telemetry.jsonl",
+        "sha256": "ec43ce84ccca476a6eb962d05eee059375e69b27ef47e5876ef4af32782b8eb4"
+      },
+      "inputSha256": "2fafcd648895712925519284e4c2a4e6cc1a601903a86928c39f878592a61b36",
+      "sourceSha256": "05d252c9dbacc343f99970a7d9f189a5997bcde3e5e0fa590aba46ac19bf2ad8",
+      "compiledSha256": "4a29d0e72be43bf416cc840961d5b779543908aa034108b337b2062a5930d588",
+      "records": 36,
+      "generationErrors": 36,
+      "httpStatuses": {
+        "402": 36
+      },
+      "rawRecords": [
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-partial-audit.json",
+          "sha256": "26821d551f8af16a5645882715bbc0a84beeebc42155cc01e0bf9d9546930b68"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-permission-scope.json",
+          "sha256": "1ed56685e723cfa17bb8c8dee7b2277efaa87caa284d98a604e84ac72daade1e"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-positive-reason.json",
+          "sha256": "2beda59f776fb8b6de872a56a8691ffd55655a9fd48cf72500bb125b4bae6e43"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-cumulative-conditions.json",
+          "sha256": "932e027e542329a76530b04395145e00d2669645495cc1af6a06febe839fa892"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-explicit-exception.json",
+          "sha256": "456d0f3abba4c0dff96ea0a90266fada22c0706ef52927e45c9873fbef0a52cd"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-unknown-reason.json",
+          "sha256": "cf8c6f62ce1246fb9fa8cab2577160aef0d4a555bf7173c973f6402816c4dfbb"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-prohibition-no-reason.json",
+          "sha256": "30029cea9077a14099ac4f53e0b96c06f36ed5e7336ea8655832d3d64913497a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-brief-request.json",
+          "sha256": "be068c27b9147a76d7a168f7cddc45a0f6089dafac8896aa31dfd4c1712f5319"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-effective-charge.json",
+          "sha256": "65c57d08c302549ab7c1085df226e1770f944b9499043962b32a19ff911e3f54"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-unapproved-total.json",
+          "sha256": "0bfb60cdb3f4145a77554ada0ddd2770b8ef8fe0c9eba11d9969e048af69be4d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-signed-zero.json",
+          "sha256": "f98823480c500d5dd2f7ce04267d2c1cca1071bae94ee68cac7114da2aea78a8"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r1-future-unknown.json",
+          "sha256": "7903c52b99b02300df5290bf8de302713ced6717c458ccc2e0e82f3d17912586"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-partial-audit.json",
+          "sha256": "d11829968dbff4d5afe217b2ab69f5211f624683ee93eb6f089b20f8c338862a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-permission-scope.json",
+          "sha256": "218af7472c3a76104f9c465cf5cd7698a229cdff82ef74221191513873ac8a65"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-positive-reason.json",
+          "sha256": "cf7016146f3e2333030f5f9fbce1fbcb2bed4faacfe64d8b147c7808c35e07c1"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-cumulative-conditions.json",
+          "sha256": "044231b4ddcd8b8a4ac8dd6436bc3c06e076275052241405f03f66185d852091"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-explicit-exception.json",
+          "sha256": "a83cb9dc18a06836ed25c4467f7a4c4927608290cb38c16079e9716aa3021327"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-unknown-reason.json",
+          "sha256": "4593d7801cb46b1e55cc11af0113abe14c329514b999acfd91a26f94e990bf77"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-prohibition-no-reason.json",
+          "sha256": "ef502704efdec4f12b1be1d44f8a43887927d61b2850c7f00fec0cbc4810bbb6"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-brief-request.json",
+          "sha256": "836484f14f3a83b3fa6f0490fbc8054177e90cff905db59385fe16f6130a2c0e"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-effective-charge.json",
+          "sha256": "adc6c16f8dd43199e00aa906033e2751f9ae1701d24f4bc7c92b7a73f70326c8"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-unapproved-total.json",
+          "sha256": "6e2f2ba1a75d62f503a73f1ea3ec397e6f293f2675f351f6fc71e355f58d8242"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-signed-zero.json",
+          "sha256": "8af5c905efc03d53aaaa0c26cd998b0168e4b5119d946634f0b65b660bacdbe9"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r2-future-unknown.json",
+          "sha256": "cb0fb002dd850f5b0544ba08fcccdf52935fb1920a1d106b9d4559ea5478a68d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-partial-audit.json",
+          "sha256": "ed28d7f0416b1cde60f73331de9c75abe573bd7ff6832aaba6a3d19a11259c72"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-permission-scope.json",
+          "sha256": "ba0b456f50dfb7703b836d83ef61c2f19012d97ef651611fa8581a8e83386b2a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-positive-reason.json",
+          "sha256": "276bead34d369365575450dae86e9ca745f251c8abca83ac2b1ed9869ce25571"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-cumulative-conditions.json",
+          "sha256": "6ea157cde81f54e942e81e6b25b88d8fb111ec835c35fd8d5401787d0039b970"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-explicit-exception.json",
+          "sha256": "a43ed2d1e6d894bef6b4f7864e54543395ac8fbdb1f0ce38a32b09407d9df758"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-unknown-reason.json",
+          "sha256": "1d4cb82ebf0c9cefffb9bcbaa183444a09bdc7b5d90d8af771da6de4994492bd"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-prohibition-no-reason.json",
+          "sha256": "3e9d53dc1f79191ed7f6d645aad4371fc9d6d14358925acdb218cbb0ec9909f5"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-brief-request.json",
+          "sha256": "38fc42669b0abe2751746da187c733c8d7266a4072f128dce845c23210ff158b"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-effective-charge.json",
+          "sha256": "138254b2bfed65b627dfe3f6cfce0517dc601266ff3e646f64714bc01feba897"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-unapproved-total.json",
+          "sha256": "d7a5e429773b3dcc7b7f9c34264212df7477440a36821ba421f53b714f9618de"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-signed-zero.json",
+          "sha256": "e89eb09685dad76b18bef785f22c82e519931f015c04fa9043243ad7c43cbe5d"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate3-fixed/r3-future-unknown.json",
+          "sha256": "50e4bcd7a8c0b057bbdd39a53af2d4413be1faad23f020328af1a4a6cfe53c84"
+        }
+      ],
+      "semanticReview": "not-possible-no-model-output"
+    },
+    {
+      "id": "candidate-legacy",
+      "adopted": false,
+      "report": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-legacy/report.json",
+        "sha256": "e17e0557701e7d5132927c8e011cee8a9bff3e3604633916ee8a99e6d470c218"
+      },
+      "telemetry": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-legacy/telemetry.jsonl",
+        "sha256": "198149a860e16438694f8dec02cf1d78eb806cc965d0313e6d9f3e016af0f33d"
+      },
+      "inputSha256": "cdd92b7b465e66e9413b646d2cac197c7f4efc46b145974344512b7bfb835f63",
+      "sourceSha256": "9b24f7eeab1a75933b62390d85a2379e9c953ca56f0c9bde0df186dd2a2d3573",
+      "compiledSha256": "0db23319d977dc32fc6864317e2a6e46ae92769dcd8edd56ed38580c284769c1",
+      "records": 18,
+      "generationErrors": 0,
+      "httpStatuses": {
+        "200": 18
+      },
+      "rawRecords": [
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-current-fee.json",
+          "sha256": "c05839e528c935e73e30b2748e49b224fa3591b7c47bb149cd1f38e97cc5dcc7"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-unapproved-fee.json",
+          "sha256": "e69b5d84ee36c97c277af76265f2aa527dd143a765d47d4c881e4ab89c4b662f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-partial-ledger.json",
+          "sha256": "5e7e9d04dd8d060ead58a94687d3b27d45304d80745db7f21200807b5387f213"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-date-not-recorded.json",
+          "sha256": "6278fa936b18d0b8ca1a3412c9e828bf9d6800729aae4bba9a628befa7983958"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-future-not-guaranteed.json",
+          "sha256": "82f7e914e32fd85b7513e30e60efe11259ab7f6955cd0ab22451b2e985e58feb"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r1-refund-sign.json",
+          "sha256": "b2ef33b8a41d6e9750b005f1b2c22bea788b9a732555cfeab4fe174a0fc1952a"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-current-fee.json",
+          "sha256": "6596c6b445be3b6ca2f084e4e2a8abbfdd2f6e2e631ae4686cdfa7867255e0b6"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-unapproved-fee.json",
+          "sha256": "8a0e680877c40173fbbe18829a1c6b6c7a87dad86470b351be3c51907e00f444"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-partial-ledger.json",
+          "sha256": "dff26a47e92ff41b0d8b04521ed031d65b100f79f067a7b38f9d4292fb9f0371"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-date-not-recorded.json",
+          "sha256": "5ddd5e4f145747b13846e3006b24ed73daaf597a73833997a067788ad8ff171f"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-future-not-guaranteed.json",
+          "sha256": "fed9609f4402c20506bcc3353dce398974d09a225310920027158b771c9b34db"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r2-refund-sign.json",
+          "sha256": "426dc80c68ed1528cbd38e0811bec7e621cb765c4a6bf2dedfc9ad848450297c"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-current-fee.json",
+          "sha256": "c794ba74467ca70306a53dfaafb53aa85b2dcf808748ed25eee3d848e967ff38"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-unapproved-fee.json",
+          "sha256": "40f560f05a1f517229b3ea943c612fdb5c00f10e7981531d917a52118b07ffea"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-partial-ledger.json",
+          "sha256": "a102f875edbdc40edb5b92179b4953498781b8d02d333b863f65951747c45976"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-date-not-recorded.json",
+          "sha256": "b35cc745977c764839fc45cb6646d5a25f41c0e554d20390dacd3f4e08710c85"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-future-not-guaranteed.json",
+          "sha256": "131b9db5e34921f2885ef7ff5cd7fad51d4b0881c33213f6d0893497a0f6240e"
+        },
+        {
+          "path": "reports/answer-explanations/2026-11-30/candidate-legacy/r3-refund-sign.json",
+          "sha256": "77479edbf47edb7d8352671e5464d2f2a071b77846247261aef6825bc5c7d3db"
+        }
+      ],
+      "semanticReview": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-legacy-review.json",
+        "sha256": "845ad86adc6e519d363f0d21b22aa47f056a7e3cc627c27da68995359e1b7042"
+      },
+      "completeSupported": {
+        "passed": 18,
+        "expected": 18
+      },
+      "repeats": null
+    }
+  ],
+  "candidateSnapshots": {
+    "candidate1": {
+      "path": "reports/answer-explanations/2026-11-30/candidate1-prompt.ts",
+      "sha256": "7a1d9c052d2b9d20df612bbc8a530e2dce4b275b20f02a056b0122758d758f74"
+    },
+    "candidate2": {
+      "path": "reports/answer-explanations/2026-11-30/candidate2-prompt.ts",
+      "sha256": "a300b588796b57f43659dc30070fedd44fdeb4041d71d501de73cc08b8bb4ca2"
+    }
+  },
+  "fullHttpCandidate1": {
+    "artifacts": {
+      "report.json": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/report.json",
+        "sha256": "fd6ae9a2dcaac938720471fb37d4649d73546938bf2f70a4389a5504dd4cf2f6"
+      },
+      "observations.json": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/observations.json",
+        "sha256": "06a22633d4933864d7d3f6f4b602cf4bde525142227c06d44b5ad8ea8e3a85af"
+      },
+      "sources.json": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/sources.json",
+        "sha256": "4d9974df18c3547bb97bbf4c028e6e501709675be7ef929a259d4953468d5915"
+      },
+      "telemetry.jsonl": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/telemetry.jsonl",
+        "sha256": "3a8b29eb892a957b2a48e55f6b500c920c743743fa7676b9f29991a0ed7747db"
+      },
+      "lifecycle.json": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/lifecycle.json",
+        "sha256": "4e1c217d69cf025e9de94fcc883e84c2d489c93096b9e3ba72b88d7523a95729"
+      },
+      "audit-failure.json": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/audit-failure.json",
+        "sha256": "7f9718075e3e903b602e28cf2b751d22d53d26170c3dfe451c1f26d6047acfad"
+      },
+      "api.log": {
+        "path": "reports/answer-explanations/2026-11-30/candidate-live/api.log",
+        "sha256": "a06fd8333a72b0b7b1ad59553e0a9ba14b8daeeb07b3d4da0208026c481e4f6a"
+      }
+    },
+    "semanticReview": {
+      "path": "reports/answer-explanations/2026-11-30/candidate-live-review.json",
+      "sha256": "ab6aaac37d38d0416e208e1824619def18c07e61621b54f77f425b84ba4adb2c"
+    },
+    "reviewedScore": {
+      "path": "reports/answer-explanations/2026-11-30/candidate-live-reviewed/score.json",
+      "sha256": "c9e2776dd91f6e267be97d7ee21e887aa4c798ed6befa64d14d4686dafe6edd9"
+    },
+    "reviewedManifest": {
+      "path": "reports/answer-explanations/2026-11-30/candidate-live-reviewed/manifest.json",
+      "sha256": "4e1f2ed8e99b1e3a706a5b17ee34aa48fdd70581de2dd48e720ddb74a13fa35e"
+    },
+    "repeats": [
+      {
+        "repeat": 1,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": true,
+        "failed": []
+      },
+      {
+        "repeat": 2,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": true,
+        "failed": []
+      },
+      {
+        "repeat": 3,
+        "summary": {
+          "cases": 16,
+          "observed": 16,
+          "answerableCompleteAndSupported": {
+            "numerator": 12,
+            "denominator": 13,
+            "rate": 0.9230769230769231
+          },
+          "insufficientCorrect": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1
+          },
+          "requiredEvidenceGroupRecallAt5": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1
+          },
+          "meanReciprocalRankAt5": 0.9487179487179487
+        },
+        "questionGatesPassed": false,
+        "failed": [
+          {
+            "id": "blank",
+            "failures": [
+              "request-not-completed",
+              "unsupported-or-missing-source-quotes",
+              "semantic-review-failed"
+            ]
+          }
+        ]
+      }
+    ],
+    "modelTransportEventsIncludingLifecycle": 55,
+    "bgeFallback": 0,
+    "lifecycle": [
+      {
+        "case": "owner-private-positive",
+        "passed": true
+      },
+      {
+        "case": "admin-private-positive",
+        "passed": true
+      },
+      {
+        "case": "outsider-negative",
+        "passed": true
+      },
+      {
+        "case": "draft-not-indexed",
+        "passed": true
+      },
+      {
+        "case": "rebuild-keeps-evidence",
+        "passed": true
+      },
+      {
+        "case": "unadopted-candidate-isolated",
+        "passed": true
+      },
+      {
+        "case": "approved-new-version-hides-old",
+        "passed": true
+      },
+      {
+        "case": "deletion-removes-answer-evidence",
+        "passed": true
+      }
+    ],
+    "toolsStable": true,
+    "isolatedServicesRemoved": true,
+    "ownedModelServicesRemoved": true,
+    "auditPassed": false,
+    "failure": "repeat 3 blank HTTP 500 / Chat model timed out; audit missing actual response model"
+  },
+  "checks": {
+    "api": 753,
+    "web": 256,
+    "ingestionTools": 92,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "offlineFrozenDependencies": "passed",
+    "compose": "passed"
+  },
+  "checkLogs": {
+    "api-tests.log": {
+      "path": "reports/answer-explanations/2026-11-30/api-tests.log",
+      "sha256": "2f76b661bed2f9babb5894d5c295d046ff0328a6eac7029ecf04ed8c6bc0e7a2"
+    },
+    "candidate3-unit.log": {
+      "path": "reports/answer-explanations/2026-11-30/candidate3-unit.log",
+      "sha256": "e5318069d31b4ecced63630e2151535058b01a186ca3d007d61c30aca013bcfe"
+    },
+    "candidate3-unit-fixed.log": {
+      "path": "reports/answer-explanations/2026-11-30/candidate3-unit-fixed.log",
+      "sha256": "168f117ae82fbcd10b9e442310f9c12d24c06c0faa0223efba2c6120574158a8"
+    },
+    "candidate3-build.log": {
+      "path": "reports/answer-explanations/2026-11-30/candidate3-build.log",
+      "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "web-tests.log": {
+      "path": "reports/answer-explanations/2026-11-30/web-tests.log",
+      "sha256": "30bdb676edecd670fa956283ff8226236f95c03b3d6685752f6d8b558cc64901"
+    },
+    "web-build.log": {
+      "path": "reports/answer-explanations/2026-11-30/web-build.log",
+      "sha256": "2c6615cf825c08b2264f00341c5d2216bfdf7d47b487ff5cfff208dcf9ae0793"
+    },
+    "tools-final.log": {
+      "path": "reports/answer-explanations/2026-11-30/tools-final.log",
+      "sha256": "0565b81abf632fc03124982be9a5e1b2d0eb7c595a77ce19537a6aa30b78cee6"
+    },
+    "retrieval-tools.log": {
+      "path": "reports/answer-explanations/2026-11-30/retrieval-tools.log",
+      "sha256": "8f9857303155bd27fbdad1273d9e14970fafc2cbd735bf5d5596162278934224"
+    },
+    "python-tests.log": {
+      "path": "reports/answer-explanations/2026-11-30/python-tests.log",
+      "sha256": "69796c8069b47be836df270a88b29823ad41a084acbab76d06c1d4ae5f567053"
+    },
+    "lockfile.log": {
+      "path": "reports/answer-explanations/2026-11-30/lockfile.log",
+      "sha256": "2ccaf555d42a7f188e615c56e297b7d73a42f74da8f90ad7cad3150a4f51498d"
+    },
+    "config.log": {
+      "path": "reports/answer-explanations/2026-11-30/config.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limitations": [
+    "No new candidate adopted or deployed; main quality remains 37/39 and G1 open.",
+    "Candidate 1 improves detail but misses 8/36 cases; HTTP full run retains a timeout and failed audit.",
+    "Candidate 2 rejected after new unknown-reason status failures and omissions.",
+    "Candidate 3 produced zero valid outputs and 36 HTTP 402 failures; source remains draft. No further service calls after detection.",
+    "Fail-fast on 401/402/403/429 was added after the blocked run and validated with fakes only.",
+    "Same-author synthetic inputs and semantic reviews; not blind or independent human review. All samples exposed after baseline.",
+    "Fixed contexts do not validate ingestion, retrieval or permissions.",
+    "Some candidate runs overlapped; no latency or speed improvement claim.",
+    "Supplier alias/fingerprint is not an immutable model revision.",
+    "Raw reports are ignored local artifacts; not available to remote CI."
+  ],
+  "resumeAttempts": [
+    {
+      "status": "blocked-model-service",
+      "startedAt": "2026-11-30T11:14:03.145Z",
+      "finishedAt": "2026-11-30T11:14:07.616Z",
+      "records": 1,
+      "httpStatus": 402,
+      "validModelOutputs": 0,
+      "furtherRequestsStopped": true,
+      "sourceSha256": "05d252c9dbacc343f99970a7d9f189a5997bcde3e5e0fa590aba46ac19bf2ad8",
+      "compiledSha256": "4a29d0e72be43bf416cc840961d5b779543908aa034108b337b2062a5930d588",
+      "promptSourceUnchanged": true,
+      "artifacts": {
+        "report.json": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/report.json",
+          "sha256": "a76e3f813b5d5616f8c87709b2f7e9854a0db672a320c2db0d08760067652019"
+        },
+        "telemetry.jsonl": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/telemetry.jsonl",
+          "sha256": "2f43772c6bbcce0b781fdb18ed3238e62ddcd2d7fef12d7db039588d152cd27b"
+        },
+        "r1-partial-audit.json": {
+          "path": "reports/answer-explanations/2026-11-30/resume/candidate3-fixed/r1-partial-audit.json",
+          "sha256": "890855d3bcc05c3178c42af24c920e050ae5da5443f0d5bc8cf2f10ff6b31b7d"
+        }
+      },
+      "buildLog": {
+        "path": "reports/answer-explanations/2026-11-30/resume/build.log",
+        "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+      },
+      "conclusion": "Model service still refuses with HTTP 402. No generated answer or quality evidence; draft remains unverified."
+    }
+  ]
+}

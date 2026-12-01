@@ -1,8 +1,10 @@
+import { DocumentIndexStatus } from '@/components/document-index-status';
+import { DocumentParseReview } from '@/components/document-parse-review';
+import { DocumentEvidencePanel } from '@/components/document-evidence-panel';
 import { RequestFailure } from '@/components/request-failure';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { DocumentBody } from '@/components/document-body';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -24,6 +26,7 @@ import {
 } from '@/lib/api-error';
 import { documentsApi, type DocumentDetail } from '@/lib/api';
 import { formatBytes, formatDateTime, formatRelative } from '@/lib/format';
+import { DocumentParseProgress } from '@/components/document-parse-progress';
 
 function MetaRow({ k, v }: { k: string; v: React.ReactNode }) {
   return (
@@ -62,6 +65,33 @@ export function DocumentDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (
+      !id ||
+      !doc?.ingestion ||
+      !['queued', 'running'].includes(doc.ingestion.task?.state ?? '')
+    )
+      return;
+    let stopped = false;
+    let inFlight = false;
+    const timer = setInterval(async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const next = await documentsApi.detail(id);
+        if (!stopped) setDoc(next);
+      } catch {
+        /* Keep the last readable state; explicit refresh remains available. */
+      } finally {
+        inFlight = false;
+      }
+    }, 3000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [id, doc?.ingestion?.task?.state]);
 
   const act = async (fn: () => Promise<unknown>, success: string) => {
     setActing(true);
@@ -125,7 +155,14 @@ export function DocumentDetailPage() {
         <h1 className="flex flex-wrap items-center gap-2.5 break-all text-[26px] font-semibold tracking-tight">
           {doc.title}
           <StatusBadge status={doc.status} />
-          <ParseBadge status={doc.parseStatus} />
+          <ParseBadge
+            status={doc.parseStatus}
+            needsReview={
+              doc.parseStatus !== 'READY' &&
+              (doc.content?.quality?.status === 'needs_review' ||
+                doc.ingestion?.task?.state === 'needs_review')
+            }
+          />
         </h1>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
@@ -151,6 +188,22 @@ export function DocumentDetailPage() {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_260px] items-start gap-6 max-lg:grid-cols-1">
+        {doc.ingestion && (
+          <div className="col-span-full">
+            <DocumentParseProgress document={doc} onRefresh={load} />
+            {doc.ingestion?.canManage && (
+              <DocumentIndexStatus documentId={doc.id} version={doc.version} />
+            )}
+            <DocumentParseReview
+              key={doc.ingestion?.task?.id}
+              document={doc}
+              onRefresh={load}
+            />
+            {doc.content?.evidenceManifest && (
+              <DocumentEvidencePanel document={doc} />
+            )}
+          </div>
+        )}
         <div className="rounded-lg border border-border bg-background">
           <div className="px-4 pt-3 text-[12px] font-medium text-muted-foreground">
             正文预览
@@ -160,13 +213,17 @@ export function DocumentDetailPage() {
           </div>
           {doc.parseStatus === 'READY' && doc.content ? (
             <div className="markdown-body overflow-x-auto px-5 pb-8 pt-4 sm:px-8">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {doc.content.markdown}
-              </ReactMarkdown>
+              <DocumentBody content={doc.content} />
+            </div>
+          ) : doc.ingestion?.task?.state === 'needs_review' ? (
+            <div className="mx-7 my-5 rounded-md bg-amber-50 px-4 py-3.5 text-[13px] text-amber-900">
+              解析结果已保存为独立草稿，完成核对并采用后即可提交审核。
             </div>
           ) : doc.parseStatus === 'FAILED' ? (
             <div className="mx-7 my-5 rounded-md bg-red-50 px-4 py-3.5 text-[13px] text-red-700">
-              {createApiError('DOCUMENT_PARSE_FAILED').message}
+              {doc.content?.quality?.status === 'needs_review'
+                ? '已提取正文，但存在缺页、无文本或无法识别的内容，请对照原文件检查并编辑正文后再提交审核。'
+                : createApiError('DOCUMENT_PARSE_FAILED').message}
             </div>
           ) : (
             <div className="mx-7 my-5 rounded-md bg-sky-50 px-4 py-3.5 text-[13px] text-sky-800">

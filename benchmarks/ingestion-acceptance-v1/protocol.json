@@ -1,0 +1,211 @@
+{
+  "schema": "ingestion-acceptance-protocol-v1",
+  "id": "chengyue-acceptance-r0-v1",
+  "frozenOn": "2026-11-29",
+  "baselineCommit": "af261439b79714d0e99c093c85ad8e7ec9f62576",
+  "status": "protocol-only-no-model-evaluation",
+  "corpus": "corpus.json",
+  "regressionSources": [
+    "benchmarks/ingestion-business/chunk-evidence.json",
+    "benchmarks/ingestion-complex/annotations.json",
+    "benchmarks/ingestion-complex/ocr-table-cases.json",
+    "docs/baselines/ingestion-main-integration-2026-11-28.json"
+  ],
+  "configuration": {
+    "DOCUMENT_PARSER": "mineru",
+    "IMAGE_ANALYSIS_MODE": "ocr",
+    "INGESTION_ASYNC_ENABLED": "true",
+    "INGESTION_PARSE_CONCURRENCY": 1,
+    "INGESTION_MAX_FILE_BYTES": 104857600,
+    "INGESTION_MAX_CONTENT_BYTES": 4194304,
+    "INGESTION_MAX_PAGES": 1000,
+    "MINERU_TIER": "flash",
+    "MINERU_TIMEOUT_MS": 600000,
+    "MINERU_RESULT_MAX_BYTES": 67108864,
+    "RAG_CHUNK_SIZE": 1000,
+    "RAG_CHUNK_OVERLAP": 150,
+    "RAG_EMBEDDING_DIMENSIONS": 768,
+    "RAG_EMBEDDING_BATCH_SIZE": 32,
+    "RAG_EMBEDDING_BATCH_CHARACTERS": 24000,
+    "RAG_EMBEDDING_CONCURRENCY": 2,
+    "RAG_EMBEDDING_TIMEOUT_MS": 60000,
+    "EMBEDDING_PROVIDER": "ollama",
+    "OLLAMA_EMBEDDING_MODEL": "nomic-embed-text:latest",
+    "EMBEDDING_DOCUMENT_PREFIX": "",
+    "EMBEDDING_QUERY_PREFIX": "",
+    "RAG_RETRIEVAL_CONTEXT": "title-heading",
+    "RAG_KEYWORD_ANALYZER": "cjk",
+    "RAG_KEYWORD_POLICY": "body-reserve",
+    "RAG_KEYWORD_BODY_SLOTS": 2,
+    "RAG_RERANKER": "bge",
+    "BGE_RERANK_TIMEOUT_MS": 20000,
+    "BGE_RERANK_COOLDOWN_MS": 30000,
+    "CHAT_MODEL_PROVIDER": "deepseek",
+    "DEEPSEEK_MODEL": "deepseek-v4-pro",
+    "OLLAMA_KG_MODEL": "qwen2.5:0.5b",
+    "RABBITMQ_PREFETCH": 1,
+    "OUTBOX_POLL_INTERVAL_MS": 1000,
+    "OUTBOX_BATCH_SIZE": 20,
+    "INDEX_GENERATION_GC_ENABLED": "false"
+  },
+  "identities": {
+    "chunkStrategy": "structure-v5:1000:150",
+    "embeddingPreprocessing": "task-prefix-v2",
+    "indexSchema": "generation-schema-v2:structured-context-v1",
+    "mineru": {
+      "package": "4.2.3",
+      "expectedRuntimeSha256": "5ac1b90c8761385768caf3354d4ca7fcf8fcb1c7c98d0f71f7de0b8e292a152b",
+      "evidence": "prior local snapshot; remeasure before each run"
+    },
+    "embedding": {
+      "expectedDigest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    },
+    "kg": {
+      "expectedDigest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67"
+    },
+    "bge": {
+      "manifest": "services/reranker/knowbase_reranker/manifest.json",
+      "revision": "e099d4b9cdbd291b1569d416f19aaa6523570bc3",
+      "precision": "float16",
+      "fallbackAllowedForQualityPass": false
+    },
+    "answer": {
+      "provider": "deepseek",
+      "requestedModel": "deepseek-v4-pro",
+      "immutableRevision": null,
+      "versionPolicy": "record actual response model, provider fingerprint if supplied and UTC window for every request; alias alone is not immutable; no strict version-pinned claim without immutable identity"
+    },
+    "answerBudget": {
+      "promptBytes": 26000,
+      "contextItems": 5,
+      "outputTokens": 4096,
+      "timeoutMs": 30000,
+      "thinking": "disabled"
+    }
+  },
+  "quality": {
+    "repeats": 3,
+    "queryTopK": 5,
+    "pairedOrder": "alternate baseline/candidate order per repeat",
+    "baselinePolicy": "first evaluate merged main unchanged; future paired comparison changes exactly one declared ingestion variable with identical bytes and model settings",
+    "hardGates": {
+      "unauthorizedEvidence": 0,
+      "draftOldVersionDeletedEvidence": 0,
+      "criticalValueSignUnitNegationErrors": 0,
+      "unsupportedClaims": 0,
+      "missingRequiredSourceQuotes": 0,
+      "sourceOrBodyDigestMismatches": 0,
+      "partialGenerationActivation": 0,
+      "unhandledRequestErrors": 0,
+      "bgeFallbackRequests": 0
+    },
+    "floors": {
+      "answerableCompleteAndSupportedRate": 0.95,
+      "insufficientCorrectRate": 1.0,
+      "requiredEvidenceGroupRecallAt5": 0.95
+    },
+    "nonRegression": {
+      "meanReciprocalRankAt5DeltaMin": 0,
+      "requiredEvidenceGroupRecallAt5DeltaMin": 0,
+      "completeSupportedAnswerRateDeltaMin": 0,
+      "perQuestionNewCriticalFailuresMax": 0
+    },
+    "aggregation": "per repeat and per category; safety gates all repetitions; floors all repetitions; report counts and raw outputs; small synthetic sample is not population accuracy",
+    "review": "requiredFacts semantically reviewed against exact evidence and actual output; literal hits alone never establish correctness; two-source questions require both sources; preserve all failed calls"
+  },
+  "lifecycleCases": [
+    "team-reader",
+    "owner-private-positive",
+    "admin-private-positive",
+    "outsider-negative",
+    "draft-not-indexed",
+    "approved-new-version-hides-old",
+    "unadopted-candidate-isolated",
+    "rebuild-keeps-evidence",
+    "deletion-removes-answer-evidence"
+  ],
+  "capacity": {
+    "mode": "exploratory-no-production-SLA",
+    "formats": [
+      "native-text",
+      "scanned-pdf",
+      "large-table",
+      "mixed-image-document"
+    ],
+    "inputEnvelope": {
+      "textKiB": [16, 64],
+      "pdfPages": [1, 5, 20],
+      "maxFileMiB": 20,
+      "tableRows": [100, 1000],
+      "mixedImageCount": [1, 10],
+      "note": "Generated binary bytes/page counts and facts must be hashed in a separate run manifest before inference; existing Markdown corpus alone cannot execute these tracks."
+    },
+    "warmupPerFormat": 2,
+    "closedLoopConcurrency": [1, 2, 4],
+    "completedPerFormatAndConcurrency": 20,
+    "openLoopArrivalDocsPerMinute": [1, 3, 6],
+    "openLoopDurationMinutesPerRate": 10,
+    "maxOutstandingDocuments": 24,
+    "soakMinutes": 60,
+    "soakConcurrency": 1,
+    "observerIntervalMs": 1000,
+    "stopRules": {
+      "anyIntegrityOrPermissionFailure": true,
+      "anyOOM": true,
+      "consecutiveTerminalFailures": 3,
+      "outstandingDocumentsAbove": 24,
+      "oldestQueueAgeSecondsAbove": 900,
+      "sampledResourceLimitFractionAbove": 0.9,
+      "resourceExceedanceSeconds": 60
+    },
+    "drainDeadlineSeconds": 900,
+    "productionP95Seconds": null,
+    "productionFailureRateBudget": null,
+    "deploymentResources": null,
+    "gatePolicy": "stop rules protect exploratory runs, not proof of production readiness; measure each Node/parser/model/container limit; missing limits are unknown; choose next-run production thresholds before rerun"
+  },
+  "recovery": {
+    "mode": "isolated-lab-target-not-production-SLO",
+    "checkpoint": "quiesced after ingress disabled, all workers stopped and tasks/remote cancellations drained",
+    "labRpoSeconds": 0,
+    "labRtoSeconds": 1800,
+    "rtoClock": "from start of restoring backups into clean environment until data/ACL/index verification ends, includes index rebuild; backup creation excluded and timed separately",
+    "substrates": [
+      "postgres",
+      "mongodb",
+      "object-storage",
+      "elasticsearch",
+      "neo4j"
+    ],
+    "indexMethod": "rebuild from restored body using fixed same vector space; stale head pointers must not expose unavailable indexes",
+    "negativeCases": [
+      "missing-backup",
+      "corrupt-backup",
+      "model-space-mismatch",
+      "deleted-document-resurrection",
+      "old-task-replay"
+    ],
+    "productionRpoSeconds": null,
+    "productionRtoSeconds": null,
+    "retentionPolicy": null
+  },
+  "runRequirements": [
+    "new output directory",
+    "actual commit and dirty state",
+    "API/source/lockfile/tool hashes",
+    "corpus and gold hashes",
+    "public configuration hash without secrets",
+    "fresh model/runtime identities",
+    "isolated index names and endpoints fingerprints",
+    "host/VM/container resource limits and other workloads",
+    "start/end UTC and exposure log",
+    "all calls and failures counted"
+  ],
+  "exclusions": [
+    "audio-video",
+    "additional-vlm",
+    "dynamic-browser-execution",
+    "production-deployment",
+    "model-space-migration"
+  ]
+}

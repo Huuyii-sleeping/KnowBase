@@ -1,0 +1,228 @@
+{
+  "schema": "evaluation-token-budget-validation-v1",
+  "date": "2026-11-30",
+  "scope": "DeepSeek API evaluation consumption only; not Codex desktop usage",
+  "status": "offline-and-local-http-checks-passed",
+  "actualPaidModelCallsThisChange": 0,
+  "productionCodeChanged": false,
+  "r0OrGoldChanged": false,
+  "parentCommit": "19bc22b",
+  "offlineAttribution": {
+    "path": "reports/evaluation-cost/2026-11-30/offline-attribution.json",
+    "sha256": "583667e8cd42cce83db43bb07756f33fc03d40b25e3fbb0997cc301ec963f1bb"
+  },
+  "historicalTrace": {
+    "path": "reports/answer-explanations/2026-11-30/baseline-fixed/telemetry.jsonl",
+    "sha256": "09b9139f571d60c12be3314db0582370d2dfc7e1f35bbd2a7f2500eab754f02c"
+  },
+  "historicalReport": {
+    "path": "reports/answer-explanations/2026-11-30/baseline-fixed/report.json",
+    "sha256": "74f0d772748bd0d041efa07d03176d59b9b2601897a4ab9fcc3926c99877159e"
+  },
+  "historicalComparison": {
+    "model": "deepseek-v4-pro",
+    "full": {
+      "positions": 36,
+      "tokens": 39062
+    },
+    "oneRepeat": {
+      "positions": 12,
+      "tokens": 13022,
+      "reductionFraction": 0.6666325328964211
+    },
+    "fourCaseScreening": {
+      "ids": [
+        "partial-audit",
+        "cumulative-conditions",
+        "unknown-reason",
+        "brief-request"
+      ],
+      "positions": 4,
+      "tokens": 4268,
+      "reductionFraction": 0.8907378014438585
+    },
+    "limitations": [
+      "Subset is developer screening, not acceptance",
+      "Actual new candidates may use different tokens and require repairs",
+      "Changing Pro to Flash affects price and model quality, not necessarily token count"
+    ]
+  },
+  "dryRuns": {
+    "development-plan": {
+      "report": {
+        "path": "reports/evaluation-cost/2026-11-30/development-plan/report.json",
+        "sha256": "a590d951206afad350211461d46fc6e8a22f1e648751d43200f01b2c25d1ed6b"
+      },
+      "plan": {
+        "path": "reports/evaluation-cost/2026-11-30/development-plan/plan.json",
+        "sha256": "87d449ebce82c2a5869ce70702c36758b70c323a9e71227dae6e9fa3a1adfc86"
+      },
+      "status": "plan-only-no-model-calls",
+      "budget": {
+        "calls": 0,
+        "observedTokens": 0
+      }
+    },
+    "acceptance-plan": {
+      "report": {
+        "path": "reports/evaluation-cost/2026-11-30/acceptance-plan/report.json",
+        "sha256": "4794a046b092c077997b01c4b68b3f126b72881b18c931394883309b1e56686d"
+      },
+      "plan": {
+        "path": "reports/evaluation-cost/2026-11-30/acceptance-plan/plan.json",
+        "sha256": "8a05af03f88d8e72fb986de79b9effd2860e393c7caa870fea44300ec649e592"
+      },
+      "status": "plan-only-no-model-calls",
+      "budget": {
+        "calls": 0,
+        "observedTokens": 0
+      }
+    }
+  },
+  "checks": {
+    "focusedOutputTools": 23,
+    "api": 753,
+    "web": 256,
+    "ingestionTools": 103,
+    "retrievalTools": 49,
+    "python": 3,
+    "apiBuild": "passed",
+    "webBuild": "passed",
+    "compose": "passed",
+    "offlineFrozenLockfile": "passed",
+    "r0Freeze": "passed"
+  },
+  "logs": {
+    "focused-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/focused-tests.log",
+      "sha256": "7904514cc45b44af80ea741861555d4d0c4622bd8200867fdfd95e20c60e4818"
+    },
+    "api-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/api-tests.log",
+      "sha256": "9cb4e161679e3bf2994d2fdcae46f966ca83952304d609481f8c541c57741389"
+    },
+    "web-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/web-tests.log",
+      "sha256": "3cd03209914820a91acf39c339319598ab3c87666d8456f8542f9cff4d325770"
+    },
+    "tools-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/tools-tests.log",
+      "sha256": "3425286e09d6da33367d98967cb24da955615698258783e570cb823ec653f6cd"
+    },
+    "retrieval-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/retrieval-tests.log",
+      "sha256": "65216bafbe48f9b119455d5391902cc91179ed390a78abc77b123961d8603d47"
+    },
+    "python-tests.log": {
+      "path": "reports/evaluation-cost/2026-11-30/python-tests.log",
+      "sha256": "b387c49fb5dd656184dbc7c5c8344ed258bf108bc5ae8fbd2ed4cc3425a0520e"
+    },
+    "config.log": {
+      "path": "reports/evaluation-cost/2026-11-30/config.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lockfile.log": {
+      "path": "reports/evaluation-cost/2026-11-30/lockfile.log",
+      "sha256": "9ddb0cf5217c7c5bc738ca3bb8ad7eddd31e1ab32be0cf8c7019f78546535b16"
+    }
+  },
+  "limitations": [
+    "No new paid API calls or new generation-quality conclusion.",
+    "Historical single-pass and four-case reductions do not preserve full three-repeat coverage; they are development screening only.",
+    "Token admission uses conservative UTF-8 byte reservation plus max output; not exact tokenizer or a hard provider billing guarantee.",
+    "Response usage missing or error retains unknown reserved cost; cached tokens count toward total budget.",
+    "Actual returned usage can exceed reservation; subsequent calls then stop, but an already sent request cannot be undone.",
+    "Budget guard applies only to crosscheck; frozen live/run.cjs, KG and production endpoints unchanged.",
+    "Explicit Flash selection has separate quality identity; historical Pro baseline remains unchanged.",
+    "Raw artifacts are ignored local files and not bundled into remote CI."
+  ],
+  "flashOnlyUpdate": {
+    "policy": "All new paid DeepSeek evaluations use deepseek-flash only. Pro is rejected before archive, services or network.",
+    "checks": {
+      "focused": 25,
+      "ingestionTools": 105,
+      "r0Freeze": "passed"
+    },
+    "log": {
+      "path": "reports/evaluation-cost/2026-11-30/flash-only-tests.log",
+      "sha256": "c212be09bdd47441547474d6fd5921b03c0c2ce18db6459da5fb1d30537736de"
+    },
+    "legacyHttp": "Frozen Pro protocol blocked; new Flash protocol required before future full HTTP evaluations. Historical files unchanged.",
+    "paidCalls": 0
+  },
+  "standaloneDelivery": {
+    "baseCommit": "f5c79cfef2250800ee138039449b2b075037e11a",
+    "scope": "Independent main-based branch with cost tools and shared rules only; no production Prompt change from draft PR18.",
+    "sharedEntrypoints": [
+      "AGENTS.md",
+      "README.md",
+      "docs/evaluation-token-budget.md"
+    ],
+    "checks": {
+      "focused": 25,
+      "api": 753,
+      "web": 256,
+      "ingestionTools": 105,
+      "retrievalTools": 49,
+      "python": 3,
+      "apiBuild": "passed",
+      "webBuild": "passed",
+      "compose": "passed",
+      "offlineFrozenLockfile": "passed",
+      "r0Freeze": "passed"
+    },
+    "logs": {
+      "focused.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/focused.log",
+        "sha256": "2f804fea0d48bd086706b76ae4490c7807d9f8747749f25a6b91b42be1d52afa"
+      },
+      "api-build.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/api-build.log",
+        "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+      },
+      "api-tests.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/api-tests.log",
+        "sha256": "e9e3cc87539ab464c46f91da40498503db5b38f2497197ff13c9f62e70b16289"
+      },
+      "web.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/web.log",
+        "sha256": "731173b91be615fba87340eff7901ed4b81fc9a452f984b6f0b69b080c05862e"
+      },
+      "tools.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/tools.log",
+        "sha256": "aa3055fd146a4925ad04b8cd37034fb1b83c6217517444d5fdd848088e05b738"
+      },
+      "retrieval.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/retrieval.log",
+        "sha256": "c824012e35c20cbf010b43199c2095e3772f555c21089634b82ac4662ae3df0c"
+      },
+      "python.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/python.log",
+        "sha256": "40f52161d5c338daa51ea6c4d5e63438da514e406717d65abbdc4ffea8c291d8"
+      },
+      "freeze.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/freeze.log",
+        "sha256": "ca95ef587b92726ee868a38ea950243054d31c2b14049e64f15348b5897438fa"
+      },
+      "config.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/config.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "lockfile.log": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/lockfile.log",
+        "sha256": "b13250d71cb7b5935b8190310160f5004ebe34b54a6255556ca1010502deba7d"
+      }
+    },
+    "zeroCallPreview": {
+      "plan": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/plan/plan.json",
+        "sha256": "ffbe7b2b95fee59f7a2c18a0472253829b91fc99e58637bb6a5869616691b1ce"
+      },
+      "report": {
+        "path": "reports/evaluation-cost/2026-11-30/standalone/plan/report.json",
+        "sha256": "eb1c209180c1b9646e6373aa7761704e912428befa0cba82d770cc5cd585a12b"
+      }
+    },
+    "paidCalls": 0
+  }
+}
