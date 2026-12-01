@@ -13,10 +13,15 @@ export class KnowledgeGraphQueryService {
 
   async search(query: SearchGraphDto, user: AuthUser) {
     const normalizedQuery = query.query.trim();
-    const allowedDocumentIds = await this.documentQuery.findVisiblePublishedIds(user);
+    const allowedDocumentScope =
+      await this.documentQuery.findVisiblePublishedScope(user);
+    const allowedDocumentIds = allowedDocumentScope.map(
+      (item) => item.documentId,
+    );
     const items = await this.graphIndex.searchRelated({
       query: normalizedQuery,
       allowedDocumentIds,
+      allowedDocumentScope,
       maxHops: query.maxHops,
       limit: query.limit,
     });

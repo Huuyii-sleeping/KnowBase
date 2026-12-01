@@ -124,7 +124,7 @@ describe('GraphIndexService', () => {
       maxHops: 2,
       limit: 10,
     });
-    expect(heads.active).toHaveBeenCalledWith('kg', ['doc']);
+    expect(heads.active).toHaveBeenCalledWith('kg', ['doc'], undefined);
     const [query, params] = transaction.run.mock.calls[0];
     expect(query).toContain('seedChunk.generationId IN $generations');
     expect(query).toContain('relation.generationId IN $generations');

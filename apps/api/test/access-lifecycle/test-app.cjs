@@ -1,0 +1,179 @@
+require('reflect-metadata');
+const { NestFactory } = require('@nestjs/core');
+const { ValidationPipe } = require('@nestjs/common');
+const { AsyncLocalStorage } = require('node:async_hooks');
+const path = require('node:path');
+const { FaultControl } = require('../ingestion/resilience/fault-control.cjs');
+const { vector, graphFixture, answerFixture } = require('./model-fixtures.cjs');
+const root = path.resolve(__dirname, '../../../..');
+const load = (file) => require(path.join(root, 'apps/api/dist/src', file));
+
+async function bootstrap() {
+  if (!process.send) throw Error('Lifecycle test app requires private IPC');
+  // All model adapters below are replaced before workers start. Fail closed if
+  // an unconfigured model or telemetry path attempts an HTTP fetch.
+  let outboundFetches = 0;
+  globalThis.fetch = async () => {
+    outboundFetches++;
+    throw Error('External fetch is forbidden in lifecycle tests');
+  };
+  const app = await NestFactory.create(load('app.module.js').AppModule);
+  const control = new FaultControl((message) => process.send?.(message));
+  const scope = new AsyncLocalStorage();
+  const traces = [];
+  const service = (file, name) => app.get(load('modules/' + file)[name]);
+  const embedding = service(
+    'pipeline/embedding/embedding.service.js',
+    'EmbeddingService',
+  );
+  embedding.embeddings = { embedDocuments: async (texts) => texts.map(vector) };
+  embedding.queryProvider = { embedQuery: async () => vector() };
+  embedding.fingerprint = 'lifecycle-deterministic-768-v1';
+  app.get('GRAPH_EXTRACTION_PROVIDER').extract = async (text) =>
+    graphFixture(text);
+  const answer = service('answer/answer.service.js', 'AnswerService');
+  const runAnswer = answer.answer.bind(answer);
+  answer.answer = async (query, user, ...args) => {
+    const trace = {
+      question: query.question,
+      userId: user.id,
+      recalls: [],
+      graphResults: [],
+      models: [],
+    };
+    traces.push(trace);
+    return scope.run(trace, () => runAnswer(query, user, ...args));
+  };
+  const retrieval = service(
+    'answer/answer-retrieval.service.js',
+    'AnswerRetrievalService',
+  );
+  const retrieve = retrieval.retrieve.bind(retrieval);
+  retrieval.retrieve = async (...args) => {
+    await control.hit('answer.retrieve.before', scope.getStore()?.question);
+    return retrieve(...args);
+  };
+  const rag = service('rag/rag-query.service.js', 'RagQueryService');
+  const recall = rag.recall.bind(rag);
+  rag.recall = async (...args) => {
+    const result = await recall(...args);
+    scope.getStore()?.recalls.push(result);
+    return result;
+  };
+  const graph = service(
+    'graph/knowledge-graph-query.service.js',
+    'KnowledgeGraphQueryService',
+  );
+  const searchGraph = graph.search.bind(graph);
+  graph.search = async (...args) => {
+    const result = await searchGraph(...args);
+    scope.getStore()?.graphResults.push(result);
+    return result;
+  };
+  const sourceAccess = service(
+    'answer/answer-source-access.service.js',
+    'AnswerSourceAccessService',
+  );
+  const watch = sourceAccess.watch.bind(sourceAccess);
+  sourceAccess.watch = async (...args) => {
+    await control.hit('answer.access.before', scope.getStore()?.question);
+    return watch(...args);
+  };
+  const generation = service(
+    'answer/answer-generation.service.js',
+    'AnswerGenerationService',
+  );
+  const generate = generation.generate.bind(generation);
+  generation.generate = async (prompt, items) => {
+    const trace = scope.getStore();
+    if (!trace) throw Error('Missing lifecycle answer scope');
+    trace.selected = items;
+    return generate(prompt, items);
+  };
+  app.get('CHAT_MODEL_PROVIDER').modelName = 'lifecycle-deterministic-fixture';
+  app.get('CHAT_MODEL_PROVIDER').generate = async (prompt) => {
+    const trace = scope.getStore();
+    if (!trace) throw Error('Unexpected model invocation');
+    trace.models.push({ prompt, items: trace.selected });
+    return answerFixture(trace.selected);
+  };
+  const vectorIndex = service(
+    'pipeline/vector-index/vector-index.service.js',
+    'VectorIndexService',
+  );
+  for (const [method, point] of [
+    ['searchChunks', 'vector.semantic.after'],
+    ['searchKeywordChunks', 'vector.keyword.after'],
+  ]) {
+    const original = vectorIndex[method].bind(vectorIndex);
+    vectorIndex[method] = async (...args) => {
+      const result = await original(...args);
+      for (const id of new Set(result.map((x) => x.documentId)))
+        await control.hit(point, id);
+      return result;
+    };
+  }
+  const heads = service(
+    'indexing/index-generation.store.js',
+    'IndexGenerationStore',
+  );
+  const documents = service(
+    'documents/document-query.service.js',
+    'DocumentQueryService',
+  );
+  const visibleIds = documents.findVisiblePublishedIds.bind(documents);
+  documents.findVisiblePublishedIds = async (...args) => {
+    const ids = await visibleIds(...args);
+    for (const id of ids) await control.hit('visibility.after', id);
+    return ids;
+  };
+  if (documents.findVisiblePublishedScope) {
+    const visibleScope = documents.findVisiblePublishedScope.bind(documents);
+    documents.findVisiblePublishedScope = async (...args) => {
+      const scope = await visibleScope(...args);
+      for (const item of scope)
+        await control.hit('visibility.after', item.documentId);
+      for (const item of scope)
+        await control.hit('scope.after', item.documentId);
+      return scope;
+    };
+  }
+  const activate = heads.activate.bind(heads);
+  heads.activate = async (document, pipeline, ...args) => {
+    await control.hit('activate.' + pipeline + '.before', document.id);
+    return activate(document, pipeline, ...args);
+  };
+  process.on('message', async (message) => {
+    try {
+      if (message.command === 'arm') control.arm(message.rule);
+      else if (message.command === 'release') control.release(message.ruleId);
+      else if (message.command !== 'stats')
+        throw Error('Unknown lifecycle command');
+      process.send?.({
+        requestId: message.requestId,
+        result: {
+          traces,
+          counts: control.counts,
+          waiting: [...control.waiting.keys()],
+          outboundFetches,
+        },
+      });
+    } catch (error) {
+      process.send?.({ requestId: message.requestId, error: error.message });
+    }
+  });
+  app.enableShutdownHooks();
+  app.setGlobalPrefix('api/v1');
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+  await app.listen(process.env.PORT, '127.0.0.1');
+}
+bootstrap().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
