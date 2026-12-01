@@ -1,3 +1,4 @@
+import { AnswerSourceAccessService } from './answer-source-access.service';
 import { HybridSearchItem } from '../search/hybrid-search.service';
 
 export function source(
@@ -7,6 +8,7 @@ export function source(
 ): HybridSearchItem {
   return {
     documentId: `doc-${id}`,
+    documentVersion: 1,
     chunkId: `chunk-${id}`,
     title: '知识条目',
     content,
@@ -33,4 +35,13 @@ export function refusalOutput(
   status: 'insufficient' | 'conflict' = 'insufficient',
 ) {
   return JSON.stringify({ status, claims: [] });
+}
+
+// Generation/transport tests isolate persistence; access-store tests use real policies.
+export function sourceAccessFixture() {
+  return new AnswerSourceAccessService({
+    validate: async () => {},
+    publish: async (_sources: unknown, _user: unknown, send: () => void) =>
+      send(),
+  } as any);
 }

@@ -1,3 +1,4 @@
+import { sourceAccessFixture } from '../answer/answer.fixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { ObservabilityService } from './observability.service';
@@ -149,6 +150,7 @@ function fixture(enabled = false) {
     ),
     new AnswerCitationService(),
     service,
+    sourceAccessFixture(),
   );
   return { answer, service, logs, log, score, invoke };
 }

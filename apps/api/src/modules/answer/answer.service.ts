@@ -1,3 +1,7 @@
+import {
+  AnswerSourceAccessService,
+  AnswerSourceLease,
+} from './answer-source-access.service';
 import { Injectable } from '@nestjs/common';
 import {
   withAnswerTelemetry,
@@ -52,6 +56,7 @@ export class AnswerService {
     private readonly generation: AnswerGenerationService,
     private readonly citations: AnswerCitationService,
     private readonly observability: ObservabilityService,
+    private readonly sourceAccess: AnswerSourceAccessService,
   ) {}
 
   async answer(
@@ -59,6 +64,7 @@ export class AnswerService {
     user?: AuthUser,
     requestId?: string,
     signal?: AbortSignal,
+    publish?: (result: AnswerResult) => void,
   ): Promise<AnswerResult> {
     const question = query.question.trim();
     const trace = this.observability.startAnswerTrace(
@@ -67,6 +73,7 @@ export class AnswerService {
       requestId,
     );
     let execution: AnswerExecution | undefined;
+    let sourceLease: AnswerSourceLease | undefined;
     return withAnswerTelemetry(trace.telemetry, async () => {
       try {
         return await runWithAnswerDeadline(async (activeExecution) => {
@@ -110,6 +117,12 @@ export class AnswerService {
           );
 
           checkAnswerDeadline();
+          sourceLease = await this.sourceAccess.watch(
+            groundedItems,
+            user,
+            activeExecution,
+          );
+          checkAnswerDeadline();
           activeExecution.stage = 'generation';
           const generated = groundedItems.length
             ? await observeAsyncStage('generation.total', () =>
@@ -151,6 +164,9 @@ export class AnswerService {
             contexts: answerable ? this.toContexts(groundedItems) : [],
           };
           checkAnswerDeadline();
+          await sourceLease.publish(() => {
+            if (publish) publish(result);
+          });
           this.observability.completeAnswer(
             trace,
             {
@@ -176,6 +192,8 @@ export class AnswerService {
           transportRetries: execution?.transportRetries ?? 0,
         });
         throw error;
+      } finally {
+        sourceLease?.close();
       }
     });
   }

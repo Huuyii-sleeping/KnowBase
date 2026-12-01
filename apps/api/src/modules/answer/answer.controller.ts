@@ -16,7 +16,7 @@ export class AnswerController {
   async answer(
     @Body() query: AnswerQuestionDto,
     @CurrentUser() user: AuthUser,
-    @Res({ passthrough: true }) response: Response,
+    @Res() response: Response,
   ) {
     const requestId = randomUUID();
     response.setHeader('X-Request-Id', requestId);
@@ -34,6 +34,9 @@ export class AnswerController {
         user,
         requestId,
         cancellation.signal,
+        (result) => {
+          response.status(201).json(result);
+        },
       );
     } finally {
       response.off('close', onClose);

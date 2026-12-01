@@ -244,7 +244,17 @@ async function visible(pipeline, id) {
       maxHops: 2,
       limit: 20,
     })
-  ).flatMap((item) => item.relations.map((relation) => relation.type));
+  ).flatMap((item) =>
+    item.relations.map((relation) => {
+      assert.equal(relation.documentId, id);
+      assert.ok(
+        Number.isSafeInteger(relation.documentVersion) &&
+          relation.documentVersion > 0,
+        'graph answer dependencies must carry their indexed revision without rebuilding old generations',
+      );
+      return relation.type;
+    }),
+  );
 }
 
 async function build(pipeline, document, label) {

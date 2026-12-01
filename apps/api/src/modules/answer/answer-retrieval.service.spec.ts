@@ -27,7 +27,18 @@ describe('AnswerRetrievalService', () => {
               { name: 'Ollama', type: '技术' },
             ],
             relations: [
-              { documentId: 'doc-1', chunkId: 'chunk-1', type: '使用' },
+              {
+                documentId: 'doc-1',
+                chunkId: 'chunk-1',
+                type: '使用',
+                documentVersion: 1,
+              },
+              {
+                documentId: 'doc-2',
+                chunkId: 'chunk-2',
+                type: '调用',
+                documentVersion: 2,
+              },
             ],
           },
         ],
@@ -51,6 +62,10 @@ describe('AnswerRetrievalService', () => {
     expect(result.items[1]).toMatchObject({
       documentId: 'doc-1',
       chunkId: 'chunk-1',
+      sourceRevisions: [
+        { documentId: 'doc-1', version: 1 },
+        { documentId: 'doc-2', version: 2 },
+      ],
       sources: ['graph'],
       title: '知识图谱路径：RAG',
     });

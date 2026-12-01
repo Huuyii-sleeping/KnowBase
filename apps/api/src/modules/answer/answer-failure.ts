@@ -1,5 +1,7 @@
 // Safe failure categories: never expose provider bodies, URLs or credentials.
 export type AnswerFailureCode =
+  | 'ANSWER_SOURCE_CHANGED'
+  | 'ANSWER_ACCESS_UNAVAILABLE'
   | 'ANSWER_CANCELLED'
   | 'ANSWER_TIMEOUT'
   | 'MODEL_TIMEOUT'

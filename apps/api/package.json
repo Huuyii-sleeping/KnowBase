@@ -12,6 +12,7 @@
     "test:ingestion": "pnpm build && node --test --test-concurrency=1 test/ingestion/persistence.test.cjs",
     "test:ingestion-quality": "pnpm build && node --test test/ingestion/formats.test.cjs",
     "test:delivery": "pnpm build && node --test --test-concurrency=1 test/delivery/reliability.test.cjs",
+    "test:answer-access": "pnpm build && node --test --test-concurrency=1 test/answer/source-access.test.cjs",
     "test:index-consistency": "pnpm build && node --test --test-concurrency=1 test/indexing/consistency.test.cjs",
     "test:parse-tasks": "pnpm build && node --test --test-concurrency=1 test/ingestion/tasks.test.cjs",
     "benchmark:mineru": "pnpm build && node test/ingestion/compare-mineru.cjs",
