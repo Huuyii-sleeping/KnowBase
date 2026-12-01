@@ -45,7 +45,9 @@ export class XlsxParser implements FormatParser {
         end: markdown.length,
         source: {
           sheet: sheet.name,
-          ...(rows.length ? { rowStart: 1, rowEnd: rows.length } : {}),
+          ...(rows.length
+            ? { rowStart: 1, rowEnd: rows.length, worksheetColumns: sheet.columnCount }
+            : {}),
         },
       });
     }

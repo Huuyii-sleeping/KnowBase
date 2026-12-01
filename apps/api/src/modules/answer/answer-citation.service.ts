@@ -7,10 +7,14 @@ import {
   HybridSearchSource,
 } from '../search/hybrid-search.service';
 
+import type { SourceReference } from '../rag/source-reference';
+
 export interface AnswerCitation {
   sourceId: string;
   documentId: string;
   chunkId?: string;
+  documentVersion?: number;
+  sourceReference?: SourceReference;
   chunkIndex?: number;
   title: string;
   score: number;
@@ -48,6 +52,8 @@ export class AnswerCitationService {
         sourceId: `S${index}`,
         documentId: item.documentId,
         chunkId: item.chunkId,
+        ...(item.documentVersion ? { documentVersion: item.documentVersion } : {}),
+        ...(item.sourceReference ? { sourceReference: item.sourceReference } : {}),
         chunkIndex: item.chunkIndex,
         title: item.title,
         score: item.rerankScore,

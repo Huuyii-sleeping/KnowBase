@@ -192,7 +192,29 @@ export interface AnswerContentRange {
   end: number;
 }
 
+export interface SourceReference {
+  version: number;
+  contentId: string;
+  generation: string;
+  chunkIndex: number;
+}
+
+export interface ResolvedSource {
+  excerpt?: string;
+  title: string;
+  version: number;
+  storageKey: string;
+  mimeType: string;
+  location:
+    | { kind: 'pdf'; page: number }
+    | { kind: 'slide'; slide: number }
+    | { kind: 'sheet'; sheet: string; cellRange?: string }
+    | { kind: 'original' };
+}
+
 export interface AnswerCitation {
+  documentVersion?: number;
+  sourceReference?: SourceReference;
   sourceId: string;
   documentId: string;
   chunkId?: string;
@@ -251,6 +273,8 @@ export interface SearchDocumentResult {
 }
 
 export interface HybridSearchItem {
+  documentVersion?: number;
+  sourceReference?: SourceReference;
   documentId: string;
   chunkId?: string;
   chunkIndex?: number;
@@ -298,6 +322,7 @@ export interface GraphSearchResult {
 }
 
 export interface SemanticSearchItem {
+  sourceReference?: SourceReference;
   chunkId: string;
   documentId: string;
   documentVersion: number;
@@ -426,6 +451,9 @@ function activeDocumentsApi() {
 }
 
 export const documentsApi = {
+  resolveSource(id: string, query: string, signal: AbortSignal): Promise<ResolvedSource> {
+    return request(`/documents/${encodeURIComponent(id)}/source${query}`, { signal });
+  },
   async importWeb(url: string): Promise<{ id: string }> {
     const result = await request<{ id: string }>('/documents/import-web', {
       method: 'POST',

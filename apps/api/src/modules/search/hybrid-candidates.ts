@@ -34,6 +34,7 @@ export function mergeChunkCandidates(
     return {
       documentId: item.documentId,
       documentVersion: item.documentVersion,
+      ...(item.sourceReference ? { sourceReference: item.sourceReference } : {}),
       chunkId: item.chunkId,
       chunkIndex: item.chunkIndex,
       content: item.content,

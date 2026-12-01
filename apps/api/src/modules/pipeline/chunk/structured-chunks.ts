@@ -80,6 +80,11 @@ export async function structuredChunks(
               source: {
                 ...block.source,
                 tableId: block.table.id,
+                ...(block.table.format !== 'markdown' ||
+                block.table.rowCount !== block.source?.rowEnd ||
+                block.table.columnCount !== block.source?.worksheetColumns
+                  ? { worksheetColumns: undefined }
+                  : {}),
                 tableRowStart: fragment.rowStart,
                 tableRowEnd: fragment.rowEnd,
                 ...(fragment.column === undefined

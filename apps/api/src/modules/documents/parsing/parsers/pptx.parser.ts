@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import JSZip from 'jszip';
 import { SourceSection } from '../../../ingestion/document-structure';
+import { presentationSlideOrder } from './pptx-slide-order';
 import { tableToMarkdown } from '../markdown-table.util';
 import {
   FileParserContext,
@@ -23,7 +24,8 @@ export class PptxParser implements FormatParser {
     context: FileParserContext,
   ): Promise<ParsedDocument> {
     const zip = await JSZip.loadAsync(buffer);
-    const slideNames = Object.keys(zip.files)
+    const ordered = await presentationSlideOrder(zip);
+    const slideNames = ordered ?? Object.keys(zip.files)
       .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
       .sort((left, right) => slideNumber(left) - slideNumber(right));
 
@@ -33,9 +35,9 @@ export class PptxParser implements FormatParser {
 
     const assets: ParsedAsset[] = [];
     const slides: string[] = [];
-    for (const slideName of slideNames) {
+    for (const [index, slideName] of slideNames.entries()) {
       const xml = await zip.file(slideName)!.async('string');
-      const slideIndex = slideNumber(slideName);
+      const slideIndex = ordered ? index + 1 : slideNumber(slideName);
       const parts = [
         ...xml.matchAll(
           /<a:tbl[\s\S]*?<\/a:tbl>|<a:t(?:\s[^>]*)?>[\s\S]*?<\/a:t>/g,
@@ -69,7 +71,9 @@ export class PptxParser implements FormatParser {
       sections.push({
         start,
         end: markdown.length,
-        source: { slide: slideNumber(slideNames[index]) },
+        source: ordered
+          ? { slide: index + 1, slideOrderVerified: true }
+          : { slide: slideNumber(slideNames[index]) },
       });
     });
     return {

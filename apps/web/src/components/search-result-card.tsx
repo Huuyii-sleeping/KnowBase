@@ -1,3 +1,4 @@
+import { sourceHref } from '@/lib/source-href';
 import { Link } from 'react-router-dom';
 import {
   type AnswerSourceType,
@@ -53,7 +54,7 @@ export function KeywordResultCard({ item }: { item: SearchDocumentItem }) {
         <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-50 text-[11px] font-semibold text-amber-700">TXT</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={`/documents/${item.id}`} className="text-[14px] font-medium group-hover:text-primary hover:underline">{item.title}</Link>
+            <Link to={sourceHref(item.id, item.version)} className="text-[14px] font-medium group-hover:text-primary hover:underline">{item.title}</Link>
             <SourceBadge type="keyword" />
           </div>
           <div className="mt-1 text-[12px] text-muted-foreground">
@@ -82,7 +83,7 @@ export function SemanticResultCard({ item }: { item: SemanticSearchItem }) {
         <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-violet-50 text-[11px] font-semibold text-violet-700">VEC</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={`/documents/${item.documentId}`} className="text-[14px] font-medium group-hover:text-primary hover:underline">{documentTitle}</Link>
+            <Link to={sourceHref(item.documentId, item.documentVersion, item.sourceReference)} className="text-[14px] font-medium group-hover:text-primary hover:underline">{documentTitle}</Link>
             <SourceBadge type="semantic" />
           </div>
           <div className="mt-1 text-[12px] text-muted-foreground">Chunk {item.chunkIndex ?? 0} · v{item.documentVersion ?? 0} · {category}</div>
@@ -103,7 +104,7 @@ export function HybridResultCard({ item }: { item: HybridSearchItem }) {
         <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary">RAG</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={`/documents/${item.documentId}`} className="text-[14px] font-medium group-hover:text-primary hover:underline">{item.title}</Link>
+            <Link to={sourceHref(item.documentId, item.documentVersion, item.sourceReference)} className="text-[14px] font-medium group-hover:text-primary hover:underline">{item.title}</Link>
             {sources.map((source) => <SourceBadge key={source} type={source} />)}
           </div>
           <div className="mt-1 text-[12px] text-muted-foreground">{item.chunkId ? `Chunk ${item.chunkIndex ?? 0}` : '文档级结果'}{item.category ? ` · ${item.category}` : ''}{item.team ? ` · ${item.team}` : ''}</div>

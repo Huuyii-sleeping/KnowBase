@@ -8,8 +8,10 @@ import {
 } from '../pipeline/vector-index/vector-index.service';
 import { SemanticSearchDto } from './dto/semantic-search.dto';
 import { AuthUser } from '../auth/auth.types';
+import type { SourceReference } from './source-reference';
 
 export interface SemanticSearchItem {
+  sourceReference?: SourceReference;
   chunkId: string;
   documentId: string;
   documentVersion: number;
@@ -187,6 +189,16 @@ export class RagQueryService {
       }
 
       items.push({
+        ...(candidate.generation && document.contentId
+          ? {
+              sourceReference: {
+                version: candidate.version,
+                contentId: document.contentId,
+                generation: candidate.generation,
+                chunkIndex: candidate.chunkIndex,
+              },
+            }
+          : {}),
         chunkId: candidate.id,
         documentId: candidate.documentId,
         documentVersion: candidate.version,

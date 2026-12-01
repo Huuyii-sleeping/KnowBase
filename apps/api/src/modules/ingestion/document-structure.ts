@@ -5,7 +5,9 @@ export interface SourceLocation {
   endMs?: number;
   page?: number;
   slide?: number;
+  slideOrderVerified?: boolean;
   sheet?: string;
+  worksheetColumns?: number;
   rowStart?: number;
   rowEnd?: number;
   blockIndex?: number;

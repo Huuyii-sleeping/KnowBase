@@ -1,3 +1,4 @@
+import { sourceHref } from '@/lib/source-href';
 import { PageHeader } from '@/components/page-header';
 import { Icon } from '@/components/ui/icon';
 import { FormEvent, useState } from 'react';
@@ -193,7 +194,7 @@ export function AskPage() {
                             {item.result.citations.map((citation) => (
                               <Link
                                 key={citation.sourceId}
-                                to={`/documents/${citation.documentId}`}
+                                to={sourceHref(citation.documentId, citation.documentVersion, citation.sourceReference)}
                                 className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] leading-4 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                               >
                                 <span className="font-medium text-foreground">
