@@ -80,4 +80,26 @@ describe('IndexGenerationStore', () => {
     ]);
     expect(manager.query.mock.calls[0][0]).toContain('generation = NULL');
   });
+  it('binds active generations to authorized document/version pairs and fails closed for an empty scope', async () => {
+    const { store, source } = fixture();
+    expect(await store.active('search', ['doc'], [])).toEqual([]);
+    expect(source.query).not.toHaveBeenCalled();
+    const scope = [{ documentId: 'doc', version: 2 }];
+    expect(await store.active('search', ['doc'], scope)).toEqual(['gen']);
+    expect(source.query.mock.calls[0][1]).toEqual([
+      'search',
+      ['doc'],
+      JSON.stringify(scope),
+    ]);
+    expect(source.query.mock.calls[0][0]).toContain(
+      'authorized.version = h.version',
+    );
+    expect(source.query.mock.calls[0][0]).toContain(
+      'authorized."documentId" = h.document_id',
+    );
+    source.query.mockRejectedValueOnce(new Error('scope read failed'));
+    await expect(store.active('kg', ['doc'], scope)).rejects.toThrow(
+      'scope read failed',
+    );
+  });
 });

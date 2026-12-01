@@ -9,6 +9,7 @@ import { ElasticsearchChunkReader } from './elasticsearch-chunk.reader';
 import { IndexGenerationStore } from '../../indexing/index-generation.store';
 import { retrievalContext } from '../chunk/retrieval-context';
 import { bodySlots, keywordPolicy } from './keyword-policy';
+import type { PublishedDocumentVersion } from '../../authorization/document-version-scope';
 
 export interface SearchDocumentInput {
   id: string;
@@ -24,6 +25,7 @@ export interface DocumentSearchInput {
   page: number;
   pageSize: number;
   allowedDocumentIds?: string[];
+  allowedDocumentScope?: readonly PublishedDocumentVersion[];
 }
 
 export interface DocumentSearchItem {
@@ -157,6 +159,7 @@ export class VectorIndexService implements OnModuleDestroy {
     const generations = await this.generations.active(
       'search',
       input.allowedDocumentIds,
+      input.allowedDocumentScope,
     );
     if (!generations.length)
       return {

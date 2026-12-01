@@ -18,6 +18,47 @@ import {
 } from './entities/document.entity';
 
 describe('DocumentQueryService', () => {
+  it('captures published versions under the same visibility query without reading content', async () => {
+    const scope = [{ documentId: 'doc', version: 3 }];
+    const builder = {
+      select: vi.fn().mockReturnThis(),
+      addSelect: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      getRawMany: vi.fn().mockResolvedValue(scope),
+    };
+    const access = { applyVisibilityFilter: vi.fn() };
+    const content = { findByContentId: vi.fn() };
+    const service = new DocumentQueryService(
+      { createQueryBuilder: () => builder } as any,
+      content as any,
+      access as any,
+    );
+    const user = { id: 'reader', role: 'MEMBER' } as any;
+    expect(await service.findVisiblePublishedScope(user)).toEqual(scope);
+    expect(builder.addSelect).toHaveBeenCalledWith(
+      'document.version',
+      'version',
+    );
+    expect(builder.where).toHaveBeenCalledWith(
+      'document.status = :publishedStatus',
+      { publishedStatus: 'PUBLISHED' },
+    );
+    expect(access.applyVisibilityFilter).toHaveBeenCalledWith(builder, user);
+    expect(content.findByContentId).not.toHaveBeenCalled();
+    builder.getRawMany.mockClear();
+    const unconfigured = new DocumentQueryService(
+      { createQueryBuilder: () => builder } as any,
+      content as any,
+    );
+    await expect(
+      unconfigured.findVisiblePublishedScope(user),
+    ).resolves.toEqual([]);
+    expect(builder.getRawMany).not.toHaveBeenCalled();
+    builder.getRawMany.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(service.findVisiblePublishedScope(user)).rejects.toThrow(
+      'database unavailable',
+    );
+  });
   it('loads PostgreSQL metadata and MongoDB content for a detail view', async () => {
     const document = {
       id: 'document-1',
