@@ -960,5 +960,78 @@
       "New Flash protocol and budgeted full HTTP acceptance"
     ],
     "interpretation": "Observed frequencies on repeated exposed synthetic samples, not production probabilities; historical failed/incomplete status retained."
+  },
+  "closeoutIntegration": {
+    "date": "2026-12-01",
+    "integratedMainCommit": "fbf1bee",
+    "retainedMainCapabilities": [
+      "Source attribution after each numbered source",
+      "Cross-business source applicability review",
+      "Bounded transport recovery, cancellation, failure telemetry and busy fallback from PR21"
+    ],
+    "sourceFiles": {
+      "apps/api/src/modules/answer/answer-prompt.service.ts": "105c8b1cf2215d4d2aa9696ba2c859f216638e722ee8c7fba70d5fa3524638de",
+      "apps/api/src/modules/answer/answer-prompt.service.spec.ts": "1adf247280c58a73f23394b53fe2870c64caf6f7c20ef5c34634c21d61156b69"
+    },
+    "checks": {
+      "answer": 257,
+      "api": 892,
+      "web": 258,
+      "ingestionTools": 107,
+      "outputTools": 27,
+      "retrievalTools": 49,
+      "observabilityTools": 6,
+      "python": 3,
+      "apiBuild": "passed",
+      "webBuild": "passed",
+      "compose": "passed",
+      "r0Freeze": "passed"
+    },
+    "logs": {
+      "answer-tests.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/answer-tests.log",
+        "sha256": "7e60ab6469cfb09cfbaf73e5502ec7df8daa3735d72a3dd9a5a0c08d44a8b229"
+      },
+      "api.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/api.log",
+        "sha256": "3fde762db0682a95b1957319e8352406009c21dd5d8f852ccfd736f60e6194cd"
+      },
+      "web.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/web.log",
+        "sha256": "52557e6880f259012808fa735eddbb61e640bf4b0af2c62cf4fbf498d3d153ca"
+      },
+      "tools.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/tools.log",
+        "sha256": "cb66ed1474f12ab58946cd4fe9f9a944671dfce0dd932eba05cb4bce9cbd3f80"
+      },
+      "output-after-build.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/output-after-build.log",
+        "sha256": "611dd006bb113ffc6b51282d389ee743230a4980489a46a981e8852cf91d21a0"
+      },
+      "retrieval.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/retrieval.log",
+        "sha256": "ae203bb2900d14aadea65c1f8da0170da7bb3b251a9d830b25bc4a36464bcb98"
+      },
+      "observability.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/observability.log",
+        "sha256": "539fa4c1e39797a58e8764000dce5553e667aaea346a52b277df1c5ced5ee669"
+      },
+      "python.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/python.log",
+        "sha256": "39bed1a243fc2415c888a79ff5d812e6c44b2288c53a777c76a8962402743a38"
+      },
+      "freeze.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/freeze.log",
+        "sha256": "ca95ef587b92726ee868a38ea950243054d31c2b14049e64f15348b5897438fa"
+      },
+      "config.log": {
+        "path": "reports/answer-explanations/closeout-2026-12-01/config.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "additionalPaidCalls": 0,
+    "realModelQuality": "not-rerun-on-combined-main-Prompt",
+    "historicalMetricsApplyTo": "pre-integration candidate5 only; combined source hashes differ",
+    "userDecision": "Accept staged result and defer known issues; keep G1 and historical quality failures open"
   }
 }

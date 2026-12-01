@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AnswerPromptService } from './answer-prompt.service';
+import { source, answerOutput } from './answer.fixture';
+import { parseAnswerOutput } from './answer-output';
 
 describe('AnswerPromptService', () => {
   it('requires source-backed effective dates, explicit amounts and reasons without dataset-specific facts', () => {
@@ -121,5 +123,90 @@ describe('AnswerPromptService', () => {
     );
 
     expect(prompt).toContain('[S1] 图谱路径：知识图谱路径：RAG');
+  });
+
+  it('keeps source ownership beside each body without changing identity, content or the output contract', () => {
+    const items = [
+      source('exhibit', '允许撤回38分钟。', {
+        title: '展厅预约“办法”\n补充',
+      }),
+      source('lab', '允许撤回46分钟。', { title: '试验台借用' }),
+    ];
+    const before = structuredClone(items);
+    const prompt = new AnswerPromptService().build(
+      '展厅允许撤回多久？',
+      items,
+    );
+    expect(prompt.indexOf('允许撤回38分钟。')).toBeLessThan(
+      prompt.indexOf('[S1] 归属核对：'),
+    );
+    expect(prompt.indexOf('[S1] 归属核对：')).toBeLessThan(
+      prompt.indexOf('[S2] 文档：'),
+    );
+    expect(prompt).toContain(
+      `该来源标题为${JSON.stringify(items[0].title)}。`,
+    );
+    expect(prompt).toContain('[S2] 归属核对：该来源标题为"试验台借用"。');
+    expect(items).toEqual(before);
+    expect(
+      parseAnswerOutput(
+        answerOutput('允许撤回38分钟。', '允许撤回38分钟。'),
+        items,
+      )?.status,
+    ).toBe('answered');
+    // The added prompt note is not evidence and cannot be quoted as source body.
+    expect(
+      parseAnswerOutput(
+        answerOutput(
+          '允许撤回。',
+          '正文省略主语的条款须结合该来源自身的标题与正文确定适用范围',
+        ),
+        items,
+      ),
+    ).toBeNull();
+  });
+
+  it('preserves generic, alias, supplementary and comparative evidence rather than enforcing literal title equality', () => {
+    const prompt = new AnswerPromptService().build(
+      '小馆代办需要哪些材料？',
+      [
+        source('general', '本制度适用于各场馆。', {
+          title: '统一预约制度',
+        }),
+        source('extra', '小馆即展厅；代办还须委托单。', {
+          title: '展厅预约补充',
+        }),
+      ],
+    );
+    expect(prompt).toContain('明示通用适用、名称对应或引用关系');
+    expect(prompt).toContain('同一业务的主手册与补充可联合使用');
+    expect(prompt).toContain('比较多个业务时分别陈述');
+    expect(prompt).toContain('标题只提供归属线索，不保证正文含有所问事实');
+    expect(prompt).toContain(
+      '通知延迟、提交、审批和归档等不同操作不能相互替代',
+    );
+    expect(prompt.lastIndexOf('来源适用性核对')).toBeGreaterThan(
+      prompt.indexOf('最终核对'),
+    );
+  });
+
+  it('retains empty-source handling and scopes graph paths while preserving repair instructions', () => {
+    const prompts = new AnswerPromptService();
+    const prompt = prompts.build('部门归属？', [
+      source('empty', ''),
+      source('graph', '实体路径：展厅 -> 展览部\n关系：归属部门', {
+        title: '知识图谱路径：展厅',
+        sources: ['graph'],
+      }),
+    ]);
+    expect(prompt).toContain('该来源仅提供文档元数据。');
+    expect(prompt).toContain('[S2] 图谱路径：知识图谱路径：展厅');
+    expect(prompt).toContain(
+      '[S2] 归属核对：该来源标题为"知识图谱路径：展厅"。',
+    );
+    expect(prompts.repair(prompt)).toContain(
+      '上次输出未通过结构与证据校验',
+    );
+    expect(prompts.repair(prompt).startsWith(prompt)).toBe(true);
   });
 });

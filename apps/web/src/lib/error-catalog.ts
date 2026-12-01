@@ -60,6 +60,10 @@ export const ERROR_CATALOG = {
     message: '服务暂时无法完成处理，请稍后重试。',
     action: 'retry',
   },
+  MODEL_PAYMENT_REQUIRED: {
+    message: '问答模型账户需要处理付款问题，请联系管理员检查余额与计费状态。',
+    action: 'contact_admin',
+  },
   NETWORK_ERROR: {
     message: '无法连接服务，请检查网络连接后重试。',
     action: 'retry',

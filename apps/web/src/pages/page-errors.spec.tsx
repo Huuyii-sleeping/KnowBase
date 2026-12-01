@@ -259,6 +259,30 @@ describe('login failures', () => {
 });
 
 describe('answer failures', () => {
+  it('shows account payment guidance without a retry action or a fake answer', async () => {
+    api.answerApi.answer.mockRejectedValue(
+      httpError(503, {
+        code: 'MODEL_PAYMENT_REQUIRED',
+        message: 'private upstream details',
+      }),
+    );
+    render(
+      <MemoryRouter>
+        <AskPage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('向知识库提问'), {
+      target: { value: '申请条件？' },
+    });
+    fireEvent.submit(screen.getByLabelText('向知识库提问').closest('form')!);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('计费');
+    expect(alert.textContent).not.toContain('private');
+    expect(screen.queryByRole('button', { name: '重新尝试' })).toBeNull();
+    expect(screen.queryByText('知识库中没有找到足够信息')).toBeNull();
+    expect(api.answerApi.answer).toHaveBeenCalledOnce();
+  });
+
   it('retries the same question without duplicating the user bubble or consuming a new draft', async () => {
     api.answerApi.answer
       .mockRejectedValueOnce(httpError(500, null))

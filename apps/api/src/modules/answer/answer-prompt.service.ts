@@ -25,6 +25,7 @@ export class AnswerPromptService {
       instructions,
       `问题：${question}\n\n知识库上下文：\n${context}\n\n`,
       this.taskReview(),
+      '来源适用性核对：逐项确认引句适用于问题中的业务主体和所问操作。标题只提供归属线索，不保证正文含有所问事实；通知延迟、提交、审批和归档等不同操作不能相互替代。跨业务资料只有明示通用适用、名称对应或引用关系时才能联合支持；同一业务的主手册与补充可联合使用，比较多个业务时分别陈述。不能确定适用范围或缺少任一必答事实时使用 insufficient；不得将其他业务的相同数字、岗位或流程改写为当前业务。',
     ].join('\n\n');
   }
 
@@ -52,6 +53,7 @@ export class AnswerPromptService {
       `[${sourceId}] ${sourceType}：${item.title}${location}`,
       `documentId=${item.documentId}`,
       item.content?.trim() || '该来源仅提供文档元数据。',
+      `[${sourceId}] 归属核对：该来源标题为${JSON.stringify(item.title)}。正文省略主语的条款须结合该来源自身的标题与正文确定适用范围，不能因问题提到了另一业务，就改成另一业务的规定。`,
     ].join('\n');
   }
 }
