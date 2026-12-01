@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-01",
+  "codeCommit": "972fab5a0fba2e1096706affa5714a5cf553b8a8",
+  "purpose": "在途撤权保护合入 main 后的本机容量复验",
+  "businessCodeChanged": false,
+  "target": {
+    "burstConcurrency": 8,
+    "sustainedRatePerSecond": 0.5,
+    "sustainedSeconds": 240,
+    "P95LimitMs": 5000
+  },
+  "verdict": "latency-target-not-met",
+  "reliabilityAndMandatoryAnswerChecks": "passed",
+  "phases": [
+    {
+      "id": "wave-r1-c8",
+      "label": "8 并发突发（4 波）",
+      "requests": 32,
+      "httpFailures": 0,
+      "p50Ms": 1359.9432499999966,
+      "p95Ms": 2147.9867499999964,
+      "latencyPassed": true
+    },
+    {
+      "id": "probe-before",
+      "label": "前置串行探针",
+      "requests": 8,
+      "httpFailures": 0,
+      "p50Ms": 2802.6078750000015,
+      "p95Ms": 5714.871457999994,
+      "latencyPassed": false
+    },
+    {
+      "id": "open-0.5",
+      "label": "持续 0.5 请求/秒（4 分钟）",
+      "requests": 120,
+      "httpFailures": 0,
+      "p50Ms": 2784.7858750000014,
+      "p95Ms": 8003.408625000011,
+      "latencyPassed": false
+    },
+    {
+      "id": "probe-after",
+      "label": "停压后串行探针",
+      "requests": 8,
+      "httpFailures": 0,
+      "p50Ms": 2308.0880830000388,
+      "p95Ms": 8770.988041999983,
+      "latencyPassed": false
+    }
+  ],
+  "overall": {
+    "requests": 168,
+    "httpFailures": 0,
+    "statusCorrect": 168,
+    "p50Ms": 2578.90716599999,
+    "p95Ms": 7292.886417000031,
+    "overFiveSeconds": 19,
+    "providerErrors": 0
+  },
+  "arrivals": {
+    "id": "open-0.5",
+    "ratePerSecond": 0.5,
+    "planned": 120,
+    "launched": 120,
+    "dropped": 0,
+    "completed": 120,
+    "unoffered": 0,
+    "peakInFlight": 5,
+    "inFlightAtLastLaunch": 3,
+    "inFlightAtWindowEnd": 1,
+    "stoppedLaunchingMs": 238001.70487499997,
+    "windowElapsedMs": 240000.877625,
+    "drainMs": 445.8206670000218,
+    "elapsedMs": 240446.70154199997,
+    "stopReason": null,
+    "internalFailures": 0
+  },
+  "sourceChecks": {
+    "sourceChecks": 1750,
+    "pollChecks": 1414,
+    "errors": 0,
+    "initialCheckMs": {
+      "n": 168,
+      "p50": 3.1117920000106096,
+      "p95": 11.251833999995142,
+      "max": 56.861917000001995
+    },
+    "finalLockedCheckMs": {
+      "n": 168,
+      "p50": 2.4685419999877922,
+      "p95": 8.24758299998939,
+      "max": 20.382375000001048
+    },
+    "serialChecksMs": {
+      "n": 168,
+      "p50": 5.879499999980908,
+      "p95": 18.857082999980776,
+      "max": 64.1699590000062
+    },
+    "pollCheckMs": {
+      "n": 1414,
+      "p50": 2.881583000009414,
+      "p95": 11.212374999995518,
+      "max": 133.61912499999744
+    },
+    "slowRequests": 19,
+    "slowGenerationShare": {
+      "n": 19,
+      "p50": 0.8773928087084791,
+      "p95": 0.9324828759313953,
+      "max": 0.9324828759313953
+    },
+    "hostPressureLevels": [2],
+    "frozenFiles": 939
+  },
+  "review": {
+    "groups": 70,
+    "exactHistoricalGroups": 9,
+    "newAssistantReviewedGroups": 61,
+    "mandatoryFactsAndCitedSourceSupportPassed": 168,
+    "exactQuoteMembershipPassed": 313,
+    "mandatoryContextEvidence": [277, 277],
+    "conflictContextEvidence": [42, 42],
+    "independentBlindReview": false,
+    "limitation": "部分额外说明在所引上下文中有依据，但展示引句未完整摘录该额外说明；本次不声称逐字引句完整性全部验收。"
+  },
+  "selection": {
+    "bge": 140,
+    "acceptedBusyBm25Fallback": 28,
+    "burstBge": 4,
+    "burstFallback": 28
+  },
+  "budget": {
+    "model": "deepseek-flash",
+    "maxCalls": 224,
+    "maxTokens": 500000,
+    "calls": 172,
+    "observedTokens": 300964,
+    "accountedTokens": 300964,
+    "unknownUsageCalls": 0,
+    "promptTokens": 282699,
+    "completionTokens": 18265,
+    "cacheHitTokens": 175083,
+    "cacheMissTokens": 107616,
+    "cacheMeasuredCalls": 172,
+    "stopReason": null
+  },
+  "integrity": {
+    "frozenFiles": 939,
+    "sourceAndBuildUnchanged": true,
+    "selectionReplays": 168,
+    "requestAndTerminalAndSdkCountsMatch": true,
+    "testResourcesCleaned": true
+  },
+  "interpretation": "慢请求中生成耗时占总时长的中位数为87.74%；未发现秒级权限校验瓶颈。不是同一提示与时刻的开关对照，不能证明撤权保护的精确因果开销。正常返回的模型慢请求全部保留在P95内。",
+  "nextIssue": {
+    "id": "CAPACITY-LATENCY-01",
+    "description": "持续0.5请求/秒时P95 8.00秒，未达到5秒目标",
+    "stage": "generation-call latency dominates slow requests",
+    "action": "保留撤权保护和原性能门槛；若继续优化，仅对生成调用长尾作单独定向对照，不自动重跑、不换模型、不削弱证据。"
+  },
+  "artifacts": {
+    "results.jsonl": "116cdc05e030d27dba99b5bed80973254e00fa81931825066039df4d901bebd7",
+    "traces.jsonl": "43b3c85bda6f156fa608ee3db25bedf13c72d311ceefa7ae934d51aaf8b2dfdb",
+    "budget.json": "75ae0b05aca0eb24d1e50be5754cdd6731b23451a47d7f3f19429b038097bf01",
+    "metered-model.jsonl": "2b3b1aa38875e6eb73fbde3746ec1731aedc0d3635a130e060f15b88d5131f58",
+    "frozen-files.json": "be1e613b2b562d9f7815842e71dc9a8c13371998ea44e222c72b2e360fa4ffe3",
+    "verification.json": "49444f1ff5efabfdb666c490d8967fea5e2d73ff1743f06ceaa967e78b1d2577",
+    "audit.json": "c137c9fe687bbdc07ce6ff1b78f62908eefb3e52218e13be0e3a6d3bd4c1dec0",
+    "source-check-summary.json": "3758933d700803c38e210d7f7b7fc3f88cd0269dd024410ae15ff15ecf98d940",
+    "reviewed-groups.json": "1a77427268ba036cdc020444527d701c38f484935d8e0706f9dffaf5717de8a5",
+    "semantic-review.json": "1cc32c922cf8e381cbd600c8f702c203f33282b5cfb6aea61ff66515643a0130",
+    "arrival-phases.jsonl": "f7aa696a51c6965d875f63939af611a9e532c0505055e96bfeac8e94e9ac5272"
+  }
+}
