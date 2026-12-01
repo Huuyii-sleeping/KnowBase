@@ -118,7 +118,12 @@ export function httpError(
       code = 'NOT_FOUND';
       break;
     case 409:
-      code = 'CONFLICT';
+      code =
+        body &&
+        typeof body === 'object' &&
+        (body as { code?: unknown }).code === 'ANSWER_SOURCE_CHANGED'
+          ? 'ANSWER_SOURCE_CHANGED'
+          : 'CONFLICT';
       message = knownBusinessMessage(body);
       break;
     case 413:

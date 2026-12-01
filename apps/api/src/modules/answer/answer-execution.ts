@@ -6,6 +6,7 @@ const ANSWER_TOTAL_TIMEOUT_MS = 45000;
 
 export interface AnswerExecution {
   readonly signal: AbortSignal;
+  cancel(error: AnswerFailure): void;
   readonly expiresAt: number;
   transportRetryUsed: boolean;
   modelCalls: number;
@@ -29,7 +30,9 @@ export async function runWithAnswerDeadline<T>(
 ): Promise<T> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancel: (error: AnswerFailure) => void = () => {};
   const execution: AnswerExecution = {
+    cancel: (error) => cancel(error),
     signal: controller.signal,
     expiresAt: Date.now() + ANSWER_TOTAL_TIMEOUT_MS,
     transportRetryUsed: false,
@@ -44,8 +47,13 @@ export async function runWithAnswerDeadline<T>(
       controller.abort(error);
       reject(error);
     };
+    cancel = stop;
     onAbort = () =>
-      stop(new AnswerFailure('ANSWER_CANCELLED', 'Answer caller disconnected'));
+      stop(
+        signal?.reason instanceof AnswerFailure
+          ? signal.reason
+          : new AnswerFailure('ANSWER_CANCELLED', 'Answer caller disconnected'),
+      );
     signal?.addEventListener('abort', onAbort, { once: true });
     if (signal?.aborted) {
       onAbort();

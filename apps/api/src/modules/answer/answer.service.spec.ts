@@ -1,3 +1,6 @@
+import { AnswerFailure } from './answer-failure';
+import { AnswerSourceAccessService } from './answer-source-access.service';
+import { sourceAccessFixture } from './answer.fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnswerService } from './answer.service';
 import { AnswerContextService } from './answer-context.service';
@@ -10,6 +13,7 @@ import { source, answerOutput, refusalOutput } from './answer.fixture';
 function setup(
   items = [source('a', '允许远程办公。')],
   outputs = [answerOutput('可以居家履职。', '允许远程办公。')],
+  access = sourceAccessFixture(),
 ) {
   const retrieval = {
     retrieve: vi.fn().mockResolvedValue({ items, graphUsed: false }),
@@ -31,6 +35,7 @@ function setup(
     new AnswerGenerationService(model, prompt),
     new AnswerCitationService(),
     observability as any,
+    access,
   );
   return { service, model, retrieval, observability };
 }
@@ -38,6 +43,24 @@ function setup(
 afterEach(() => vi.useRealTimers());
 
 describe('AnswerService evidence consumption', () => {
+  it('does not send retrieved text to the model when access changed before generation', async () => {
+    const { service, model, observability } = setup(
+      undefined,
+      undefined,
+      new AnswerSourceAccessService({
+        validate: async () => {
+          throw new AnswerFailure('ANSWER_SOURCE_CHANGED', 'changed');
+        },
+      } as any),
+    );
+    await expect(
+      service.answer({ question: '远程办公是否允许？', topK: 5 }),
+    ).rejects.toMatchObject({ code: 'ANSWER_SOURCE_CHANGED' });
+    expect(model.generate).not.toHaveBeenCalled();
+    expect(observability.completeAnswer).not.toHaveBeenCalled();
+    expect(observability.failAnswer).toHaveBeenCalledOnce();
+  });
+
   it('consumes admitted context through the real assembly, generation and citation services', async () => {
     const { service, model, retrieval, observability } = setup();
     const user = { id: 'u', role: 'MEMBER' as const, team: 't' };

@@ -9,6 +9,8 @@ function fixture() {
     destroyed: false,
     writableFinished: false,
     setHeader: vi.fn(),
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
   });
   const answer = vi.fn();
   const controller = new AnswerController({
@@ -40,6 +42,19 @@ describe('answer HTTP cancellation lifecycle', () => {
       'X-Request-Id',
       expect.any(String),
     );
+  });
+
+  it('sends through the guarded publication callback rather than Nest automatic serialization', async () => {
+    const f = fixture();
+    f.answer.mockImplementation(async (_q, _u, _id, _signal, publish) => {
+      publish({ status: 'answered', answer: 'ok' });
+    });
+    await f.invoke();
+    expect(f.response.status).toHaveBeenCalledWith(201);
+    expect(f.response.json).toHaveBeenCalledWith({
+      status: 'answered',
+      answer: 'ok',
+    });
   });
 
   it('cancels an unfinished response and detaches listeners on failure', async () => {

@@ -94,7 +94,12 @@ export class AnswerRetrievalService {
   private toSearchItem(path: {
     seed: { name: string; type: string };
     entities: Array<{ name: string; type: string }>;
-    relations: Array<{ documentId: string; chunkId: string; type: string }>;
+    relations: Array<{
+      documentId: string;
+      chunkId: string;
+      type: string;
+      documentVersion: number;
+    }>;
   }): HybridSearchItem {
     const firstRelation = path.relations[0];
     const entityPath = path.entities
@@ -108,6 +113,11 @@ export class AnswerRetrievalService {
     return {
       documentId: firstRelation.documentId,
       chunkId: firstRelation.chunkId,
+      documentVersion: firstRelation.documentVersion,
+      sourceRevisions: path.relations.map((relation) => ({
+        documentId: relation.documentId,
+        version: relation.documentVersion,
+      })),
       title: `知识图谱路径：${path.seed.name}`,
       content: `实体路径：${entityPath}\n关系：${relationSummary || '相关'}`,
       category: null,

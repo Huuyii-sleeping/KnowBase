@@ -2,6 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { createApiError, httpError, requestFailure } from './api-error';
 
 describe('API error presentation', () => {
+  it('shows source changes as a stopped answer with no automatic retry and trusted copy', () => {
+    const error = httpError(409, {
+      code: 'ANSWER_SOURCE_CHANGED',
+      message: 'secret source',
+      retryable: true,
+    });
+    expect(requestFailure(error)).toMatchObject({
+      code: 'ANSWER_SOURCE_CHANGED',
+      action: 'edit_input',
+      retryable: false,
+    });
+    expect(error.message).toContain('本次问答已停止');
+    expect(error.message).not.toContain('secret');
+    expect(httpError(500, { code: 'ANSWER_SOURCE_CHANGED' }).code).toBe(
+      'SERVICE_UNAVAILABLE',
+    );
+  });
+
   it('shows the recognized model payment failure as an admin action without trusting provider text', () => {
     const error = httpError(503, {
       code: 'MODEL_PAYMENT_REQUIRED',

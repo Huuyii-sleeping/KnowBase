@@ -24,6 +24,7 @@ export interface GraphSearchPath {
     type: string;
     documentId: string;
     chunkId: string;
+    documentVersion: number;
   }>;
 }
 
@@ -93,7 +94,10 @@ export class GraphIndexService implements OnModuleDestroy {
              key: relation.key,
              type: relation.type,
              documentId: relation.documentId,
-             chunkId: relation.chunkId
+             chunkId: relation.chunkId,
+             documentVersion: head([(document:KnowledgeDocument)-[:HAS_CHUNK]->(chunk:DocumentChunk)
+               WHERE chunk.id = relation.chunkId AND chunk.generationId = relation.generationId
+                 AND chunk.documentId = relation.documentId | toFloat(chunk.version)])
            }] AS relations
          ORDER BY length(path)
          LIMIT $limit`,

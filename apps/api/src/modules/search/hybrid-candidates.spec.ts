@@ -16,6 +16,7 @@ describe('mergeChunkCandidates', () => {
     const [item] = mergeChunkCandidates([chunk('a', 10)], [chunk('a', 0.8)]);
     expect(item).toMatchObject({
       chunkId: 'a',
+      documentVersion: 2,
       content: '正文 a',
       keywordScore: 10,
       semanticScore: 0.8,
