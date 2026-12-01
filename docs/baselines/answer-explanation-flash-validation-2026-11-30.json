@@ -923,5 +923,42 @@
     "quotesContainReasonInBoth": true,
     "temperature": 0,
     "conclusion": "Observed instruction-following variability; provider internal cause unknown."
+  },
+  "closureDecision": {
+    "date": "2026-12-01",
+    "authority": "User accepted current measured outcome, deferred omission/timeout work and requested stage closure.",
+    "deliveryStatus": "accepted-stage-delivery-with-deferred-known-issues",
+    "qualityGatesPassed": false,
+    "g1Closed": false,
+    "productionDeployed": false,
+    "additionalPaidCalls": 0,
+    "formalCollectionMetrics": {
+      "validCompleteIncludingCorrectRefusals": {
+        "numerator": 29,
+        "denominator": 30
+      },
+      "omissionAmongValidResponsesIncludingRefusals": {
+        "numerator": 1,
+        "denominator": 30
+      },
+      "omissionAmongAnsweredResponses": {
+        "numerator": 1,
+        "denominator": 26
+      },
+      "timeoutsAmongSentRequests": {
+        "numerator": 2,
+        "denominator": 32
+      },
+      "completeAmongSentRequests": {
+        "numerator": 29,
+        "denominator": 32
+      }
+    },
+    "deferredTodos": [
+      "Exception reason completeness variability",
+      "30-second model response timeouts",
+      "New Flash protocol and budgeted full HTTP acceptance"
+    ],
+    "interpretation": "Observed frequencies on repeated exposed synthetic samples, not production probabilities; historical failed/incomplete status retained."
   }
 }
