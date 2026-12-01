@@ -158,7 +158,9 @@
     "id": "CAPACITY-LATENCY-01",
     "description": "持续0.5请求/秒时P95 8.00秒，未达到5秒目标",
     "stage": "generation-call latency dominates slow requests",
-    "action": "保留撤权保护和原性能门槛；若继续优化，仅对生成调用长尾作单独定向对照，不自动重跑、不换模型、不削弱证据。"
+    "action": "用户明确暂不优化模型调用时延；保留现有实现与5秒目标未达成的实测记录，本阶段收尾，不自动追加测试或修改。",
+    "status": "closed-with-user-accepted-limitation",
+    "decisionDate": "2026-12-01"
   },
   "artifacts": {
     "results.jsonl": "116cdc05e030d27dba99b5bed80973254e00fa81931825066039df4d901bebd7",
