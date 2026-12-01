@@ -134,6 +134,14 @@ export function httpError(
     case 429:
       code = 'RATE_LIMITED';
       break;
+    case 503:
+      code =
+        body &&
+        typeof body === 'object' &&
+        (body as { code?: unknown }).code === 'MODEL_PAYMENT_REQUIRED'
+          ? 'MODEL_PAYMENT_REQUIRED'
+          : 'SERVICE_UNAVAILABLE';
+      break;
     default:
       code = status >= 500 ? 'SERVICE_UNAVAILABLE' : 'UNKNOWN_ERROR';
   }
