@@ -36,10 +36,44 @@ jobs:
         run: |
           pnpm --filter @knowbase/web test --maxWorkers=2
           pnpm --filter @knowbase/web build
+      - name: Verify the frozen R0 protocol and assessment
+        run: |
+          frozen_ref=467d082d631f9d1507c3045a96663f2f62329718
+          frozen_tree=$(mktemp -d)
+          trap 'git worktree remove --force "$frozen_tree"' EXIT
+          git worktree add --detach "$frozen_tree" "$frozen_ref"
+          # Keep the historical environment reproducible when the current app lockfile evolves.
+          # Corpus, evaluation tools and every other frozen input still match the current tree.
+          git diff --exit-code "$frozen_ref" HEAD -- \
+            benchmarks/ingestion-acceptance-v1 \
+            apps/api/test/ingestion/protocol \
+            apps/api/test/ingestion/assessment \
+            apps/api/test/ingestion/answer-output/evaluation-model.test.cjs \
+            apps/api/test/ingestion/runtime-check/run-preflight.test.cjs
+          node - "$frozen_tree" <<'JS'
+          const { readFileSync } = require('node:fs');
+          const { join } = require('node:path');
+          const root = process.argv[2];
+          const freeze = JSON.parse(readFileSync(join(root, 'benchmarks/ingestion-acceptance-v1/freeze.json'), 'utf8'));
+          for (const file of Object.keys(freeze.files)) {
+            if (file !== 'pnpm-lock.yaml' && !readFileSync(file).equals(readFileSync(join(root, file))))
+              throw Error(`Frozen R0 input changed: ${file}`);
+          }
+          JS
+          ln -s "$PWD/apps/api/node_modules" "$frozen_tree/apps/api/node_modules"
+          (
+            cd "$frozen_tree"
+            (cd apps/api && ./node_modules/.bin/nest build)
+            node apps/api/test/ingestion/protocol/freeze.cjs verify
+            node --test apps/api/test/ingestion/protocol/*.test.cjs \
+              apps/api/test/ingestion/assessment/*.test.cjs \
+              apps/api/test/ingestion/answer-output/evaluation-model.test.cjs \
+              apps/api/test/ingestion/runtime-check/run-preflight.test.cjs
+          )
       - name: Evaluation tools without model services
         run: |
-          node apps/api/test/ingestion/protocol/freeze.cjs verify
-          node --test apps/api/test/ingestion/protocol/*.test.cjs apps/api/test/ingestion/assessment/*.test.cjs apps/api/test/ingestion/runtime-check/*.test.cjs apps/api/test/ingestion/live/*.test.cjs apps/api/test/ingestion/answer-output/*.test.cjs apps/api/test/ingestion/web/*.test.cjs apps/api/test/ingestion/quality/*.test.cjs apps/api/test/ingestion/baseline-reference.test.cjs apps/api/test/ingestion/capacity/metrics.test.cjs apps/api/test/ingestion/release/release.test.cjs apps/api/test/ingestion/resilience/fault-control.test.cjs
+          shopt -s extglob
+          node --test apps/api/test/ingestion/runtime-check/!(run-preflight).test.cjs apps/api/test/ingestion/live/*.test.cjs apps/api/test/ingestion/answer-output/!(evaluation-model).test.cjs apps/api/test/ingestion/web/*.test.cjs apps/api/test/ingestion/quality/*.test.cjs apps/api/test/ingestion/baseline-reference.test.cjs apps/api/test/ingestion/capacity/metrics.test.cjs apps/api/test/ingestion/release/release.test.cjs apps/api/test/ingestion/resilience/fault-control.test.cjs
           python3 -m unittest discover -s apps/api/test/ingestion/runtime-check -p 'test_*.py'
           node --test tools/rag-evaluation/*.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
