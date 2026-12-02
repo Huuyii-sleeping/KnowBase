@@ -7,7 +7,7 @@ describe('presentationSlideOrder', () => {
     const zip = new JSZip();
     zip.file(
       'ppt/presentation.xml',
-      '<p:presentation><p:sldIdLst><p:sldId id="256" r:id="b"/><p:sldId id="257" r:id="a"/></p:sldIdLst></p:presentation>',
+      '<p:presentation><p:sldIdLst><p:sldId id="256" r:id="b"/><p:sldId id="257" r:id="a"/></p:sldIdLst><p:extLst><p:ext><p14:sectionLst><p14:section><p14:sldIdLst><p14:sldId id="257"/></p14:sldIdLst></p14:section></p14:sectionLst></p:ext></p:extLst></p:presentation>',
     );
     zip.file(
       'ppt/_rels/presentation.xml.rels',

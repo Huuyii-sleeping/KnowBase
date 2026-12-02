@@ -22,30 +22,31 @@ function locationLabel(location: ResolvedSource['location']): string {
 
 export function SourcePage() {
   const { id } = useParams<{ id: string }>();
-  const { search } = useLocation();
+  const { key, search } = useLocation();
+  return id ? <SourceDetail key={key} id={id} search={search} /> : null;
+}
+
+function SourceDetail({ id, search }: { id: string; search: string }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
-    key: string;
     source?: ResolvedSource;
     error?: RequestFailureInfo;
   }>();
-  const key = `${id}${search}`;
   useEffect(() => {
-    if (!id) return;
     const controller = new AbortController();
     void documentsApi.resolveSource(id, search, controller.signal).then(
       (source) => {
-        if (!controller.signal.aborted) setResult({ key, source });
+        if (!controller.signal.aborted) setResult({ source });
       },
       (error) => {
         if (!controller.signal.aborted)
-          setResult({ key, error: requestFailure(error) });
+          setResult({ error: requestFailure(error) });
       },
     );
     return () => controller.abort();
-  }, [id, search, key, attempt]);
+  }, [id, search, attempt]);
 
-  if (!result || result.key !== key) return <p>正在读取引用来源…</p>;
+  if (!result) return <p>正在读取引用来源…</p>;
   if (result.error) {
     const failure =
       result.error.code === 'CONFLICT'
@@ -70,15 +71,12 @@ export function SourcePage() {
       <p className="mb-4 mt-2 text-sm text-muted-foreground">
         v{source.version} · {locationLabel(source.location)}
       </p>
-      {source.location.kind === 'original' &&
-        source.mimeType !== 'application/pdf' && (
-          <Link
-            className="mb-4 inline-block text-sm underline"
-            to={`/documents/${id}`}
-          >
-            查看文档与解析证据
-          </Link>
-        )}
+      <Link
+        className="mb-4 inline-block text-sm underline"
+        to={`/documents/${id}`}
+      >
+        查看文档与解析证据
+      </Link>
       <DocumentResource
         objectKey={source.storageKey}
         mimeType={source.mimeType}

@@ -2,6 +2,15 @@ import { posix } from 'node:path';
 import { parseDocument, DomUtils } from 'htmlparser2';
 import type JSZip from 'jszip';
 
+function childrenNamed(
+  parent: Pick<ReturnType<typeof parseDocument>, 'children'>,
+  name: string,
+) {
+  return parent.children
+    .filter(DomUtils.isTag)
+    .filter((node) => node.name.split(':').at(-1) === name);
+}
+
 export async function presentationSlideOrder(
   zip: JSZip,
 ): Promise<string[] | undefined> {
@@ -24,10 +33,15 @@ export async function presentationSlideOrder(
           : posix.normalize(posix.join('ppt', attribs.Target ?? '')),
       ]),
   );
-  const order = DomUtils.findAll(
-    (tag) => tag.name.split(':').at(-1) === 'sldId',
-    parse(presentation),
-  ).map(({ attribs }) => {
+  const presentationRoot = childrenNamed(
+    parseDocument(presentation, { xmlMode: true }),
+    'presentation',
+  )[0];
+  const slideList =
+    presentationRoot && childrenNamed(presentationRoot, 'sldIdLst')[0];
+  if (!slideList) return;
+  // PowerPoint sections have their own slide lists inside extensions.
+  const order = childrenNamed(slideList, 'sldId').map(({ attribs }) => {
     const id = Object.keys(attribs).find((key) => key.endsWith(':id'));
     return id ? targets.get(attribs[id]) : undefined;
   });
