@@ -1,6 +1,13 @@
 const { performance } = require('node:perf_hooks');
 const { shadow } = require('./shadow-runtime.cjs');
-async function compareQuery(runtime, vector, topK) {
+async function compareQuery(
+  runtime,
+  vector,
+  topK,
+  firstBackend = 'elasticsearch',
+) {
+  if (!['elasticsearch', 'milvus'].includes(firstBackend))
+    throw new Error('Invalid comparison order');
   const { snapshotKey, assertVector } = shadow('shadow-contract');
   const { config, sources, manifests, user, target, exporter, es } = runtime;
   assertVector(vector, config.dimensions);
@@ -30,32 +37,44 @@ async function compareQuery(runtime, vector, topK) {
       ],
     },
   };
-  const esStart = performance.now();
-  const result = snapshots.length
-    ? await es.search({
-        index: config.esIndex,
-        size: topK,
-        knn: {
-          field: 'embedding',
-          query_vector: vector,
-          k: topK,
-          num_candidates: Math.max(100, topK),
-          filter,
-        },
-        _source: [
-          'document_id',
-          'document_version',
-          'generation_id',
-          'chunk_index',
-          'content',
-          'ingestion',
-        ],
-      })
-    : { hits: { hits: [] } };
-  const esMs = performance.now() - esStart;
-  const mvStart = performance.now();
-  const rawMilvus = await target.search(vector, topK, snapshots);
-  const milvusMs = performance.now() - mvStart;
+  let result, rawMilvus, esMs, milvusMs;
+  const searchES = async () => {
+    const start = performance.now();
+    result = snapshots.length
+      ? await es.search({
+          index: config.esIndex,
+          size: topK,
+          knn: {
+            field: 'embedding',
+            query_vector: vector,
+            k: topK,
+            num_candidates: Math.max(100, topK),
+            filter,
+          },
+          _source: [
+            'document_id',
+            'document_version',
+            'generation_id',
+            'chunk_index',
+            'content',
+            'ingestion',
+          ],
+        })
+      : { hits: { hits: [] } };
+    esMs = performance.now() - start;
+  };
+  const searchMilvus = async () => {
+    const start = performance.now();
+    rawMilvus = await target.search(vector, topK, snapshots);
+    milvusMs = performance.now() - start;
+  };
+  if (firstBackend === 'milvus') {
+    await searchMilvus();
+    await searchES();
+  } else {
+    await searchES();
+    await searchMilvus();
+  }
   const milvus = await exporter.hydrate(rawMilvus);
   const current = await sources.current(user, snapshots);
   if (
@@ -87,6 +106,7 @@ async function compareQuery(runtime, vector, topK) {
   const esIds = new Set(elasticsearch.map((h) => h.physicalId)),
     mvIds = new Set(milvus.map((h) => h.physicalId));
   return {
+    firstBackend,
     latencyScope:
       'backend-vector-search-only; shared authorization and source hydration excluded',
     elasticsearch,

@@ -113,7 +113,25 @@ test('paired search uses equal vector/budget and drops comparisons if source cha
       },
     },
   };
+  const order = [];
+  const esSearch = runtime.es.search,
+    milvusSearch = runtime.target.search;
+  runtime.es.search = async (...args) => {
+    order.push('elasticsearch');
+    return esSearch(...args);
+  };
+  runtime.target.search = async (...args) => {
+    order.push('milvus');
+    return milvusSearch(...args);
+  };
   const result = await compareQuery(runtime, [1, 0], 5);
+  assert.deepEqual(order, ['elasticsearch', 'milvus']);
+  calls = 0;
+  order.length = 0;
+  const reverse = await compareQuery(runtime, [1, 0], 5, 'milvus');
+  assert.deepEqual(order, ['milvus', 'elasticsearch']);
+  assert.deepEqual(reverse.shared, result.shared);
+  await assert.rejects(compareQuery(runtime, [1, 0], 5, 'unknown'), /order/);
   assert.deepEqual(result.shared, ['physical']);
   assert.deepEqual(result.lost, []);
   calls = 0;
