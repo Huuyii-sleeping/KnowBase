@@ -12,7 +12,28 @@
 | 来源失效                                         | RAG 重建后旧引用返回 409，普通读者在改版退回草稿后收到 403，已删除来源返回 404                           |
 | 维护检查                                         | API 927 项、Web 263 项单测、两端构建、锁文件及 Compose 配置检查通过                                      |
 
-浏览器记录保存在本机忽略目录 `reports/ingestion-stage5/acceptance-cells/`。各格式完成了入库全流程，PDF 完成问答端到端。搜索或问答超时及索引失败反馈复用前端维护测试。部署环境公网正例仍待验收。本轮选用 Chrome 和代表文件，其他浏览器和扫描件留待相应专项。
+浏览器记录保存在本机忽略目录 `reports/ingestion-stage5/acceptance-cells/`。各格式完成了入库全流程，PDF 完成问答端到端。搜索或问答超时及索引失败反馈复用前端维护测试。补充验收覆盖浏览器异常恢复及各格式引用，见下节。
+
+## 2026-12-02 补充验收
+
+- Chrome 与 Playwright WebKit 各通过 8 个问答引用场景。六种原格式均验证引用打开后取得的原件与上传件逐字节相同。旋转 PDF 跳到第 2 页并退回页级定位。图像型 PDF 进入待核对状态，人工补入正文后的引用可打开原件，并提示位置未知。
+- Chrome 验证检索和问答各一次模拟 HTTP 504。页面显示超时提示，点击重试以相同参数访问真实隔离服务并成功。
+- Chrome 使用生产 Worker、RabbitMQ 及隔离索引，验证向量构建中、激活异常、手动重试和恢复。测试将自动尝试上限设为一次，以稳定地覆盖手动重试。重试更替了向量 generation，全文和图谱 generation 保持原值。
+- Firefox 自动化在本机启动失败，因此这轮浏览器结论覆盖 Chrome 与 WebKit。扫描件用人工核对流程验证降级，OCR 质量留给解析专项。模型替身进程外请求为 0。
+
+补充运行的原始记录位于本机忽略目录 `reports/ingestion-stage5/stage5-review-r2/`。合并主分支后，API 927 项、Web 286 项单测、两端构建和 Compose 配置检查通过。
+
+复跑使用 Chrome 和 Playwright WebKit。先构建 API，安装浏览器驱动到忽略目录，再从仓库根目录运行。每次使用新的输出目录。
+
+```sh
+pnpm --filter @knowbase/api build
+npm install --prefix reports/ingestion-stage5/browser-tools --no-audit --no-fund playwright-core@1.65.1
+node reports/ingestion-stage5/browser-tools/node_modules/playwright-core/cli.js install webkit
+STAGE5_PLAYWRIGHT_MODULE="$PWD/reports/ingestion-stage5/browser-tools/node_modules/playwright-core" \
+  DELIVERY_TEST_PULL_POLICY=never \
+  node apps/api/test/ingestion/browser/source-acceptance.cjs \
+  "$PWD/reports/ingestion-stage5/new-run"
+```
 
 ## 定位规则
 
@@ -23,8 +44,8 @@
 
 ## 历史 R0 评测
 
-PDF 预览新增前端依赖，改变了项目锁文件。CI 在阶段 4 的固定提交中验证历史锁文件、协议和评分工具，并在当前分支检查其余冻结输入。历史评测入口仍要求完整冻结环境，执行新版本真实评测时需要新协议。
+PDF 预览新增前端依赖，改变了项目锁文件。CI 复用主分支的历史协议校验，并单独构建和测试当前版本。实际模型评测沿用当前预算规则和对应协议。
 
 ## 公网网页导入
 
-使用生产抓取器的预检重新检查 example.com 和 IANA，两个样本均得到 `blocked_nonpublic_dns`。公网正例保持开放，地址及重定向保护继续生效。[既有网页验收](ingestion-web-acceptance-report.md)
+使用生产抓取器的预检重新检查 example.com 和 IANA，两个样本均得到 `blocked_nonpublic_dns`。按 2026-12-02 的决定，公网正例暂缓，地址及重定向保护继续生效。[既有网页验收](ingestion-web-acceptance-report.md)
