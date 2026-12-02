@@ -7,6 +7,8 @@ import { GraphExtractionService } from './graph-extraction.service';
 import { GraphIndexService } from './graph-index.service';
 import { IndexGenerationStore } from '../../indexing/index-generation.store';
 import { IndexBuildService } from '../../indexing/index-build.service';
+import { markdownBlocks } from '../../ingestion/markdown-blocks';
+import { tableLocations } from './table-location-mentions';
 
 @Injectable()
 export class KgPipelineService {
@@ -57,6 +59,16 @@ export class KgPipelineService {
           content,
         );
 
+        const tables =
+          content.tables ??
+          (chunks.some((chunk) =>
+            chunk.ranges.some((range) => range.source?.tableId),
+          )
+            ? markdownBlocks(content.markdown, content.sections).flatMap(
+                (block) => (block.table ? [block.table] : []),
+              )
+            : []);
+        const locations = tableLocations(tables);
         const graphChunks = chunks.map((chunk, index) => ({
           id: `${document.id}:v${document.version}:c${index}:${generation}`,
           documentId: document.id,
@@ -68,7 +80,15 @@ export class KgPipelineService {
         const extraction = await ingestionStage(
           'graph.extract',
           { documentId, chunks: graphChunks.length },
-          () => this.extractor.extract(graphChunks),
+          () =>
+            this.extractor.extract(
+              graphChunks.map((chunk, index) => ({
+                ...chunk,
+                locations: chunks[index].ranges.flatMap((range) =>
+                  locations(range.source),
+                ),
+              })),
+            ),
         );
         await report('index_write', 0, graphChunks.length);
         await this.graphIndex.stageDocument(

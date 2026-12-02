@@ -1,10 +1,17 @@
+import { createHash } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 
-const invoke = vi.hoisted(() => vi.fn());
+const { invoke, construct } = vi.hoisted(() => ({
+  invoke: vi.fn(),
+  construct: vi.fn(),
+}));
 
 vi.mock('@langchain/ollama', () => ({
   ChatOllama: class ChatOllama {
+    constructor(options: unknown) {
+      construct(options);
+    }
     invoke = invoke;
   },
 }));
@@ -32,6 +39,68 @@ describe('OllamaGraphExtractorService', () => {
         .fingerprint,
     );
   });
+  it('requests the graph response schema and includes it in upgrade compatibility', async () => {
+    const modelRevision = 'sha256:model-v1';
+    const service = new OllamaGraphExtractorService(
+      new ConfigService({ OLLAMA_KG_MODEL_REVISION: modelRevision }),
+    );
+    const [{ format }] = construct.mock.lastCall!;
+    expect(format).toEqual({
+      type: 'object',
+      required: ['entities', 'relations'],
+      additionalProperties: false,
+      properties: {
+        entities: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['name', 'type'],
+            properties: { name: { type: 'string' }, type: { type: 'string' } },
+          },
+        },
+        relations: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['source', 'target', 'type'],
+            properties: {
+              source: { type: 'string' },
+              target: { type: 'string' },
+              type: { type: 'string' },
+            },
+          },
+        },
+      },
+    });
+    invoke.mockResolvedValueOnce({
+      content: '{"entities":[],"relations":[]}',
+      response_metadata: { done_reason: 'stop' },
+    });
+    await expect(service.extract('')).resolves.toEqual({
+      entities: [],
+      relations: [],
+    });
+    const [prompt] = invoke.mock.lastCall!;
+    const fingerprint = createHash('sha256')
+      .update(
+        JSON.stringify([
+          'http://localhost:11434',
+          'qwen2.5:0.5b',
+          modelRevision,
+          0,
+          42,
+          prompt,
+          format,
+          'graph-normalization-v1',
+          'table-location-mentions-v1',
+        ]),
+      )
+      .digest('hex');
+    expect(service.fingerprint).toBe(fingerprint);
+  });
+
   it('parses JSON returned inside a model code fence', async () => {
     invoke.mockResolvedValueOnce({
       content:
@@ -48,14 +117,32 @@ describe('OllamaGraphExtractorService', () => {
     expect(invoke).toHaveBeenCalledWith(expect.stringContaining('# KnowBase'));
   });
 
-  it('fails malformed model output without producing an empty graph', async () => {
-    invoke.mockResolvedValueOnce({ content: '无法抽取' });
-    const service = new OllamaGraphExtractorService({
-      get: vi.fn((_key: string, fallback: unknown) => fallback),
-    } as any);
+  it.each([
+    ['missing JSON', '无法抽取'],
+    ['malformed JSON', '{"entities":[,],"relations":[]}'],
+    ['missing arrays', '{"entities":[]}'],
+    ['incorrect arrays', '{"entities":{},"relations":[]}'],
+  ])(
+    'rejects %s without producing a successful empty graph',
+    async (_label, content) => {
+      invoke.mockResolvedValueOnce({ content });
+      const service = new OllamaGraphExtractorService(new ConfigService());
+
+      await expect(service.extract('text')).rejects.toThrow(
+        GraphExtractionParseError,
+      );
+    },
+  );
+
+  it('rejects a response terminated by the model output limit', async () => {
+    invoke.mockResolvedValueOnce({
+      content: '{"entities":[],"relations":[]}',
+      response_metadata: { done_reason: 'length' },
+    });
+    const service = new OllamaGraphExtractorService(new ConfigService());
 
     await expect(service.extract('text')).rejects.toThrow(
-      GraphExtractionParseError,
+      'ended at the output limit',
     );
   });
 });
