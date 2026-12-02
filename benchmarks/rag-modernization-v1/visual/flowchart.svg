@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<rect width="720" height="360" fill="white"/>
+<text x="30" y="36" font-size="20">Flow / synthetic evidence</text>
+<rect x="25" y="55" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="80" font-size="20">登记：复核</text>
+<rect x="25" y="140" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="165" font-size="20">复核通过：放行</text>
+<rect x="25" y="225" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="250" font-size="20">复核失败：隔离</text>
+</svg>
