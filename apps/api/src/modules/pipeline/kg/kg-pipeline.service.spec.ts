@@ -4,6 +4,8 @@ vi.mock('../../documents/entities/document.entity', () => ({
   DocumentStatus: { PUBLISHED: 'PUBLISHED' },
 }));
 import { KgPipelineService } from './kg-pipeline.service';
+import { MarkdownChunkerService } from '../chunk/markdown-chunker.service';
+import { ConfigService } from '@nestjs/config';
 import { IndexBuildService } from '../../indexing/index-build.service';
 
 function fixture() {
@@ -23,7 +25,9 @@ function fixture() {
   const chunker = {
     forContent: vi
       .fn()
-      .mockResolvedValue([{ content: 'One', embeddingText: 'One' }]),
+      .mockResolvedValue([
+        { content: 'One', embeddingText: 'One', ranges: [] },
+      ]),
   };
   const extractor = {
     extract: vi
@@ -49,7 +53,7 @@ function fixture() {
     generations as any,
     new IndexBuildService(generations as any, progress as any),
   );
-  return { service, generations, extractor, index, content, progress };
+  return { service, generations, extractor, index, content, chunker, progress };
 }
 describe('KgPipelineService generations', () => {
   it('uses generation-specific chunk IDs and activates only after the Neo4j transaction', async () => {
@@ -67,6 +71,27 @@ describe('KgPipelineService generations', () => {
       expect.objectContaining({ version: 3 }),
       'kg',
       generation,
+    );
+  });
+  it('resolves table locations from older content during a normal generation rebuild', async () => {
+    const { service, content, chunker, extractor, index } = fixture();
+    const markdown =
+      '# Manifest\n\n| ID | Destination | Pallets |\n| --- | --- | --- |\n| 1000 | Zebrafish Quay | 0 |';
+    const chunks = await new MarkdownChunkerService(
+      new ConfigService(),
+    ).splitStructured(markdown);
+    content.findByContentId.mockResolvedValueOnce({ markdown });
+    chunker.forContent.mockResolvedValueOnce(chunks);
+
+    await service.rebuildDocument('doc', 3);
+    expect(extractor.extract).toHaveBeenCalledWith([
+      expect.objectContaining({
+        content: chunks[0].content,
+        locations: [{ name: 'Zebrafish Quay', type: '地点' }],
+      }),
+    ]);
+    expect(index.stageDocument.mock.calls[0][3][0]).not.toHaveProperty(
+      'locations',
     );
   });
   it('skips stale, deleted or unpublished source without extraction', async () => {

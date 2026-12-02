@@ -280,6 +280,10 @@ OLLAMA_KG_SEED=42
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 ```
 
+Ollama 图谱抽取通过 `/api/chat` 的 JSON Schema 约束输出，部署端需支持结构化输出。缺少实体或关系数组、JSON 损坏或模型触及输出上限时，该次构建失败并沿用现有重试流程。图谱索引升级预览的目标摘要包含此 Schema，升级后须为待执行的旧计划重新生成预览。[索引升级操作](index-upgrades.md)
+
+图谱构建从显式地理列（如 `Destination Port`、`目的地`）以及带物流表头的 `Destination` 列保留完整地点值，并按表格行范围关联原始来源块。此规则处理单行表头和完整表格行，关系仍由图谱抽取产生，关系搜索展示存在关系的路径。修复存量索引时，管理员可以从已保存正文重建。[索引升级操作](index-upgrades.md)
+
 Langfuse 配置和问答链路观测见 [docs/observability.md](observability.md)。
 
 ## AI 问答

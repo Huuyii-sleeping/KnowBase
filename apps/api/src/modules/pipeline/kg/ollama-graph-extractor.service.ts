@@ -7,6 +7,7 @@ import {
   GraphExtractionParseError,
   RawGraphExtraction,
 } from './graph-extractor.types';
+import { TABLE_LOCATION_MENTION_POLICY } from './table-location-mentions';
 
 const EXTRACTION_PROMPT = `你是企业知识图谱抽取器。请从下面的 Markdown 文本中抽取明确出现的实体和实体之间的关系。
 
@@ -21,6 +22,34 @@ const EXTRACTION_PROMPT = `你是企业知识图谱抽取器。请从下面的 M
 
 Markdown 文本：
 `;
+
+const textField = { type: 'string' } as const;
+
+const graphResponseSchema = {
+  type: 'object',
+  properties: {
+    entities: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { name: textField, type: textField },
+        required: ['name', 'type'],
+        additionalProperties: false,
+      },
+    },
+    relations: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { source: textField, target: textField, type: textField },
+        required: ['source', 'target', 'type'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['entities', 'relations'],
+  additionalProperties: false,
+};
 
 @Injectable()
 export class OllamaGraphExtractorService implements GraphExtractionProvider {
@@ -39,7 +68,9 @@ export class OllamaGraphExtractorService implements GraphExtractionProvider {
             Number(config.get('OLLAMA_KG_TEMPERATURE', '0')),
             Number(config.get('OLLAMA_KG_SEED', '42')),
             EXTRACTION_PROMPT,
+            graphResponseSchema,
             'graph-normalization-v1',
+            TABLE_LOCATION_MENTION_POLICY,
           ]),
         )
         .digest('hex');
@@ -48,6 +79,7 @@ export class OllamaGraphExtractorService implements GraphExtractionProvider {
       model: config.get<string>('OLLAMA_KG_MODEL', 'qwen2.5:0.5b'),
       temperature: Number(config.get<string>('OLLAMA_KG_TEMPERATURE', '0')),
       seed: Number(config.get<string>('OLLAMA_KG_SEED', '42')),
+      format: graphResponseSchema,
     });
   }
 
@@ -55,6 +87,10 @@ export class OllamaGraphExtractorService implements GraphExtractionProvider {
     const response = await this.model.invoke(
       `${EXTRACTION_PROMPT}${markdownChunk}`,
     );
+    if (response.response_metadata?.done_reason === 'length')
+      throw new GraphExtractionParseError(
+        'graph extraction response ended at the output limit',
+      );
     return this.parseResponse(this.toText(response.content));
   }
 
@@ -66,25 +102,25 @@ export class OllamaGraphExtractorService implements GraphExtractionProvider {
       );
     }
 
+    let parsed: { entities?: unknown; relations?: unknown };
     try {
-      const parsed = JSON.parse(json) as {
-        entities?: unknown;
-        relations?: unknown;
-      };
-      return {
-        entities: this.parseEntities(parsed.entities),
-        relations: this.parseRelations(parsed.relations),
-      };
-    } catch (error) {
-      if (error instanceof GraphExtractionParseError) throw error;
+      parsed = JSON.parse(json);
+    } catch {
       throw new GraphExtractionParseError(
         'graph extraction response contained malformed JSON',
       );
     }
+    if (!Array.isArray(parsed.entities) || !Array.isArray(parsed.relations))
+      throw new GraphExtractionParseError(
+        'graph extraction response lacked entities or relations arrays',
+      );
+    return {
+      entities: this.parseEntities(parsed.entities),
+      relations: this.parseRelations(parsed.relations),
+    };
   }
 
-  private parseEntities(value: unknown) {
-    if (!Array.isArray(value)) return [];
+  private parseEntities(value: unknown[]) {
     return value
       .filter(
         (entity): entity is Record<string, unknown> =>
@@ -97,8 +133,7 @@ export class OllamaGraphExtractorService implements GraphExtractionProvider {
       .filter((entity) => entity.name);
   }
 
-  private parseRelations(value: unknown) {
-    if (!Array.isArray(value)) return [];
+  private parseRelations(value: unknown[]) {
     return value
       .filter(
         (relation): relation is Record<string, unknown> =>

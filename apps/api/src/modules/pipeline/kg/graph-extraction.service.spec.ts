@@ -4,7 +4,8 @@ import { GraphExtractionService } from './graph-extraction.service';
 describe('GraphExtractionService', () => {
   it('normalizes and deduplicates entities and relations across chunks', async () => {
     const provider = {
-      extract: vi.fn()
+      extract: vi
+        .fn()
         .mockResolvedValueOnce({
           entities: [
             { name: 'KnowBase', type: '产品' },
@@ -13,7 +14,10 @@ describe('GraphExtractionService', () => {
           relations: [{ source: 'KnowBase', target: 'Ollama', type: '使用' }],
         })
         .mockResolvedValueOnce({
-          entities: [{ name: ' knowbase ', type: '产品' }, { name: 'RabbitMQ', type: '技术' }],
+          entities: [
+            { name: ' knowbase ', type: '产品' },
+            { name: 'RabbitMQ', type: '技术' },
+          ],
           relations: [
             { source: 'KnowBase', target: 'RabbitMQ', type: '使用' },
             { source: 'KnowBase', target: 'RabbitMQ', type: '使用' },
@@ -22,10 +26,12 @@ describe('GraphExtractionService', () => {
     };
     const service = new GraphExtractionService(provider as any);
 
-    await expect(service.extract([
-      { id: 'chunk-1', content: '# first' },
-      { id: 'chunk-2', content: '# second' },
-    ])).resolves.toEqual({
+    await expect(
+      service.extract([
+        { id: 'chunk-1', content: '# first' },
+        { id: 'chunk-2', content: '# second' },
+      ]),
+    ).resolves.toEqual({
       entities: [
         { key: '产品:knowbase', name: 'KnowBase', type: '产品' },
         { key: '技术:ollama', name: 'Ollama', type: '技术' },
@@ -57,6 +63,37 @@ describe('GraphExtractionService', () => {
           chunkId: 'chunk-2',
         },
       ],
+    });
+  });
+
+  it('preserves table destinations the model missed and creates no relationship from the table mentions', async () => {
+    const service = new GraphExtractionService({
+      extract: vi.fn().mockResolvedValue({
+        entities: [{ name: 'east port', type: '组织' }],
+        relations: [],
+      }),
+    });
+    await expect(
+      service.extract([
+        {
+          id: 'last-row',
+          content: 'East Port and Zebrafish Quay',
+          locations: [
+            { name: 'East Port', type: '地点' },
+            { name: 'Zebrafish Quay', type: '地点' },
+          ],
+        },
+      ]),
+    ).resolves.toEqual({
+      entities: [
+        { key: '地点:east port', name: 'East Port', type: '地点' },
+        { key: '地点:zebrafish quay', name: 'Zebrafish Quay', type: '地点' },
+      ],
+      mentions: [
+        { chunkId: 'last-row', entityKey: '地点:east port' },
+        { chunkId: 'last-row', entityKey: '地点:zebrafish quay' },
+      ],
+      relations: [],
     });
   });
 
