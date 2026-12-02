@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom';
 import { AppShell } from '@/components/app-shell';
 import { DocumentsPage } from '@/pages/documents-page';
+import { SourcePage } from '@/pages/source-page';
 import { DocumentDetailPage } from '@/pages/document-detail-page';
 import { ReviewQueuePage } from '@/pages/review-queue-page';
 import { LoginPage } from '@/pages/login-page';
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       { path: '/', element: <Navigate to="/dashboard" replace /> },
       { path: '/dashboard', element: <DashboardPage /> },
       { path: '/documents', element: <DocumentsPage /> },
+      { path: '/sources/:id', element: <SourcePage /> },
       { path: '/documents/:id', element: <DocumentDetailPage /> },
       { path: '/ask', element: <AskPage /> },
       { path: '/search', element: <SearchPage /> },

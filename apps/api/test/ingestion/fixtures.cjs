@@ -8,7 +8,7 @@ async function stableZip(zip) {
   return zip.generateAsync({ type: 'nodebuffer' });
 }
 
-function pdf(pages) {
+function pdf(pages, { rotation = 0, raster = false } = {}) {
   const objects = [
     null,
     '<< /Type /Catalog /Pages 2 0 R >>',
@@ -20,9 +20,11 @@ function pdf(pages) {
     const id = objects.length;
     kids.push(`${id} 0 R`);
     objects.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${id + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ${rotation ? `/Rotate ${rotation} ` : ''}/Resources << /Font << /F1 3 0 R >> >> /Contents ${id + 1} 0 R >>`,
     );
-    const stream = `BT /F1 12 Tf ${lines.map((line, i) => `1 0 0 1 40 ${740 - i * 24} Tm (${line.replace(/[\\()]/g, '\\$&')}) Tj`).join('\n')} ET`;
+    const stream = raster
+      ? 'q 280 0 0 140 40 590 cm BI /W 8 /H 8 /BPC 1 /CS /DeviceGray /F /ASCIIHexDecode ID 00183c7e7e3c1800> EI Q'
+      : `BT /F1 12 Tf ${lines.map((line, i) => `1 0 0 1 40 ${740 - i * 24} Tm (${line.replace(/[\\()]/g, '\\$&')}) Tj`).join('\n')} ET`;
     objects.push(
       `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
     );

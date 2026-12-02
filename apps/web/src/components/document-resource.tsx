@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { documentsApi } from '@/lib/api';
 import { requestFailure } from '@/lib/api-error';
+
+const PdfSourcePreview = lazy(() =>
+  import('./pdf-source-preview').then((module) => ({ default: module.PdfSourcePreview })),
+);
 
 /** Short-lived object-scoped URLs enable authenticated native previews and seek. */
 export function DocumentResource({
@@ -8,11 +12,13 @@ export function DocumentResource({
   mimeType,
   page,
   startMs,
+  excerpt,
   label = '原件',
 }: {
   objectKey: string;
   mimeType: string;
   page?: number;
+  excerpt?: string;
   startMs?: number;
   label?: string;
 }) {
@@ -99,6 +105,12 @@ export function DocumentResource({
         preload="metadata"
         className="max-h-[600px] max-w-full"
       />
+    );
+  if (mimeType === 'application/pdf' && page && excerpt)
+    return (
+      <Suspense fallback={<p>正在读取原件…</p>}>
+        <PdfSourcePreview key={target} url={url} page={page} excerpt={excerpt} />
+      </Suspense>
     );
   if (mimeType === 'application/pdf')
     return <iframe src={target} title={label} className="h-[600px] w-full" />;

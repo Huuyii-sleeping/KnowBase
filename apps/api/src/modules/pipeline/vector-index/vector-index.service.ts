@@ -60,6 +60,7 @@ export interface KeywordChunkSearchInput {
 }
 
 export interface VectorChunkSearchItem {
+  generation?: string;
   id: string;
   documentId: string;
   version: number;
@@ -238,6 +239,10 @@ export class VectorIndexService implements OnModuleDestroy {
     input: VectorChunkSearchInput,
   ): Promise<VectorChunkSearchItem[]> {
     return this.chunks.semantic(input);
+  }
+
+  sourceEvidence(documentId: string, version: number, generation: string, chunkIndex: number) {
+    return this.chunks.sourceEvidence(documentId, version, generation, chunkIndex);
   }
 
   searchKeywordChunks(

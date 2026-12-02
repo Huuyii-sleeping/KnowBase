@@ -1,0 +1,91 @@
+import type { ChunkRange } from '../pipeline/chunk/chunk.types';
+
+export type SourceLocation =
+  | { kind: 'pdf'; page: number }
+  | { kind: 'slide'; slide: number }
+  | { kind: 'sheet'; sheet: string; cellRange?: string }
+  | { kind: 'original' };
+
+export function locateSource(
+  mimeType: string,
+  ranges: ChunkRange[],
+): SourceLocation {
+  const mime = mimeType.toLowerCase();
+  if (mime === 'application/pdf') {
+    const page = ranges[0]?.source?.page;
+    if (
+      typeof page === 'number' &&
+      Number.isSafeInteger(page) &&
+      page > 0 &&
+      ranges.every((range) => range.source?.page === page)
+    )
+      return { kind: 'pdf', page };
+  }
+  if (
+    mime ===
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ) {
+    const slide = ranges[0]?.source?.slide;
+    if (
+      typeof slide === 'number' &&
+      Number.isSafeInteger(slide) &&
+      slide > 0 &&
+      ranges.every(
+        (range) =>
+          range.source?.slide === slide &&
+          range.source.slideOrderVerified === true,
+      )
+    )
+      return { kind: 'slide', slide };
+  }
+  if (
+    mime ===
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+    mime === 'application/vnd.ms-excel'
+  ) {
+    const sheet = ranges[0]?.source?.sheet;
+    if (
+      sheet?.trim() &&
+      ranges.every((range) => range.source?.sheet === sheet)
+    ) {
+      const cellRange =
+        ranges.length === 1 ? worksheetCellRange(ranges[0]) : undefined;
+      return { kind: 'sheet', sheet, ...(cellRange ? { cellRange } : {}) };
+    }
+  }
+  return { kind: 'original' };
+}
+
+function worksheetCellRange({ source }: ChunkRange): string | undefined {
+  if (!source?.worksheetColumns || !source.tableId || source.rowStart !== 1)
+    return;
+  const first = source.tableRowStart;
+  const last = source.tableRowEnd;
+  const left = source.tableColumn ?? 1;
+  const right = source.tableColumn ?? source.worksheetColumns;
+  if (
+    ![first, last, left, right, source.rowEnd].every(Number.isSafeInteger) ||
+    !first ||
+    !last ||
+    !source.rowEnd ||
+    first < 1 ||
+    last < first ||
+    last > source.rowEnd ||
+    left < 1 ||
+    right > source.worksheetColumns ||
+    right > 16384 ||
+    last > 1048576
+  )
+    return;
+
+  const start = excelColumn(left) + first;
+  const end = excelColumn(right) + last;
+  return start === end ? start : `${start}:${end}`;
+}
+
+function excelColumn(index: number): string {
+  let result = '';
+  for (let n = index; n > 0; n = Math.floor((n - 1) / 26))
+    result = String.fromCharCode(65 + ((n - 1) % 26)) + result;
+  return result;
+}

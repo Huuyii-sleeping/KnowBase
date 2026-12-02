@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import JSZip from 'jszip';
+import { posix } from 'node:path';
 import { SourceSection } from '../../../ingestion/document-structure';
+import { presentationSlideOrder } from './pptx-slide-order';
 import { tableToMarkdown } from '../markdown-table.util';
 import {
   FileParserContext,
@@ -23,9 +25,12 @@ export class PptxParser implements FormatParser {
     context: FileParserContext,
   ): Promise<ParsedDocument> {
     const zip = await JSZip.loadAsync(buffer);
-    const slideNames = Object.keys(zip.files)
-      .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
-      .sort((left, right) => slideNumber(left) - slideNumber(right));
+    const ordered = await presentationSlideOrder(zip);
+    const slideNames =
+      ordered ??
+      Object.keys(zip.files)
+        .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+        .sort((left, right) => slideNumber(left) - slideNumber(right));
 
     if (!slideNames.length) {
       throw new Error('pptx contains no slide XML files');
@@ -33,9 +38,9 @@ export class PptxParser implements FormatParser {
 
     const assets: ParsedAsset[] = [];
     const slides: string[] = [];
-    for (const slideName of slideNames) {
+    for (const [index, slideName] of slideNames.entries()) {
       const xml = await zip.file(slideName)!.async('string');
-      const slideIndex = slideNumber(slideName);
+      const slideIndex = ordered ? index + 1 : slideNumber(slideName);
       const parts = [
         ...xml.matchAll(
           /<a:tbl[\s\S]*?<\/a:tbl>|<a:t(?:\s[^>]*)?>[\s\S]*?<\/a:t>/g,
@@ -45,7 +50,13 @@ export class PptxParser implements FormatParser {
           ? this.tableFromXml(match[0])
           : extractXmlText(match[0]),
       );
-      const images = await this.extractImages(zip, slideName, xml, context);
+      const images = await this.extractImages(
+        zip,
+        slideName,
+        slideIndex,
+        xml,
+        context,
+      );
       assets.push(...images);
 
       slides.push(
@@ -69,7 +80,9 @@ export class PptxParser implements FormatParser {
       sections.push({
         start,
         end: markdown.length,
-        source: { slide: slideNumber(slideNames[index]) },
+        source: ordered
+          ? { slide: index + 1, slideOrderVerified: true }
+          : { slide: slideNumber(slideNames[index]) },
       });
     });
     return {
@@ -94,10 +107,15 @@ export class PptxParser implements FormatParser {
   private async extractImages(
     zip: JSZip,
     slideName: string,
+    slideIndex: number,
     xml: string,
     context: FileParserContext,
   ): Promise<ParsedAsset[]> {
-    const relName = `ppt/slides/_rels/slide${slideNumber(slideName)}.xml.rels`;
+    const relName = posix.join(
+      posix.dirname(slideName),
+      '_rels',
+      `${posix.basename(slideName)}.rels`,
+    );
     const relFile = zip.file(relName);
     if (!relFile) {
       return [];
@@ -125,11 +143,11 @@ export class PptxParser implements FormatParser {
       const extension = mediaName.split('.').pop() || 'bin';
       assets.push(
         await context.uploadAsset({
-          fileName: `slide-${slideNumber(slideName)}-image-${assets.length + 1}.${extension}`,
+          fileName: `slide-${slideIndex}-image-${assets.length + 1}.${extension}`,
           data: await mediaFile.async('nodebuffer'),
           contentType: mimeFromExtension(extension),
           type: 'image',
-          alt: `slide ${slideNumber(slideName)} image`,
+          alt: `slide ${slideIndex} image`,
         }),
       );
     }
