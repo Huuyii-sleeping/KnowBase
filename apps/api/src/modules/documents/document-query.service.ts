@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Brackets, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Document, DocumentStatus } from './entities/document.entity';
@@ -167,6 +167,13 @@ export class DocumentQueryService {
       });
     if (user) this.access?.applyVisibilityFilter(builder, user);
     return builder.getMany();
+  }
+
+  async findAuthorizedEntity(id: string, user: AuthUser): Promise<Document> {
+    if (!this.access) throw new ForbiddenException();
+    const document = await this.findEntity(id);
+    this.access.assertCanView(document, user);
+    return document;
   }
 
   async findEntity(id: string): Promise<Document> {

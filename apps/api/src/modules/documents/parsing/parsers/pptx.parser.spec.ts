@@ -13,7 +13,12 @@ describe('PptxParser', () => {
     const result = await new PptxParser().parse(
       await zip.generateAsync({ type: 'nodebuffer' }),
       'report.pptx',
-      { documentId: 'test', uploadAsset: async () => { throw new Error('not expected'); } },
+      {
+        documentId: 'test',
+        uploadAsset: async () => {
+          throw new Error('not expected');
+        },
+      },
     );
 
     expect(result.parser).toBe('jszip+pptx-xml');
@@ -31,11 +36,54 @@ describe('PptxParser', () => {
     const result = await new PptxParser().parse(
       await zip.generateAsync({ type: 'nodebuffer' }),
       'report.pptx',
-      { documentId: 'test', uploadAsset: async () => { throw new Error('not expected'); } },
+      {
+        documentId: 'test',
+        uploadAsset: async () => {
+          throw new Error('not expected');
+        },
+      },
     );
 
     expect(result.markdown).toContain('| Metric | Value |');
     expect(result.markdown).toContain('| Chunks | 2     |');
     expect(result.markdown).not.toContain('<a:txBody>');
+  });
+  it('keeps images linked to the slide part in the presentation order', async () => {
+    const zip = new JSZip();
+    zip.file(
+      'ppt/presentation.xml',
+      '<p:presentation><p:sldIdLst><p:sldId id="256" r:id="a"/></p:sldIdLst></p:presentation>',
+    );
+    zip.file(
+      'ppt/_rels/presentation.xml.rels',
+      '<Relationships><Relationship Id="a" Type="office/slide" Target="slides/custom.xml"/></Relationships>',
+    );
+    zip.file(
+      'ppt/slides/custom.xml',
+      '<p:sld><a:t>A slide</a:t><a:blip r:embed="img"/></p:sld>',
+    );
+    zip.file(
+      'ppt/slides/_rels/custom.xml.rels',
+      '<Relationships><Relationship Id="img" Target="../media/image.png"/></Relationships>',
+    );
+    zip.file('ppt/media/image.png', 'image');
+    const result = await new PptxParser().parse(
+      await zip.generateAsync({ type: 'nodebuffer' }),
+      'report.pptx',
+      {
+        documentId: 'test',
+        uploadAsset: async ({ fileName }) => ({
+          type: 'image',
+          url: '/asset',
+          objectKey: fileName,
+          alt: fileName,
+        }),
+      },
+    );
+    expect(result.sections?.[0].source).toEqual({
+      slide: 1,
+      slideOrderVerified: true,
+    });
+    expect(result.assets[0].objectKey).toEqual('slide-1-image-1.png');
   });
 });

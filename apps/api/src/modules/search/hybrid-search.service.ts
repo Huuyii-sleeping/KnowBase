@@ -12,11 +12,14 @@ import {
 import { HybridSearchDto } from './dto/hybrid-search.dto';
 import { AuthUser } from '../auth/auth.types';
 
+import type { SourceReference } from '../rag/source-reference';
+
 export type HybridSearchSource = 'keyword' | 'semantic' | 'graph';
 
 export interface HybridSearchItem {
   documentId: string;
   documentVersion?: number;
+  sourceReference?: SourceReference;
   sourceRevisions?: Array<{ documentId: string; version: number }>;
   chunkId?: string;
   chunkIndex?: number;

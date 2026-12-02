@@ -1,3 +1,4 @@
+import type { ChunkRange } from '../chunk/chunk.types';
 import type { Client, estypes } from '@elastic/elasticsearch';
 import type { IndexGenerationStore } from '../../indexing/index-generation.store';
 import type { ElasticsearchSchema } from './elasticsearch-schema';
@@ -86,6 +87,32 @@ export class ElasticsearchChunkReader {
     return search(this.contextual);
   }
 
+  async sourceEvidence(
+    documentId: string,
+    version: number,
+    generation: string,
+    chunkIndex: number,
+  ): Promise<{ ranges: ChunkRange[]; content: string } | undefined> {
+    const id = `${documentId}:v${version}:c${chunkIndex}:${generation}`;
+    const response = await this.client.search<{
+      content?: string;
+      ingestion?: { ranges?: ChunkRange[] };
+    }>({
+      index: this.index,
+      size: 1,
+      _source: ['content', 'ingestion.ranges'],
+      query: { ids: { values: [id] } },
+    });
+    const hit = response.hits.hits[0];
+    if (hit) {
+      const ranges = hit._source?.ingestion?.ranges;
+      return {
+        ranges: Array.isArray(ranges) ? ranges : [],
+        content: hit._source?.content ?? '',
+      };
+    }
+  }
+
   private items(
     hits: estypes.SearchHit<Record<string, unknown>>[],
   ): VectorChunkSearchItem[] {
@@ -93,6 +120,9 @@ export class ElasticsearchChunkReader {
       const source = hit._source ?? {};
       return {
         id: String(source.id ?? hit._id),
+        ...(typeof source.generation_id === 'string'
+          ? { generation: source.generation_id }
+          : {}),
         documentId: String(source.document_id ?? ''),
         version: Number(source.document_version ?? 0),
         chunkIndex: Number(source.chunk_index ?? 0),
