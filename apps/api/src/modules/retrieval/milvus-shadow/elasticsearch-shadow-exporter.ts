@@ -49,7 +49,10 @@ export class ElasticsearchShadowExporter {
     });
   }
 
-  async capture(snapshot: ShadowSnapshot): Promise<ShadowChunk[]> {
+  async capture(
+    snapshot: ShadowSnapshot,
+    allowEmpty = false,
+  ): Promise<ShadowChunk[]> {
     assertSnapshot(snapshot);
     const opened = await this.client.openPointInTime({
       index: this.index,
@@ -118,7 +121,7 @@ export class ElasticsearchShadowExporter {
         after = result.hits.hits.at(-1)!.sort;
         if (!after) throw new Error('Shadow export cursor missing');
       }
-      if (!chunks.length || chunks.length !== expected)
+      if ((!allowEmpty && !chunks.length) || chunks.length !== expected)
         throw new Error('Incomplete shadow export');
       return chunks;
     } finally {

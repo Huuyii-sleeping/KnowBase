@@ -1,3 +1,8 @@
+import { ElasticsearchShadowExporter } from '../../retrieval/milvus-shadow/elasticsearch-shadow-exporter';
+import type {
+  ShadowSnapshot,
+  ShadowHit,
+} from '../../retrieval/milvus/vector-contract';
 import { ChunkRange } from '../chunk/chunk.types';
 import { integerOption } from '../../ingestion/numeric-option';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
@@ -95,6 +100,7 @@ export class VectorIndexService implements OnModuleDestroy {
   private readonly schema: ElasticsearchSchema;
   private readonly writer: ElasticsearchGenerationWriter;
   private readonly chunks: ElasticsearchChunkReader;
+  private readonly dimensions: number;
 
   constructor(
     config: ConfigService,
@@ -117,6 +123,7 @@ export class VectorIndexService implements OnModuleDestroy {
     const embeddingDimensions = Number(
       config.get<string | number>('RAG_EMBEDDING_DIMENSIONS', 768),
     );
+    this.dimensions = embeddingDimensions;
     this.schema = new ElasticsearchSchema(
       this.client,
       this.documentIndex,
@@ -148,6 +155,24 @@ export class VectorIndexService implements OnModuleDestroy {
       keywordPolicy(config.get<string>('RAG_KEYWORD_POLICY', 'body-reserve')),
       bodySlots(config.get<string>('RAG_KEYWORD_BODY_SLOTS', '2')),
     );
+  }
+
+  exportChunks(snapshot: ShadowSnapshot, allowEmpty: boolean, spaceId: string) {
+    return new ElasticsearchShadowExporter(
+      this.client,
+      this.chunkIndex,
+      this.dimensions,
+      spaceId,
+    ).capture(snapshot, allowEmpty);
+  }
+  hydrateChunks(hits: ShadowHit[]) {
+    if (!hits.length) return Promise.resolve([]);
+    return new ElasticsearchShadowExporter(
+      this.client,
+      this.chunkIndex,
+      this.dimensions,
+      hits[0].embeddingSpaceId,
+    ).hydrate(hits);
   }
 
   indexDocument(input: SearchDocumentInput): Promise<void> {
@@ -241,8 +266,18 @@ export class VectorIndexService implements OnModuleDestroy {
     return this.chunks.semantic(input);
   }
 
-  sourceEvidence(documentId: string, version: number, generation: string, chunkIndex: number) {
-    return this.chunks.sourceEvidence(documentId, version, generation, chunkIndex);
+  sourceEvidence(
+    documentId: string,
+    version: number,
+    generation: string,
+    chunkIndex: number,
+  ) {
+    return this.chunks.sourceEvidence(
+      documentId,
+      version,
+      generation,
+      chunkIndex,
+    );
   }
 
   searchKeywordChunks(

@@ -67,6 +67,13 @@ describe('upgrade preview contract', () => {
     expect(() => p.snapshot()).toThrow('UPGRADE_MODEL_REVISION_REQUIRED');
     expect(p.matches('old')).toBe(false);
   });
+  it('vector transfer has no graph model dependency but still binds the embedding space and index config', () => {
+    const p = policy({}, 'embed-v1', '');
+    expect(() => p.snapshot()).toThrow('UPGRADE_MODEL_REVISION_REQUIRED');
+    expect(() => p.snapshot(true)).not.toThrow();
+    expect(p.matches(p.snapshot(true).hash)).toBe(true);
+    expect(policy({}, 'embed-v2').matches(p.snapshot(true).hash)).toBe(false);
+  });
   it('validates scope and bounded pagination', async () => {
     const bad = Object.assign(new CreateUpgradeDto(), {
       documentIds: [],

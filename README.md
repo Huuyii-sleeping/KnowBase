@@ -127,3 +127,7 @@ Langfuse 观测链路说明见 [docs/observability.md](./docs/observability.md)�
 curl "http://localhost:3000/api/v1/graph/search?query=Ollama&maxHops=2&limit=20" \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+### Milvus 向量迁移（M2）
+
+正式 RAG 已接入 Milvus 受管理路由，ES 保留全文、分块原文和经过校验的回退向量。旧部署先安装 `012_vector_backend.sql`，按[迁移与回退步骤](docs/modernization/m2-milvus-migration.md)完成备份、升级任务回填和全量校验后切换；不能只改环境变量指向空库。新默认 Compose 包含 Milvus 依赖，Attu 使用 `inspect` profile。

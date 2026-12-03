@@ -106,6 +106,7 @@ class AcceptanceEnvironment extends DeliveryTestEnvironment {
         PUBLIC_API_BASE_URL: this.baseUrl + '/api/v1',
         ELASTICSEARCH_NODE: `http://127.0.0.1:${elastic}`,
         ELASTICSEARCH_API_KEY: '',
+        RAG_VECTOR_BACKEND: 'elasticsearch',
         ELASTICSEARCH_DOCUMENT_INDEX: 'acceptance_documents',
         ELASTICSEARCH_CHUNK_INDEX: 'acceptance_chunks',
         NEO4J_URI: `bolt://127.0.0.1:${neo4j}`,

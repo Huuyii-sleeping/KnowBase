@@ -1,3 +1,4 @@
+import { VectorGenerationProofStore } from './vector-generation-proof.store';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { GenerationRetentionStore } from './generation-retention.store';
 import { DataSource, EntityManager } from 'typeorm';
@@ -14,6 +15,7 @@ export class IndexGenerationStore {
   constructor(
     private readonly source: DataSource,
     @Optional() private readonly retention?: GenerationRetentionStore,
+    @Optional() private readonly vectorProofs?: VectorGenerationProofStore,
   ) {}
 
   async capture(id: string, version: number): Promise<Document | null> {
@@ -52,6 +54,13 @@ export class IndexGenerationStore {
         current.contentId !== document.contentId
       )
         return false;
+      if (pipeline === 'rag')
+        await this.vectorProofs?.activation(manager, {
+          documentId: document.id,
+          version: document.version,
+          contentId: document.contentId,
+          generation,
+        });
       const rows = await manager.query(
         `INSERT INTO kh_index_head (document_id, pipeline, generation, version)
          VALUES ($1, $2, $3, $4)

@@ -19,6 +19,23 @@ class LifecycleEnvironment extends ResilienceEnvironment {
     LANGFUSE_ENABLED: 'false',
     MINERU_BASE_URL: 'http://127.0.0.1:1',
   };
+  constructor() {
+    super();
+    if (process.env.LIFECYCLE_VECTOR_BACKEND === 'milvus') {
+      this.composeFiles.push('docker-compose.milvus.yml');
+      this.applicationEnvironment.RAG_VECTOR_BACKEND = 'milvus';
+      this.applicationEnvironment.LIFECYCLE_MANAGED_VECTOR = 'true';
+    }
+  }
+  async launchApplication() {
+    if (this.applicationEnvironment.LIFECYCLE_MANAGED_VECTOR === 'true') {
+      const port = (await this.compose('port', 'milvus', '19530'))
+        .split(':')
+        .pop();
+      this.applicationOptions.env.MILVUS_ADDRESS = `127.0.0.1:${port}`;
+    }
+    return super.launchApplication();
+  }
   events = [];
   async published(id, version) {
     await eventually(

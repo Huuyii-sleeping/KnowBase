@@ -1,0 +1,13 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    user: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: migration_test
+      RABBITMQ_DEFAULT_PASS: migration_test
+    ports: ['127.0.0.1::5672']
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 45

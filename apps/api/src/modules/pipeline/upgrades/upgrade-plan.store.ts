@@ -25,7 +25,11 @@ export class UpgradePlanStore {
     );
     return id;
   }
-  async add(planId: string, snapshots: UpgradeSnapshot[]) {
+  async add(
+    planId: string,
+    snapshots: UpgradeSnapshot[],
+    pipelines: readonly string[] = UPGRADE_PIPELINES,
+  ) {
     await this.source.transaction(async (manager) => {
       for (const snapshot of snapshots) {
         const id = randomUUID(),
@@ -45,7 +49,7 @@ export class UpgradePlanStore {
           ],
         );
         if (snapshot.classification === 'rebuild')
-          for (const pipeline of UPGRADE_PIPELINES)
+          for (const pipeline of pipelines)
             await manager.query(
               `INSERT INTO kh_index_upgrade_task(id,item_id,pipeline) VALUES($1,$2,$3)`,
               [randomUUID(), id, pipeline],
@@ -80,7 +84,8 @@ export class UpgradePlanStore {
     return this.source.query(
       `SELECT i.*,COALESCE(jsonb_agg(jsonb_build_object(
       'id',t.id,'pipeline',t.pipeline,'state',t.state,'eventId',t.event_id,'generation',t.generation,'errorCode',t.error_code,
-      'active',COALESCE(h.generation=t.generation AND NOT h.deleted AND d.version=i.version AND d.content_id=i.content_id AND d.status='PUBLISHED',FALSE)
+      'active',COALESCE(NOT h.deleted AND d.version=i.version AND d.content_id=i.content_id AND d.status='PUBLISHED' AND
+      (h.generation=t.generation OR EXISTS(SELECT 1 FROM kh_index_upgrade_plan p JOIN kh_vector_generation v ON v.collection_name=p.scope->>'vectorCollection' AND v.generation=h.generation AND v.document_id=i.document_id AND v.version=i.version AND v.content_id=i.content_id WHERE p.id=i.plan_id)),FALSE)
       ) ORDER BY t.pipeline) FILTER(WHERE t.id IS NOT NULL),'[]'::jsonb) AS tasks
       FROM (SELECT * FROM kh_index_upgrade_item WHERE plan_id=$1 AND ($2::uuid IS NULL OR id>$2) ORDER BY id LIMIT $3) i
       LEFT JOIN kh_index_upgrade_task t ON t.item_id=i.id
@@ -121,8 +126,8 @@ export class UpgradePlanStore {
       const [active] = await manager.query(
         `SELECT count(*)::int AS count FROM kh_index_upgrade_item i
       JOIN kh_document d ON d.id=i.document_id AND d.version=i.version AND d.content_id=i.content_id AND d.status='PUBLISHED'
-      WHERE i.plan_id=$1 AND i.classification='rebuild' AND 3=(SELECT count(*) FROM kh_index_upgrade_task t
-      JOIN kh_index_head h ON h.document_id=i.document_id AND h.pipeline=t.pipeline AND h.generation=t.generation AND NOT h.deleted
+      WHERE i.plan_id=$1 AND i.classification='rebuild' AND (SELECT count(*) FROM kh_index_upgrade_task expected WHERE expected.item_id=i.id)=(SELECT count(*) FROM kh_index_upgrade_task t
+      JOIN kh_index_head h ON h.document_id=i.document_id AND h.pipeline=t.pipeline AND NOT h.deleted AND (h.generation=t.generation OR EXISTS(SELECT 1 FROM kh_index_upgrade_plan p JOIN kh_vector_generation v ON v.collection_name=p.scope->>'vectorCollection' AND v.generation=h.generation AND v.document_id=i.document_id AND v.version=i.version AND v.content_id=i.content_id WHERE p.id=i.plan_id))
       WHERE t.item_id=i.id AND t.state='succeeded')`,
         [id],
       );

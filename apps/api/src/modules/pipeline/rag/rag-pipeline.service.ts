@@ -1,3 +1,4 @@
+import { RagIndexGateway } from '../semantic-index/rag-index.gateway';
 import { IndexBuildOptions } from '../../indexing/index-build-options';
 import { Injectable } from '@nestjs/common';
 import { DocumentContentStore } from '../../documents/document-content.store';
@@ -5,10 +6,7 @@ import { DocumentEmbeddingService } from '../embedding/document-embedding.servic
 import { RagChunkTextService } from '../chunk/rag-chunk-text.service';
 import { DocumentChunksService } from '../chunk/document-chunks.service';
 import { ingestionStage } from '../../ingestion/ingestion-stage';
-import {
-  VectorChunkInput,
-  VectorIndexService,
-} from '../vector-index/vector-index.service';
+import { VectorChunkInput } from '../vector-index/vector-index.service';
 import { IndexGenerationStore } from '../../indexing/index-generation.store';
 import { IndexBuildService } from '../../indexing/index-build.service';
 
@@ -18,7 +16,7 @@ export class RagPipelineService {
     private readonly contentStore: DocumentContentStore,
     private readonly chunker: DocumentChunksService,
     private readonly embedding: DocumentEmbeddingService,
-    private readonly vectorIndex: VectorIndexService,
+    private readonly vectorIndex: RagIndexGateway,
     private readonly generations: IndexGenerationStore,
     private readonly builds: IndexBuildService,
     private readonly chunkText: RagChunkTextService,
@@ -102,7 +100,12 @@ export class RagPipelineService {
             chunks: vectorChunks.length,
           },
           () =>
-            this.vectorIndex.stageChunks(document.id, generation, vectorChunks),
+            this.vectorIndex.stageChunks(
+              document.id,
+              generation,
+              vectorChunks,
+              document,
+            ),
         );
         await report('index_write', vectorChunks.length, vectorChunks.length);
       },

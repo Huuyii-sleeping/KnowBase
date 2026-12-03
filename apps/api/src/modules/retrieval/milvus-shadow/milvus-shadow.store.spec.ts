@@ -176,6 +176,11 @@ describe('Milvus adapter', () => {
     count = 5001;
     await expect(f.store.read(c)).rejects.toThrow('budget');
   });
+  it('never silently recreates a missing production collection during a query restart', async () => {
+    const f = fixture();
+    await expect(f.store.initialize(false)).rejects.toThrow('RESTORE_REQUIRED');
+    expect(f.client.createCollection).not.toHaveBeenCalled();
+  });
   it('resumes existing collection after interrupted index creation', async () => {
     const f = fixture();
     f.client.hasCollection.mockResolvedValue({

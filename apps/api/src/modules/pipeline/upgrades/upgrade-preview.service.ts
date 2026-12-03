@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common';
+import { VectorMigrationService } from '../semantic-index/vector-migration.service';
 import { Injectable } from '@nestjs/common';
 import { UpgradeScanStore } from './upgrade-scan.store';
 import {
@@ -12,6 +14,7 @@ export interface UpgradeScope {
   documentIds?: string[];
   status?: DocumentStatus;
   intervalMs?: number;
+  vectorCollection?: string;
 }
 export function classifyUpgrade(
   document: Document,
@@ -30,9 +33,17 @@ export class UpgradePreviewService {
     private readonly content: DocumentContentStore,
     private readonly plans: UpgradePlanStore,
     private readonly policy: UpgradePolicyService,
+    @Optional() private readonly vectors?: VectorMigrationService,
   ) {}
   async create(userId: string, scope: UpgradeScope) {
-    const { target, hash } = this.policy.snapshot();
+    if (scope.vectorCollection) {
+      const collection = await this.vectors?.target(scope.vectorCollection);
+      if (collection?.state !== 'building')
+        throw new Error('VECTOR_COLLECTION_NOT_BUILDING');
+    }
+    const { target, hash } = this.policy.snapshot(
+      Boolean(scope.vectorCollection),
+    );
     const id = await this.plans.create(
       userId,
       target,
@@ -50,17 +61,24 @@ export class UpgradePreviewService {
         const snapshots: UpgradeSnapshot[] = [];
         for (const document of documents) {
           const body =
-            document.status === DocumentStatus.PUBLISHED
+            document.status === DocumentStatus.PUBLISHED &&
+            !scope.vectorCollection
               ? await this.content.findByContentId(document.contentId)
               : null;
           const previousStrategy = await this.scan.previousStrategy(document);
           snapshots.push({
             document,
-            classification: classifyUpgrade(document, body),
+            classification:
+              scope.vectorCollection &&
+              document.status === DocumentStatus.PUBLISHED
+                ? 'rebuild'
+                : classifyUpgrade(document, body),
             previousStrategy,
           });
         }
-        await this.plans.add(id, snapshots);
+        if (scope.vectorCollection)
+          await this.plans.add(id, snapshots, ['rag']);
+        else await this.plans.add(id, snapshots);
         cursor = documents.at(-1)!.id;
       }
       await this.plans.finishPreview(id, true);

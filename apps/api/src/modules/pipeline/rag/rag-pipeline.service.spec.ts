@@ -91,6 +91,7 @@ describe('RagPipelineService generations', () => {
       'doc',
       expect.any(String),
       [],
+      expect.objectContaining({ id: 'doc' }),
     );
   });
   it('stages all embeddings before activating a complete generation', async () => {
@@ -107,10 +108,15 @@ describe('RagPipelineService generations', () => {
       expect.any(Function),
     );
     expect(generations.capture).toHaveBeenCalledWith('doc', 3);
-    expect(index.stageChunks).toHaveBeenCalledWith('doc', expect.any(String), [
-      expect.objectContaining({ id: 'doc:v3:c0', embedding: [0.1] }),
-      expect.objectContaining({ id: 'doc:v3:c1', embedding: [0.2] }),
-    ]);
+    expect(index.stageChunks).toHaveBeenCalledWith(
+      'doc',
+      expect.any(String),
+      [
+        expect.objectContaining({ id: 'doc:v3:c0', embedding: [0.1] }),
+        expect.objectContaining({ id: 'doc:v3:c1', embedding: [0.2] }),
+      ],
+      expect.objectContaining({ id: 'doc' }),
+    );
     expect(generations.activate).toHaveBeenCalledWith(
       expect.objectContaining({ version: 3 }),
       'rag',

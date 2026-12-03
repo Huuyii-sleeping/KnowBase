@@ -48,3 +48,5 @@ jobs:
         run: |
           docker compose -f deploy/docker-compose.yml config --quiet
           docker compose -f deploy/docker-compose.milvus-shadow-test.yml --profile inspect config --quiet
+          docker compose -f deploy/docker-compose.milvus.yml --profile inspect config --quiet
+          docker compose -f deploy/docker-compose.milvus-shadow-test.yml -f deploy/docker-compose.vector-migration-test.yml --profile inspect config --quiet

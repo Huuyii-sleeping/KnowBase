@@ -9,10 +9,12 @@ import {
   IsOptional,
   IsUUID,
   Max,
+  Matches,
   Min,
 } from 'class-validator';
 import { DocumentStatus } from '../../documents/entities/document.entity';
 export class CreateUpgradeDto {
+  @IsOptional() @Matches(/^kb_vector_[a-f0-9]{32}$/) vectorCollection?: string;
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)

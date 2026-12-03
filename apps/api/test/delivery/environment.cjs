@@ -119,6 +119,8 @@ class DeliveryTestEnvironment {
       '-f',
       '/schema/migrations/010_index_upgrades.sql',
       '-f',
+      '/schema/migrations/012_vector_backend.sql',
+      '-f',
       '/schema/migrations/007_generation_retention.sql',
       '-f',
       '/schema/migrations/008_parse_checkpoints.sql',
