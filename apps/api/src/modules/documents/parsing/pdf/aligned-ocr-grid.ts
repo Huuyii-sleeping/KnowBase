@@ -17,7 +17,10 @@ const tokens = (line: string): Token[] =>
   }));
 
 /** Infer candidate cells only from consistent OCR text anchors, never values or business labels. */
-export function alignedOcrGrid(content: string): AlignedOcrGrid | undefined {
+export function alignedOcrGrid(
+  content: string,
+  options?: { reviewLeadingFragment: true },
+): AlignedOcrGrid | undefined {
   if (content.length > TABLE_LIMITS.maxCharacters) return;
   const fenced = content
     .replace(/\r\n/g, '\n')
@@ -59,18 +62,22 @@ export function alignedOcrGrid(content: string): AlignedOcrGrid | undefined {
       if (
         column < 0 ||
         row[column] ||
-        (column < header.length - 1 && token.end > header[column + 1].start - 1)
+        (column < header.length - 1 &&
+          token.end > header[column + 1].start - 1)
       )
         return;
       row[column] = token.text;
     }
     // An unlabeled sparse row could be a wrapped cell or continuation, not a new record.
-    if (!row[0]) return;
+    const leadingFragment =
+      options?.reviewLeadingFragment && rows.length === 1 && !row[0];
+    if (!row[0] && !leadingFragment) return;
     if (row.every(Boolean)) complete++;
-    else missing = true;
+    else if (!leadingFragment) missing = true;
     rows.push(row);
   }
   // Sparse rows require two complete data rows to corroborate the column anchors.
   if ((missing || caption) && complete < 2) return;
+  if (options?.reviewLeadingFragment && (!complete || rows[1][0])) return;
   return { rows, ...(caption ? { caption } : {}) };
 }

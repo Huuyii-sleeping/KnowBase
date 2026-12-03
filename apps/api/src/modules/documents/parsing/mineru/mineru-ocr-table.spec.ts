@@ -22,7 +22,9 @@ async function parse(text: string) {
         blocks: [
           {
             type: 'table',
-            content: '```\n' + text + '\n```',
+            content: text.startsWith('<table>')
+              ? text
+              : '```\n' + text + '\n```',
             image_source: 'images/table.jpg',
             bbox: [0.1, 0.2, 0.9, 0.8],
           },
@@ -41,7 +43,10 @@ async function parse(text: string) {
       [
         'middle_json.json',
         Buffer.from(
-          JSON.stringify({ schema: 'docvortex.middle', schema_version: '2.0' }),
+          JSON.stringify({
+            schema: 'docvortex.middle',
+            schema_version: '2.0',
+          }),
         ),
       ],
       ['markdown.md', Buffer.from('original')],
@@ -73,7 +78,9 @@ describe('MinerU scanned table candidate delivery', () => {
       ).toEqual(last);
       expect(table.table!.cells).toHaveLength(12);
       expect(
-        table.table!.cells.every((x) => x.columnSpan === 1 && x.rowSpan === 1),
+        table.table!.cells.every(
+          (x) => x.columnSpan === 1 && x.rowSpan === 1,
+        ),
       ).toBe(true);
       expect(table.source).toMatchObject({
         page: 1,
@@ -84,10 +91,13 @@ describe('MinerU scanned table candidate delivery', () => {
       expect(result.quality?.issues).toContainEqual(
         expect.objectContaining({
           code: 'PDF_TABLE_ALIGNED_TEXT_REVIEW',
+          message: expect.stringContaining(
+            'whether the title belongs to a merged cell',
+          ),
           page: 1,
         }),
       );
-      expect(result.parseStrategy).toContain('pdf-tables-v2');
+      expect(result.parseStrategy).toContain('pdf-tables-v3');
       expect(result.evidence?.[0].text).toContain(text);
       const raw = uploadAsset.mock.calls.find(
         ([input]) => input.fileName === 'mineru-structure.json',
@@ -97,6 +107,39 @@ describe('MinerU scanned table candidate delivery', () => {
       );
     },
   );
+  it('retains reported row and column spans with page provenance and mandatory review', async () => {
+    const tableHtml =
+      '<table><thead><tr><th colspan="2">校准复核</th></tr><tr><th>设备</th><th>状态</th></tr></thead>' +
+      '<tbody><tr><td rowspan="2">探头甲</td><td>待复验</td></tr><tr><td>未测</td></tr></tbody></table>';
+    const { result } = await parse(tableHtml);
+    const block = result.blocks?.find((x) => x.table);
+    expect(result.markdown).toContain(tableHtml);
+    expect(block?.table?.cells).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          text: '校准复核',
+          row: 1,
+          column: 1,
+          columnSpan: 2,
+        }),
+        expect.objectContaining({
+          text: '探头甲',
+          row: 3,
+          column: 1,
+          rowSpan: 2,
+        }),
+        expect.objectContaining({ text: '未测', row: 4, column: 2 }),
+      ]),
+    );
+    expect(block?.source?.page).toBe(1);
+    expect(result.ready).toBe(false);
+    expect(result.quality?.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'PDF_TABLE_EXPLICIT_SPANS_REVIEW',
+        page: 1,
+      }),
+    );
+  });
   it('retains ambiguous OCR unchanged and requests review instead of inventing cells', async () => {
     const text =
       '设备        偏差       状态\n探头甲  -1.25  待复核\n探头乙       0.00     合格';

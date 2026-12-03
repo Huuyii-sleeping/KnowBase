@@ -1,4 +1,7 @@
-import { DocumentBlock } from '../../ingestion/document-structure';
+import {
+  DocumentBlock,
+  tableSourceForRows,
+} from '../../ingestion/document-structure';
 import { EvidenceUnit } from './evidence.types';
 
 /** Bounded canonical anchor-cell groups; merged values are never expanded here. */
@@ -18,7 +21,7 @@ export function tableEvidence(
       id: `${table.id}-${units.length}`,
       kind: 'table',
       source: {
-        ...block.source,
+        ...tableSourceForRows(block.source, cells[0].row, cells.at(-1)!.row),
         tableId: table.id,
         tableRowStart: cells[0].row,
         tableRowEnd: cells.at(-1)!.row,

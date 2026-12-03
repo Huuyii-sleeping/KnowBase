@@ -14,7 +14,7 @@ function EvidenceItem({
   onLocate,
 }: {
   unit: DocumentEvidence;
-  onLocate: () => void;
+  onLocate: (page?: number) => void;
 }) {
   const source = unit.source;
   const cells = Array.isArray(unit.data.cells)
@@ -36,9 +36,23 @@ function EvidenceItem({
           ? `${source.startMs / 1000}–${(source.endMs ?? source.startMs) / 1000} 秒`
           : ''}
       </p>
-      <Button variant="outline" size="sm" onClick={onLocate}>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onLocate(source.page)}
+      >
         定位原件
       </Button>
+      {source.tableContinuation && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-2"
+          onClick={() => onLocate(source.tableContinuation?.page)}
+        >
+          定位续行第 {source.tableContinuation.page} 页
+        </Button>
+      )}
       <p className="whitespace-pre-wrap">{unit.text}</p>
       {cells.length > 0 && (
         <div className="overflow-auto">
@@ -66,7 +80,8 @@ function EvidenceItem({
                     {String(
                       cell.formula ??
                         cell.coveredBy ??
-                        (Number(cell.rowSpan) > 1 || Number(cell.columnSpan) > 1
+                        (Number(cell.rowSpan) > 1 ||
+                        Number(cell.columnSpan) > 1
                           ? `${cell.rowSpan}×${cell.columnSpan}`
                           : ''),
                     )}
@@ -135,7 +150,10 @@ export function DocumentEvidencePanel({
   document: DocumentDetail;
   taskId?: string;
 }) {
-  const [selected, setSelected] = useState<DocumentEvidence | null>(null);
+  const [selected, setSelected] = useState<{
+    unit: DocumentEvidence;
+    page?: number;
+  } | null>(null);
   const [opened, setOpened] = useState(false),
     [offset, setOffset] = useState(0);
   const [result, setResult] = useState<EvidencePage | null>(null),
@@ -169,15 +187,15 @@ export function DocumentEvidencePanel({
             <DocumentResource
               objectKey={document.storageKey}
               mimeType={document.mimeType}
-              page={selected?.source.page}
+              page={selected?.page}
               startMs={
-                selected?.data.originalTimelineReliable === false
+                selected?.unit.data.originalTimelineReliable === false
                   ? undefined
-                  : selected?.source.startMs === undefined
+                  : selected?.unit.source.startMs === undefined
                     ? undefined
-                    : selected.source.startMs +
-                      (typeof selected.data.originalStartMs === 'number'
-                        ? selected.data.originalStartMs
+                    : selected.unit.source.startMs +
+                      (typeof selected.unit.data.originalStartMs === 'number'
+                        ? selected.unit.data.originalStartMs
                         : 0)
               }
             />
@@ -193,7 +211,7 @@ export function DocumentEvidencePanel({
                   <EvidenceItem
                     key={unit.id}
                     unit={unit}
-                    onLocate={() => setSelected(unit)}
+                    onLocate={(page) => setSelected({ unit, page })}
                   />
                 ))}
                 <div className="flex gap-2">

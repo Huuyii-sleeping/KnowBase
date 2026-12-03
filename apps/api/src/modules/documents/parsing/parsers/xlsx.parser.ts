@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
+import { readWorkbook } from '../xlsx/read-workbook';
 import { tableToMarkdown } from '../markdown-table.util';
 import {
   FileParserContext,
@@ -16,8 +17,7 @@ export class XlsxParser implements FormatParser {
     fileName: string,
     _context: FileParserContext,
   ): Promise<ParsedDocument> {
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as any);
+    const workbook = await readWorkbook(buffer);
 
     const sections: SourceSection[] = [];
     let markdown = `# ${titleFromFileName(fileName)}\n\n`;
@@ -46,7 +46,11 @@ export class XlsxParser implements FormatParser {
         source: {
           sheet: sheet.name,
           ...(rows.length
-            ? { rowStart: 1, rowEnd: rows.length, worksheetColumns: sheet.columnCount }
+            ? {
+                rowStart: 1,
+                rowEnd: rows.length,
+                worksheetColumns: sheet.columnCount,
+              }
             : {}),
         },
       });
@@ -66,6 +70,11 @@ export class XlsxParser implements FormatParser {
   }
 
   private cellToText(cell: ExcelJS.Cell): string {
+    if (cell.type === ExcelJS.ValueType.Formula) {
+      const result: unknown = cell.result;
+      if (result === 0 || result === false) return String(result);
+      if (result === null || result === undefined) return '';
+    }
     if (cell.text) {
       return cell.text.replace(/\r?\n/g, ' ').trim();
     }
