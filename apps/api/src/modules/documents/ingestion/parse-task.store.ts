@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, EntityManager } from 'typeorm';
 import { createHash, randomUUID } from 'node:crypto';
@@ -13,6 +13,7 @@ import {
   DEFAULT_MINERU_TIER,
 } from '../parsing/parser-defaults';
 import { ParseTask, ParseTaskSuperseded } from './parse-task.types';
+import { PDF_TABLE_STRATEGY } from '../parsing/pdf/pdf-table-normalizer';
 
 @Injectable()
 export class ParseTaskStore {
@@ -27,7 +28,7 @@ export class ParseTaskStore {
     this.fingerprint = createHash('sha256')
       .update(
         JSON.stringify([
-          'evidence-pipeline-v6:xlsx-native-v1:html-native-v1:pdf-tables-v2:documents-only',
+          `evidence-pipeline-v6:xlsx-native-v1:html-native-v1:${PDF_TABLE_STRATEGY}:documents-only`,
           ...[
             'XLS_EVIDENCE_PYTHON',
             'IMAGE_ANALYSIS_MODE',
@@ -44,7 +45,11 @@ export class ParseTaskStore {
     this.leaseMs = integerOption(config, 'INGESTION_TASK_LEASE_MS', 120000);
     if (this.leaseMs < 3000)
       throw new Error('INGESTION_TASK_LEASE_MS must be at least 3000');
-    this.maxAttempts = integerOption(config, 'INGESTION_TASK_MAX_ATTEMPTS', 3);
+    this.maxAttempts = integerOption(
+      config,
+      'INGESTION_TASK_MAX_ATTEMPTS',
+      3,
+    );
   }
 
   async create(
@@ -74,7 +79,11 @@ export class ParseTaskStore {
     return id;
   }
 
-  private async dispatch(manager: EntityManager, taskId: string, delayMs = 0) {
+  private async dispatch(
+    manager: EntityManager,
+    taskId: string,
+    delayMs = 0,
+  ) {
     await this.outbox.schedule(
       manager,
       {
@@ -120,6 +129,24 @@ export class ParseTaskStore {
       [task.id, task.run_id, this.leaseMs],
     );
     if (!rows.length) throw new ParseTaskSuperseded();
+  }
+
+  async reserveReviewContent(
+    taskId: string,
+    draftId: string,
+    correctionId: string,
+  ) {
+    const result = await this.source.query(
+      `WITH reserved AS (
+        UPDATE kh_document_parse_task
+        SET content_ids=array_append(content_ids,$3::uuid), updated_at=clock_timestamp()
+        WHERE id=$1 AND content_id=$2 AND state='needs_review'
+        RETURNING id
+      ) SELECT id FROM reserved`,
+      [taskId, draftId, correctionId],
+    );
+    if (!result.length)
+      throw new ConflictException('Parse draft is no longer current');
   }
 
   async checkpoint(task: ParseTask): Promise<void> {

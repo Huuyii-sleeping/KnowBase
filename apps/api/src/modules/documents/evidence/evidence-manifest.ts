@@ -29,6 +29,7 @@ export function evidenceManifest(units: EvidenceUnit[], assetKeys: string[]) {
         'image',
         'table',
         'worksheet_row',
+        'footnote',
         'audio_segment',
         'video_scene',
         'web_snapshot',

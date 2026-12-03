@@ -8,6 +8,9 @@ const {
 } = require('../delivery/environment.cjs');
 const { load, MESSAGE_QUEUE_NAMES } = require('../delivery/runtime.cjs');
 const { Document } = load('documents/entities/document.entity.js');
+const { ParseDraftService } = load(
+  'documents/ingestion/parse-draft.service.js',
+);
 const { ParseTaskStore } = load('documents/ingestion/parse-task.store.js');
 const { ParseTaskCleanupStore } = load(
   'documents/ingestion/parse-task-cleanup.store.js',
@@ -52,6 +55,7 @@ beforeEach(async () => {
   bodies = new Map();
   content = {
     verifyEvidence: async () => undefined,
+    extractedEvidence: async () => [],
     findByContentId: async (id) => bodies.get(id),
     create: async (value) => {
       bodies.set(value.contentId, value);
@@ -178,7 +182,10 @@ test('expired work resumes its remote task, fences the old owner and stops at th
   const cleanup = await env.source.query(
     "SELECT body FROM kh_pipeline_outbox WHERE routing_key='document.assets.delete'",
   );
-  assert.equal(JSON.parse(cleanup[0].body).keys[0], `assets/${doc.id}/old.png`);
+  assert.equal(
+    JSON.parse(cleanup[0].body).keys[0],
+    `assets/${doc.id}/old.png`,
+  );
 });
 
 test('manual edits invalidate active work; stale results cannot replace the edited body', async () => {
@@ -239,7 +246,10 @@ test('attempt cleanup excludes adopted history and current work, and cancels onl
   const cleanup = new ParseTaskCleanupStore(env.source);
   const first = await tasks.claim((await tasks.latest(doc.id)).id);
   await tasks.remote(first, 'adopted-remote');
-  await new ParseResultService(env.source, content, tasks).apply(first, parsed);
+  await new ParseResultService(env.source, content, tasks).apply(
+    first,
+    parsed,
+  );
   assert.deepEqual((await tasks.find(first.id)).content_ids, []);
   const revisions = new DocumentRevisionService(
     env.source,
@@ -290,7 +300,9 @@ test('attempt cleanup excludes adopted history and current work, and cancels onl
 });
 
 test('durable extraction resumes after publication failure without reading or parsing the source again', async () => {
-  const { ParseJobService } = load('documents/ingestion/parse-job.service.js');
+  const { ParseJobService } = load(
+    'documents/ingestion/parse-job.service.js',
+  );
   const { Readable } = require('node:stream');
   const doc = await document();
   const results = new ParseResultService(env.source, content, tasks);
@@ -356,7 +368,9 @@ test('durable extraction resumes after publication failure without reading or pa
 });
 
 test('missing checkpoints are invalidated so recovery can extract a new artifact', async () => {
-  const { ParseJobService } = load('documents/ingestion/parse-job.service.js');
+  const { ParseJobService } = load(
+    'documents/ingestion/parse-job.service.js',
+  );
   const doc = await document();
   const task = await tasks.claim((await tasks.latest(doc.id)).id);
   await new ParseResultService(env.source, content, tasks).checkpoint(
@@ -492,5 +506,78 @@ test('rejecting or superseding a draft never replaces the adopted body and sched
   await assert.rejects(
     drafts.read(doc.id, next.taskId, user),
     /no longer current/,
+  );
+});
+
+test('reviewed table corrections clean up a failed revision and adopt exactly one concurrent request', async () => {
+  const doc = await document();
+  const task = await tasks.claim((await tasks.latest(doc.id)).id);
+  const markdown =
+    '<table><caption>Calibration</caption><thead><tr><th>ID</th><th>Value</th></tr></thead><tbody><tr><td>A</td><td>0</td></tr></tbody></table>\n';
+  await new ParseResultService(env.source, content, tasks).apply(task, {
+    ...parsed,
+    markdown,
+    ready: false,
+    sections: [{ start: 0, end: markdown.length, source: { page: 1 } }],
+    parseStrategy: 'mineru-v4-adapter-v2:4.2.3:flash:pdf-tables-v3',
+    quality: {
+      status: 'needs_review',
+      issues: [
+        {
+          code: 'PDF_TABLE_ALIGNED_TEXT_REVIEW',
+          message: 'Check original',
+          page: 1,
+        },
+      ],
+    },
+  });
+  const drafts = new ParseDraftService(env.source, content, tasks, access);
+  const dto = {
+    taskId: task.id,
+    accept: true,
+    acknowledgeIssues: true,
+    note: 'Confirmed from the original',
+    tableCorrectionIds: ['merged-title-0'],
+  };
+  const repository = env.source.getRepository(Document);
+  const create = content.create;
+  content.create = async (body) => {
+    await create(body);
+    throw new Error('write failed after storing correction');
+  };
+  await assert.rejects(drafts.review(doc.id, dto, user), /write failed/);
+  assert.deepEqual([...bodies.keys()], [task.content_id]);
+  assert.equal((await tasks.find(task.id)).state, 'needs_review');
+  assert.equal(
+    (await repository.findOneBy({ id: doc.id })).contentId,
+    doc.contentId,
+  );
+
+  content.create = create;
+  const outcomes = await Promise.allSettled([
+    drafts.review(doc.id, dto, user),
+    drafts.review(doc.id, dto, user),
+  ]);
+  assert.deepEqual(outcomes.map((outcome) => outcome.status).sort(), [
+    'fulfilled',
+    'rejected',
+  ]);
+  assert.equal(
+    outcomes
+      .find((outcome) => outcome.status === 'rejected')
+      .reason.getStatus(),
+    409,
+  );
+  const current = await repository.findOneBy({ id: doc.id });
+  assert.equal(current.version, doc.version + 1);
+  assert.notEqual(current.contentId, task.content_id);
+  assert.equal(bodies.get(task.content_id).markdown, markdown);
+  assert.match(
+    bodies.get(current.contentId).markdown,
+    /<th colspan="2">Calibration<\/th>/,
+  );
+  assert.equal(
+    (await tasks.find(task.id)).content_ids.includes(current.contentId),
+    false,
   );
 });

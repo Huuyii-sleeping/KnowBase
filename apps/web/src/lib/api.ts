@@ -43,7 +43,8 @@ export const authStorage = {
   },
   subscribe: (listener: () => void) => {
     window.addEventListener('knowbase-auth-changed', listener);
-    return () => window.removeEventListener('knowbase-auth-changed', listener);
+    return () =>
+      window.removeEventListener('knowbase-auth-changed', listener);
   },
 };
 
@@ -109,6 +110,7 @@ export interface DocumentEvidence {
     startMs?: number;
     endMs?: number;
     bbox?: number[];
+    tableContinuation?: { row: number; page: number };
   };
   objectKeys: string[];
   text: string;
@@ -122,6 +124,14 @@ export interface EvidencePage {
   limit: number;
   items: DocumentEvidence[];
 }
+export interface ParseTableCorrection {
+  id: string;
+  kind: 'merged-title' | 'split-row';
+  pages: number[];
+  before: string[][];
+  after: string[];
+}
+
 export interface ParseDraft {
   contentId: string;
   markdown: string;
@@ -129,6 +139,7 @@ export interface ParseDraft {
   quality?: DocumentContent['quality'];
   evidenceManifest?: { count: number; digest: string };
   ready?: boolean;
+  tableCorrections?: ParseTableCorrection[];
 }
 
 export interface DocumentTableEvidence {
@@ -206,7 +217,7 @@ export interface ResolvedSource {
   storageKey: string;
   mimeType: string;
   location:
-    | { kind: 'pdf'; page: number }
+    | { kind: 'pdf'; page: number; continuationPages?: number[] }
     | { kind: 'slide'; slide: number }
     | { kind: 'sheet'; sheet: string; cellRange?: string }
     | { kind: 'original' };
@@ -451,8 +462,14 @@ function activeDocumentsApi() {
 }
 
 export const documentsApi = {
-  resolveSource(id: string, query: string, signal: AbortSignal): Promise<ResolvedSource> {
-    return request(`/documents/${encodeURIComponent(id)}/source${query}`, { signal });
+  resolveSource(
+    id: string,
+    query: string,
+    signal: AbortSignal,
+  ): Promise<ResolvedSource> {
+    return request(`/documents/${encodeURIComponent(id)}/source${query}`, {
+      signal,
+    });
   },
   async importWeb(url: string): Promise<{ id: string }> {
     const result = await request<{ id: string }>('/documents/import-web', {
@@ -465,7 +482,10 @@ export const documentsApi = {
     return result;
   },
   evidence(id: string, offset = 0, taskId?: string): Promise<EvidencePage> {
-    const query = new URLSearchParams({ offset: String(offset), limit: '20' });
+    const query = new URLSearchParams({
+      offset: String(offset),
+      limit: '20',
+    });
     if (taskId) query.set('draftTaskId', taskId);
     return request(`/documents/${id}/evidence?${query}`);
   },
@@ -478,11 +498,18 @@ export const documentsApi = {
     accept: boolean,
     acknowledgeIssues: boolean,
     note: string,
+    tableCorrectionIds?: string[],
   ): Promise<{ accepted: boolean }> {
     return request(`/documents/${id}/parse-review`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskId, accept, acknowledgeIssues, note }),
+      body: JSON.stringify({
+        taskId,
+        accept,
+        acknowledgeIssues,
+        note,
+        tableCorrectionIds,
+      }),
     });
   },
   resourceAccess(

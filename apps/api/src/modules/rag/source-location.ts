@@ -1,7 +1,7 @@
 import type { ChunkRange } from '../pipeline/chunk/chunk.types';
 
 export type SourceLocation =
-  | { kind: 'pdf'; page: number }
+  | { kind: 'pdf'; page: number; continuationPages?: number[] }
   | { kind: 'slide'; slide: number }
   | { kind: 'sheet'; sheet: string; cellRange?: string }
   | { kind: 'original' };
@@ -18,8 +18,21 @@ export function locateSource(
       Number.isSafeInteger(page) &&
       page > 0 &&
       ranges.every((range) => range.source?.page === page)
-    )
-      return { kind: 'pdf', page };
+    ) {
+      const continuationPages = [
+        ...new Set(
+          ranges.flatMap(({ source }) => {
+            const extra = source?.tableContinuation?.page;
+            return extra === page + 1 ? [extra] : [];
+          }),
+        ),
+      ];
+      return {
+        kind: 'pdf',
+        page,
+        ...(continuationPages.length ? { continuationPages } : {}),
+      };
+    }
   }
   if (
     mime ===
