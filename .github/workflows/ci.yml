@@ -43,6 +43,7 @@ jobs:
           python3 -m unittest discover -s apps/api/test/ingestion/runtime-check -p 'test_*.py'
           node --test tools/rag-evaluation/*.test.cjs
           node --test tools/modernization/*.test.cjs
+          node --test apps/api/test/vector-migration/fullchain-contract.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
       - name: Validate deployment configuration
         run: |
