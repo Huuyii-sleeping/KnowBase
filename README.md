@@ -9,7 +9,7 @@
 - 默认由 MinerU 将 PDF、Word/Excel/PPT（含旧格式）、静态 HTML 和图片转为 Markdown，TXT/MD 本地读取
 - 文档发布后通过 RabbitMQ 并行执行 Search、RAG、KG 三条索引管线
 - RAG 默认使用本地 Ollama `nomic-embed-text`，不需要 OpenAI API Key
-- 提供基于检索上下文的 AI 问答与引用来源，默认 DeepSeek，可显式选择本地 Ollama
+- 提供基于检索上下文的 AI 问答与引用来源，默认通过 LiteLLM 调用 DeepSeek Flash，可显式选择直连或本地 Ollama
 - 支持基于 Ollama 实体关系抽取的 Neo4j 知识图谱重建、删除清理和权限过滤查询
 - 支持通过 Langfuse Self-hosted 记录 RAG 问答链路
 
@@ -45,7 +45,9 @@ Docker 初始化脚本只会在对应数据卷第一次创建时执行。修改�
 
 ## 启动 API
 
-按默认配置启动前，在本机配置 `DEEPSEEK_API_KEY`。只使用本地回答时，将 `CHAT_MODEL_PROVIDER` 设为 `ollama` 并准备 `OLLAMA_CHAT_MODEL` 指定的模型（模板为 `qwen2.5:7b`）；上面的 0.5B 模型用于图谱抽取。回答提供方与文档解析服务独立，详见 [模型配置](./docs/answer-model-provider.md)。
+Node.js 最低版本为 22，开发验收使用 Node 24，CI 覆盖 Node 22/24；LangChain OpenAI 适配器要求 Node 22+。
+
+按默认配置启动前，按 [M3 网关说明](./docs/modernization/m3-model-gateway.md) 启动 LiteLLM，并在 API 环境设置 `LITELLM_API_KEY`、`LITELLM_BASE_URL`。供应方 `DEEPSEEK_API_KEY` 仅交给网关；旧 `.env.example` 为冻结历史模板，需叠加 `deploy/litellm.env.example` 的 API 配置，显式旧 provider 不会自动覆盖。只使用本地回答时，将 `CHAT_MODEL_PROVIDER` 设为 `ollama` 并准备 `OLLAMA_CHAT_MODEL` 指定的模型（模板为 `qwen2.5:7b`）；上面的 0.5B 模型用于图谱抽取。回答提供方与文档解析服务独立，详见 [模型配置](./docs/answer-model-provider.md)。
 
 已有库的迁移、写入窗口、批次试升级和回退步骤统一见 [发布操作单](./docs/ingestion-release-runbook.md)，合并审阅入口见 [发布准备](./docs/ingestion-release-preparation.md)。
 

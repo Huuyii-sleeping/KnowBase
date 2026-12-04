@@ -1,6 +1,8 @@
 # 问答模型接入
 
-项目问答生成默认使用 DeepSeek 托管 API，通过 API Key、Base URL 和模型名称连接；问答 API 不再需要在本机加载 Qwen 权重。代码与示例的默认模型为 `deepseek-v4-pro`；用户实际配置为 `deepseek-flash`，接入器按环境配置调用。Flash 的首轮真实回归见[DeepSeek 验证](answer-deepseek-validation.md)，不能把该结果归给未经本项目实测的 Pro。
+当前代码默认通过 LiteLLM 1.112.0 调用 DeepSeek Flash。启动、独立网关密钥、显式直连回退及边界见 [M3 网关说明](modernization/m3-model-gateway.md) 和 [M3 验收](modernization/m3-acceptance-report.md)。已有 `.env` 的显式 `CHAT_MODEL_PROVIDER=deepseek` 仍保持直连，部署须手动改为 `litellm`；合并代码不代表旧进程已切换。
+
+下文保留直连适配器与历史 DeepSeek 验证的说明，不代表当前网关默认配置。直连接入器历史默认模型仍为 `deepseek-v4-pro`，回退到当前同一模型时须显式设置 `DEEPSEEK_MODEL=deepseek-flash`，不得依靠隐式默认改变模型。
 
 ## 配置与启动
 
@@ -10,7 +12,7 @@
 CHAT_MODEL_PROVIDER=deepseek
 DEEPSEEK_API_KEY=在本地填写平台密钥
 DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_MODEL=deepseek-v4-pro
+DEEPSEEK_MODEL=deepseek-flash
 ```
 
 完成其余数据库等项目环境配置后，在仓库根启动：
@@ -21,7 +23,7 @@ npm run start:dev
 
 首次配置可复制仓库根的 `.env.example` 为 `apps/api/.env` 后填写（已有 `.env` 时直接编辑，避免覆盖）。直接运行编译产物时，则以该进程实际工作目录为准。
 
-`CHAT_MODEL_PROVIDER` 默认就是 `deepseek`，显式写出是为了部署清晰。`DEEPSEEK_BASE_URL` 为 API 根地址（可带 `/v1`），不要填写完整的 `/chat/completions` 路径；接入器会请求该根地址下的 `/chat/completions`。兼容代理可替换 Base URL 和模型名，但必须支持这里使用的 Chat Completions 及 `thinking` 参数，并以实际测试验证。密钥只放在后端环境，不能放 `VITE_` 变量、前端代码或 Git。
+`CHAT_MODEL_PROVIDER=deepseek` 是显式迁移回退选项；当前缺省为 `litellm`。`DEEPSEEK_BASE_URL` 为 API 根地址（可带 `/v1`），不要填写完整的 `/chat/completions` 路径；接入器会请求该根地址下的 `/chat/completions`。兼容代理可替换 Base URL 和模型名，但必须支持这里使用的 Chat Completions 及 `thinking` 参数，并以实际测试验证。密钥只放在后端环境，不能放 `VITE_` 变量、前端代码或 Git。
 
 DeepSeek 缺少密钥时 API 启动会报出配置缺失，未知 provider 或非法 Base URL 同样明确失败；不会在未说明的情况下回退成本地 Qwen。显式 `DEEPSEEK_MODEL` 决定实际模型，不读取 `OLLAMA_CHAT_MODEL` 作为远程模型名。模型名称写入生成观测记录，不再从 Ollama 环境变量推测；密钥不会作为模型元数据输出。
 

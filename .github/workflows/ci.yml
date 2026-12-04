@@ -16,6 +16,9 @@ jobs:
   unit-and-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
       - name: Install pinned package manager and locked dependencies
         run: |
           npm install --global pnpm@11.6.0
@@ -45,6 +48,8 @@ jobs:
           node --test tools/modernization/*.test.cjs
           node --test apps/api/test/vector-migration/fullchain-contract.test.cjs
           node --test apps/api/test/vector-migration/quote-coverage.test.cjs
+          node --test apps/api/test/model-gateway/config.test.cjs apps/api/test/model-gateway/relay.test.cjs apps/api/test/model-gateway/environment.test.cjs
+          node --test apps/api/test/langchain/*.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
       - name: Validate deployment configuration
         run: |
@@ -52,3 +57,29 @@ jobs:
           docker compose -f deploy/docker-compose.milvus-shadow-test.yml --profile inspect config --quiet
           docker compose -f deploy/docker-compose.milvus.yml --profile inspect config --quiet
           docker compose -f deploy/docker-compose.milvus-shadow-test.yml -f deploy/docker-compose.vector-migration-test.yml --profile inspect config --quiet
+          DEEPSEEK_API_KEY=ci-validation-only LITELLM_MASTER_KEY=ci-validation-only docker compose -f deploy/docker-compose.litellm.yml config --quiet
+
+  model-gateway-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install pinned application and gateway dependencies
+        run: |
+          npm install --global pnpm@11.6.0
+          pnpm install --frozen-lockfile
+          python -m venv /tmp/knowbase-gateway
+          /tmp/knowbase-gateway/bin/pip install -c services/model-gateway/requirements.lock.txt -r services/model-gateway/requirements.txt
+          /tmp/knowbase-gateway/bin/pip check
+      - name: Real LiteLLM contract against local fake supplier only
+        env:
+          M3_GATEWAY_PYTHON: /tmp/knowbase-gateway/bin/python
+        run: |
+          pnpm --filter @knowbase/api build
+          node --test --test-concurrency=1 apps/api/test/model-gateway/contract.test.cjs

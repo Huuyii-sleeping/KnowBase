@@ -96,7 +96,8 @@ for (const kind of [
           .update(d.id, { team: 'A', permissions: { visibility: 'TEAM' } });
       let calls = 0,
         aborted = 0,
-        app;
+        app,
+        gateway;
       const upstream = createServer(async (req, res) => {
         for await (const _ of req) {
         }
@@ -108,8 +109,22 @@ for (const kind of [
       await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
       try {
         const prompts = new AnswerPromptService();
+        if (process.env.SOURCE_ACCESS_MODEL_PROVIDER === 'litellm') {
+          const { startGateway } = require('../model-gateway/environment.cjs');
+          gateway = await startGateway({
+            upstream: `http://127.0.0.1:${upstream.address().port}/v1`,
+            output: `reports/modernization-m3/source-access-${process.pid}-${kind}`,
+          });
+        }
         const model = new ChatModelService(
           new ConfigService({
+            CHAT_MODEL_PROVIDER: gateway ? 'litellm' : 'deepseek',
+            ...(gateway
+              ? {
+                  LITELLM_BASE_URL: gateway.origin + '/v1',
+                  LITELLM_API_KEY: gateway.key,
+                }
+              : {}),
             DEEPSEEK_API_KEY: 'local-fixture-only',
             DEEPSEEK_BASE_URL: `http://127.0.0.1:${upstream.address().port}/v1`,
           }),
@@ -192,13 +207,17 @@ for (const kind of [
           .getRepository(User)
           .update(user.id, { team: 'A', active: true });
         if (app) await app.close();
+        await gateway?.close();
         await new Promise((resolve) => {
           upstream.close(resolve);
           upstream.closeAllConnections();
         });
       }
     },
-    { timeout: 15000 },
+    {
+      timeout:
+        process.env.SOURCE_ACCESS_MODEL_PROVIDER === 'litellm' ? 120000 : 15000,
+    },
   );
 }
 

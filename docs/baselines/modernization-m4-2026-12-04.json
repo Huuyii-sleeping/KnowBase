@@ -1,0 +1,144 @@
+{
+  "schema": "m4-component-adaptation-acceptance-v1",
+  "date": "2026-12-04",
+  "baseCommit": "eb6f9c2060f786faea767014fbfb30a3f1cf00fe",
+  "branch": "codex/rag-modernization-m4",
+  "status": "code-and-isolated-validation-complete",
+  "productionEnvironmentChanged": false,
+  "paidModelCalls": 0,
+  "versions": {
+    "@langchain/core": "1.5.1",
+    "@langchain/openai": "1.8.6",
+    "@langchain/ollama": "1.3.1",
+    "@langchain/textsplitters": "1.0.2",
+    "@langchain/langgraph": "1.7.6",
+    "zod": "4.6.6"
+  },
+  "runtime": {
+    "nodeMinimum": "22",
+    "fullLocalRegression": "24.16.0",
+    "isolatedCompatibility": "22.23.1",
+    "platform": "darwin-arm64",
+    "ciMatrix": ["22", "24"],
+    "remoteCiRun": false
+  },
+  "checks": {
+    "apiUnit": 1103,
+    "apiFiles": 169,
+    "webUnit": 289,
+    "webFiles": 33,
+    "apiBuild": true,
+    "webBuild": true,
+    "offlineNodeTools": 192,
+    "offlineNodeGroups": [9, 101, 49, 9, 5, 4, 6, 6, 3],
+    "pythonUnit": 3,
+    "realGatewayContract": 12,
+    "sourceAccessThroughRealGateway": 9,
+    "milvusHttpLifecycle": 27,
+    "node22Components": 6,
+    "frozenInstall": true,
+    "composeConfigurations": 5,
+    "ciYamlParsed": true,
+    "newSourceAndToolsFormatting": true,
+    "masterM4SectionFormatting": true,
+    "diffWhitespace": true
+  },
+  "parity": {
+    "retrievalPositions": 100,
+    "savedSdkOutputs": 64,
+    "localSdkHttpRequests": 64,
+    "chunkDocuments": 40,
+    "persistedChunks": 89,
+    "persistedChunkJsonEqual": true,
+    "comparison": "Same-input before/after Document conversion; saved M3 outputs through actual upgraded SDK and production generation parser.",
+    "chunkNormalization": "Persisted JSON omits in-memory optional undefined fields; comparison includes content/hash/retrieval text/source ranges.",
+    "freshInference": false,
+    "semanticImprovementClaimed": false,
+    "performanceImprovementClaimed": false
+  },
+  "failuresRetained": [
+    {
+      "scope": "Milvus HTTP environment setup",
+      "reason": "Docker image pull CloudFront EOF; business scenarios did not run.",
+      "resolution": "Reran with existing local images using DELIVERY_TEST_PULL_POLICY=never; 27/27 passed.",
+      "log": "/tmp/knowbase-m4-lifecycle.log"
+    }
+  ],
+  "boundaries": [
+    "M3 gateway 23/24 strict statement support and one timeout remain recorded; replay does not replace new inference.",
+    "Only minimal bounded LangGraph compatibility tested; no production Agent before M6.",
+    "Retriever cancellation stops returning late evidence; underlying retrieval I/O cancellation remains with existing adapters.",
+    "Node22 local run covers components and offline replay; full Node22 regression configured in CI but not run remotely.",
+    "Business Milvus migration and LiteLLM deployment remain separate; no business env, restart, data migration, push or merge performed.",
+    "Raw replay artifacts remain ignored; CI uses synthetic small fixtures and does not require those local archives."
+  ],
+  "reproduction": [
+    "pnpm install --frozen-lockfile",
+    "pnpm --filter @knowbase/api test --maxWorkers=2",
+    "pnpm --filter @knowbase/api build",
+    "node --test apps/api/test/langchain/*.test.cjs",
+    "node apps/api/test/langchain/replay.cjs reports/modernization-m4/<new-directory> # requires retained M2/M3 local archives",
+    "DELIVERY_TEST_PULL_POLICY=never LIFECYCLE_VECTOR_BACKEND=milvus node --test --test-concurrency=1 apps/api/test/access-lifecycle/scenarios.test.cjs",
+    "M3_GATEWAY_PYTHON=/path/to/pinned/python node --test --test-concurrency=1 apps/api/test/model-gateway/contract.test.cjs",
+    "DELIVERY_TEST_PULL_POLICY=never M3_GATEWAY_PYTHON=/path/to/pinned/python SOURCE_ACCESS_MODEL_PROVIDER=litellm node --test --test-concurrency=1 apps/api/test/answer/source-access.test.cjs"
+  ],
+  "rawArtifacts": {
+    "offlineReplay": {
+      "path": "reports/modernization-m4/offline-replay-final/report.json",
+      "sha256": "2bb3d39ac7666e55ce583858a74d18a19b2634e56be86b506e0319718115e294"
+    },
+    "chunkParity": {
+      "path": "reports/modernization-m4/chunk-parity.json",
+      "sha256": "a52d1194309925366b39b366ec0d86400e55d091a899a9b876b211d3be8e2cc3"
+    },
+    "m2ReplayInput": {
+      "path": "reports/modernization-m2/fullchain-acceptance/report.json",
+      "sha256": "ff0e3e0dc936712e5bc57b6fd917e30e76f0415393f085593bed7c8657c3bf24"
+    }
+  },
+  "baselineInputs": {
+    "docs/baselines/modernization-m2-fullchain-2026-12-03.json": "1c44b8ae020713ac9329b34b1cf45cfa0121cdc7f5a0c1965973cc161e70ccd2",
+    "docs/baselines/modernization-m3-2026-12-04.json": "bf595ab8f72b30522a1e18e5e98c871ea2f77803d2c70e17d67592edf0fa1fac",
+    "benchmarks/rag-modernization-v1/legacy32.json": "1ad3b43f251bfe5aa14fb7a25306d7b3cfa3652ae0534b98b976e19054ca7175"
+  },
+  "logSha256": {
+    "/tmp/knowbase-m4-release-api.log": "370f81d9a7709833ea3401dd596193bb809015f4a4701adec46e9757f6c2b2f0",
+    "/tmp/knowbase-m4-release-build.log": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538",
+    "/tmp/knowbase-m4-web.log": "53255b3778acae7170f35279b88bfe0a113d15471023f06b1010bf8221c250c8",
+    "/tmp/knowbase-m4-web-build.log": "6638407772cc657da2c7a6ee453bd28176a8ec909542f969538755d35be0f43e",
+    "/tmp/knowbase-m4-release-tools.log": "2294b3174b6fc3d3bc00559ac96464a46739504326edffb93d90680b0161fd66",
+    "/tmp/knowbase-m4-gateway-contract.log": "e70a58446eb7b7e5476027ad5360e8dd7cb0f12c66a6aa225af961b48ebd4b63",
+    "/tmp/knowbase-m4-source-access.log": "b312833d6ecf9b9c6e50ecb63335eaf57a5c22c57b8629f1ada885698e34e37a",
+    "/tmp/knowbase-m4-lifecycle-cached.log": "ff8938a6d962ab8a7503a3b3c83a4079fd371391f18a3cae5d687da3724c96a9",
+    "/tmp/knowbase-m4-lifecycle.log": "96dea8455273417a77e264bd1d5e6fe31df8c5f834660f4922c2ac7ce6a2007d",
+    "/tmp/knowbase-m4-replay-final.log": "2a67aa5e9c84791b65677b1bb521f465849916c3fd0f1a0db51775e1ea6dab9e",
+    "/tmp/knowbase-m4-node22-version.log": "b8139b18707113247bd3eba5bff8ee50ed8f6bfd5076113805af4e414abfdf23",
+    "/tmp/knowbase-m4-node22-final-tools.log": "570f0289d859cd0788d7754900030719c1e6a6713f996134c6f68d839b216830",
+    "/tmp/knowbase-m4-node22-final-replay.log": "2a67aa5e9c84791b65677b1bb521f465849916c3fd0f1a0db51775e1ea6dab9e",
+    "/tmp/knowbase-m4-release-format-ts.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m4-release-format-tools.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m4-release-config.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/knowbase-m4-frozen-install.log": "33edfa52f9fa70dbb1e1a5caf5f40e78d0c142177717b7a719240598cc4a6b4c"
+  },
+  "sourceArtifacts": {
+    "package.json": "834ac8b6686f0801c67aa60335604dd437da3d071573c721811b682274c83c21",
+    "apps/api/package.json": "10d481a04a34f096c1ab1aa1236255536dcdaa90861ab26b5c4c26586a1d0129",
+    "pnpm-lock.yaml": "c0ea7199bd9db4696e5a870d1f792704e8cd5ec63985cb718d6694f72e2a6d92",
+    ".github/workflows/ci.yml": "94a50260246d6d859f80a11dee5ef1d6ea1cc35aa00cd11cbf1e3b453dace382",
+    "apps/api/src/modules/answer/answer-retrieval.service.ts": "b2971468c94fcdd6dc53e0b186159597e106267a631b97a3b65f504290fcdb08",
+    "apps/api/src/modules/answer/ollama-chat-http.spec.ts": "a9d63468223b80c92cf8e7c693a3f935acdf9ec6e800f42534b3519d38b7452c",
+    "apps/api/src/modules/pipeline/embedding/embedding-http.spec.ts": "684d170be38fc491b1c5a99e9c7b0b35168e9a6648d3dd8129c2bf4bdc78ca43",
+    "apps/api/src/modules/search/langchain/hybrid-search-retriever.spec.ts": "1d7697eea9a99314fbf5d909ff96893282e8badbe5e1eebf8035c3a7e1d46b53",
+    "apps/api/src/modules/search/langchain/hybrid-search-retriever.ts": "818cda23d686ab2b464a0fc55f2b087905c59dc2b31d16f514321890ed86f9e0",
+    "apps/api/src/modules/search/langchain/langgraph-compatibility.spec.ts": "5ea47ecec578ddad33e76719d261401b2d24938feda6bece401b78f959f304a1",
+    "apps/api/src/modules/search/langchain/search-document.spec.ts": "b224146e8f0981692c63ecc47584612fd57e4c1b976ea27692d6208385fe53bc",
+    "apps/api/src/modules/search/langchain/search-document.ts": "43e0472bfdf1e6583276698da9cad0fbcf665f9481cb27a24e75fa80d5ea91a9",
+    "apps/api/src/modules/search/langchain/search-item.fixture.ts": "c1aaea453b9369caa7e9aa1c3d1fca0c84dd38ad3ab146fbc467740a932160f5",
+    "apps/api/test/langchain/dependencies.test.cjs": "85b0f8e4ce32ae4b1a16d54172e377830c5c8fcf2d91b09685abd7f27342306e",
+    "apps/api/test/langchain/replay-retrieval.cjs": "0f9efcdc455a1623315835b609dfe8604bbe70c1260302451d5d587186c2fdec",
+    "apps/api/test/langchain/replay-sdk.cjs": "a8d33e2f876332c9a061012aa0b404d33e251c42d9b119b0272ebd28ed66daf8",
+    "apps/api/test/langchain/replay.cjs": "c3df35843224c8bb99d6b5bb2f6fd87935827e78b33907f484df3b9f2d9aff35",
+    "apps/api/test/langchain/replay.test.cjs": "8df63e2af1e1d9e105c9f254d73adcf5d01332b3ec5bc59b434b446093c70125"
+  },
+  "nextStage": "M5 parent-child retrieval and context enrichment; not started"
+}

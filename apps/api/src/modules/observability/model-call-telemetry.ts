@@ -20,15 +20,30 @@ interface ModelCall {
   finishReason: string | null;
   failure?: ModelFailureDiagnostic;
   transport?: ModelTransportTiming;
+  returnedModel?: string;
+  cacheReadTokens?: number;
 }
 const calls = new AsyncLocalStorage<ModelCall>();
 const purposes = new AsyncLocalStorage<Purpose>();
+const routes = new AsyncLocalStorage<
+  { provider: 'litellm'; revision: string } | undefined
+>();
+
+export function withModelRoute<T>(
+  route: { provider: 'litellm'; revision: string } | undefined,
+  work: () => T,
+): T {
+  return routes.run(route, work);
+}
 
 // Observe fetch returning headers without reading, cloning or wrapping its body.
 export function beginModelFetchObservation(): () => void {
   const call = calls.getStore();
   if (!call || call.ended) return () => {};
-  const timing = (call.transport ??= { fetchCount: 0, responseCount: 0 });
+  const timing = (call.transport ??= {
+    fetchCount: 0,
+    responseCount: 0,
+  });
   timing.fetchCount++;
   let observed = false;
   return () => {
@@ -69,7 +84,10 @@ export function captureModelFailure(
   }
 }
 
-export function withModelPurpose<T>(purpose: Purpose, work: () => T): T {
+export function withModelPurpose<T>(
+  purpose: Purpose,
+  work: () => T,
+): T {
   return purposes.run(purpose, work);
 }
 
@@ -80,6 +98,23 @@ export function captureModelResponse(response: {
   const call = calls.getStore();
   if (!call || call.ended) return;
   call.usage = readTokenUsage(response);
+  const returnedModel = response.response_metadata?.model_name;
+  if (
+    typeof returnedModel === 'string' &&
+    /^[a-zA-Z0-9_.:/-]{1,120}$/.test(returnedModel)
+  )
+    call.returnedModel = returnedModel;
+  const usage = response.usage_metadata as
+    { input_token_details?: { cache_read?: unknown } } | undefined;
+  const cacheRead = usage?.input_token_details?.cache_read;
+  if (
+    typeof cacheRead === 'number' &&
+    Number.isSafeInteger(cacheRead) &&
+    cacheRead >= 0 &&
+    call.usage.inputTokens !== null &&
+    cacheRead <= call.usage.inputTokens
+  )
+    call.cacheReadTokens = cacheRead;
   const reason =
     response.response_metadata?.done_reason ??
     response.response_metadata?.finish_reason;
@@ -124,6 +159,13 @@ export async function observeModelCall<T>(
         errorCode,
         usage: call.usage,
         finishReason: call.finishReason,
+        ...(routes.getStore() ? { gateway: routes.getStore() } : {}),
+        ...(call.returnedModel
+          ? { returnedModel: call.returnedModel }
+          : {}),
+        ...(call.cacheReadTokens !== undefined
+          ? { cacheReadTokens: call.cacheReadTokens }
+          : {}),
         ...(call.failure ? { failure: call.failure } : {}),
         ...(call.transport
           ? {
@@ -134,7 +176,8 @@ export async function observeModelCall<T>(
                       // Includes body delivery and SDK parsing, not just inference.
                       afterResponseHeadersMs: Math.max(
                         0,
-                        latencyMs - call.transport.lastResponseHeadersMs,
+                        latencyMs -
+                          call.transport.lastResponseHeadersMs,
                       ),
                     }
                   : {}),
@@ -143,7 +186,9 @@ export async function observeModelCall<T>(
           : {}),
       });
     };
-    const unsubscribe = onAnswerFinished((code) => end('interrupted', code));
+    const unsubscribe = onAnswerFinished((code) =>
+      end('interrupted', code),
+    );
     try {
       const result = await work();
       end('completed');
