@@ -44,17 +44,24 @@ export async function structuredChunks(
       continue;
     }
     const source = tableSourceForRows(block.source);
+    const headingPath = source?.pdfFooter ? [] : block.headingPath;
     const scope = JSON.stringify([
-      block.headingPath,
+      headingPath,
       source
-        ? [source.page, source.slide, source.sheet, source.partition]
+        ? [
+            source.page,
+            source.slide,
+            source.sheet,
+            source.partition,
+            source.pdfFooter,
+          ]
         : null,
     ]);
     // Prefer the closest heading when a long ancestor would exhaust the context.
     const titles: string[] = [];
     let remaining = Math.floor(options.size / 2) - 2;
-    for (let i = block.headingPath.length - 1; i >= 0 && remaining > 0; i--) {
-      const title = `${'#'.repeat(i + 1)} ${block.headingPath[i]}`;
+    for (let i = headingPath.length - 1; i >= 0 && remaining > 0; i--) {
+      const title = `${'#'.repeat(i + 1)} ${headingPath[i]}`;
       if (title.length > remaining && titles.length) break;
       titles.unshift(title.slice(0, remaining));
       remaining -= title.length + 1;
@@ -114,7 +121,7 @@ export async function structuredChunks(
         pending = {
           scope,
           prefix,
-          path: block.headingPath,
+          path: headingPath,
           body,
           ranges: [range],
         };
@@ -131,7 +138,7 @@ export async function structuredChunks(
         pending = {
           scope,
           prefix,
-          path: block.headingPath,
+          path: headingPath,
           body,
           ranges: [range],
         };

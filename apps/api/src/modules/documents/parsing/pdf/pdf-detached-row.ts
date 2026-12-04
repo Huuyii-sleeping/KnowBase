@@ -134,7 +134,12 @@ export function pdfDetachedRowCorrections(
   const pageBlocks = new Map<number, DocumentBlock[]>();
   for (const block of blocks) {
     const page = block.source?.page;
-    if (!page || /^!\[[^\]]*\]\([^\n]+\)$/u.test(block.text)) continue;
+    if (
+      !page ||
+      block.source?.pdfFooter ||
+      /^!\[[^\]]*\]\([^\n]+\)$/u.test(block.text)
+    )
+      continue;
     if (!pageBlocks.has(page)) pageBlocks.set(page, []);
     pageBlocks.get(page)!.push(block);
   }
