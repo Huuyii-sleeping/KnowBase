@@ -4,6 +4,7 @@ export interface SourceLocation {
   startMs?: number;
   endMs?: number;
   page?: number;
+  pdfFooter?: true;
   slide?: number;
   slideOrderVerified?: boolean;
   sheet?: string;

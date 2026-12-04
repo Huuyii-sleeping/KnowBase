@@ -10,6 +10,7 @@ import {
   PDF_DETACHED_ROW_REVIEW,
   pdfDetachedRowCorrections,
 } from '../pdf/pdf-detached-row';
+import { PDF_FOOTER_STRATEGY, pdfFooterText } from '../pdf/pdf-footer';
 import { mineruImages } from './mineru-images';
 import { EvidenceUnit } from '../../evidence/evidence.types';
 import {
@@ -88,8 +89,16 @@ export async function mineruResult(
         (block.content !== undefined && typeof block.content !== 'string')
       )
         throw new Error('Unsupported MinerU block structure');
-      if (['header', 'footer', 'page_number'].includes(block.type)) continue;
-      let text = rewrite(block.content ?? '').trim();
+      const isPdfFooter = extension === '.pdf' && block.type === 'footer';
+      if (
+        !isPdfFooter &&
+        ['header', 'footer', 'page_number'].includes(block.type)
+      )
+        continue;
+      let text = isPdfFooter
+        ? pdfFooterText(block.content ?? '', pageNumber)
+        : rewrite(block.content ?? '').trim();
+      if (isPdfFooter && !text) continue;
       if (!known.has(block.type))
         issues.push({
           code: 'UNKNOWN_BLOCK',
@@ -157,7 +166,8 @@ export async function mineruResult(
           })),
         );
       }
-      pageText += [text, ...captions, ...footnotes].join('\n');
+      if (!isPdfFooter)
+        pageText += [text, ...captions, ...footnotes].join('\n');
       if (block.image_source)
         text += `\n\n${images.render(block.image_source, block.type)}`;
       const body = [...captions, text, ...footnotes]
@@ -180,6 +190,7 @@ export async function mineruResult(
           ...source,
           partition: pageNumber,
           blockIndex,
+          ...(isPdfFooter ? { pdfFooter: true as const } : {}),
           ...(normalizedTable?.headerPage
             ? { tableHeaderPage: normalizedTable.headerPage }
             : {}),
@@ -276,6 +287,6 @@ export async function mineruResult(
       tier: String(metadata?.tier ?? 'unknown'),
       mode: String(metadata?.parse_mode ?? 'unknown'),
     },
-    parseStrategy: `mineru-v4-adapter-v2:${producer?.version ?? 'unknown'}:${metadata?.tier ?? 'unknown'}${extension === '.pdf' ? ':' + PDF_TABLE_STRATEGY : ''}`,
+    parseStrategy: `mineru-v4-adapter-v2:${producer?.version ?? 'unknown'}:${metadata?.tier ?? 'unknown'}${extension === '.pdf' ? ':' + PDF_FOOTER_STRATEGY + ':' + PDF_TABLE_STRATEGY : ''}`,
   };
 }

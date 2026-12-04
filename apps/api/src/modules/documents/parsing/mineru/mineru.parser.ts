@@ -8,6 +8,7 @@ import { mineruArchive } from './mineru-archive';
 import { mineruResult } from './mineru-result';
 import { MINERU_FLASH_EXTENSIONS } from './mineru-formats';
 import { restoreDocxFootnotes } from '../docx/restore-docx-footnotes';
+import { restoreHtmlSourceStructure } from '../html/html-source-structure';
 import { restoreHtmlTables } from '../html/html-table-restorer';
 
 @Injectable()
@@ -112,7 +113,10 @@ export class MineruParser implements FormatParser {
       context,
       this.options.maxPages,
     );
-    if (['.html', '.htm'].includes(extname(fileName).toLowerCase()))
+    if (
+      ['.html', '.htm'].includes(extname(fileName).toLowerCase()) &&
+      !restoreHtmlSourceStructure(result, buffer)
+    )
       restoreHtmlTables(result, buffer);
     if (extname(fileName).toLowerCase() === '.docx')
       await restoreDocxFootnotes(result, buffer);
