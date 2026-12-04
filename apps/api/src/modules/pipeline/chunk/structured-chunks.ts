@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
-import { DocumentBlock } from '../../ingestion/document-structure';
+import {
+  DocumentBlock,
+  tableSourceForRows,
+} from '../../ingestion/document-structure';
 import { blockFragments } from './block-fragments';
 import { ChunkOptions, StructuredChunk } from './chunk.types';
 import { structuredTableFragments } from './table-fragments';
@@ -40,7 +43,7 @@ export async function structuredChunks(
       flush();
       continue;
     }
-    const source = block.source;
+    const source = tableSourceForRows(block.source);
     const scope = JSON.stringify([
       block.headingPath,
       source
@@ -74,11 +77,15 @@ export async function structuredChunks(
       const range = {
         start: block.start,
         end: block.end,
-        ...(block.source ? { source: block.source } : {}),
+        ...(source ? { source } : {}),
         ...(block.table
           ? {
               source: {
-                ...block.source,
+                ...tableSourceForRows(
+                  block.source,
+                  fragment.rowStart,
+                  fragment.rowEnd,
+                ),
                 tableId: block.table.id,
                 ...(block.table.format !== 'markdown' ||
                 block.table.rowCount !== block.source?.rowEnd ||

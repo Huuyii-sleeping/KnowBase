@@ -71,7 +71,11 @@ async function deliveryIndex(port) {
       assert.equal(hits.hits.hits.length, inputs.length);
       for (const [i, hit] of hits.hits.hits.entries()) {
         assert.equal(hit._source.content, inputs[i].content);
-        assert.deepEqual(hit._source.ingestion, inputs[i].metadata);
+        // Compare the JSON sent to Elasticsearch, which omits undefined fields.
+        assert.deepEqual(
+          hit._source.ingestion,
+          JSON.parse(JSON.stringify(inputs[i].metadata)),
+        );
         assert.deepEqual(hit._source.embedding, vectors[i]);
       }
       return {

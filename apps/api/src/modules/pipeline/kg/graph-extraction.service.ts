@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  GraphExtractionEntity,
   GraphExtractionProvider,
   GraphExtractionResult,
 } from './graph-extractor.types';
@@ -7,6 +8,7 @@ import {
 export interface GraphExtractionChunk {
   id: string;
   content: string;
+  locations?: readonly GraphExtractionEntity[];
 }
 
 @Injectable()
@@ -16,31 +18,71 @@ export class GraphExtractionService {
     private readonly provider: GraphExtractionProvider,
   ) {}
 
-  async extract(chunks: GraphExtractionChunk[]): Promise<GraphExtractionResult> {
-    const entities = new Map<string, { key: string; name: string; type: string }>();
+  async extract(
+    chunks: GraphExtractionChunk[],
+  ): Promise<GraphExtractionResult> {
+    const entities = new Map<
+      string,
+      { key: string; name: string; type: string }
+    >();
     const mentions = new Map<string, { chunkId: string; entityKey: string }>();
-    const relations = new Map<string, GraphExtractionResult['relations'][number]>();
+    const relations = new Map<
+      string,
+      GraphExtractionResult['relations'][number]
+    >();
 
     for (const chunk of chunks) {
       const extraction = await this.provider.extract(chunk.content);
       const localEntities = new Map<string, string>();
 
-      for (const entity of extraction.entities) {
+      const locations = new Set(
+        (chunk.locations ?? []).map((location) =>
+          this.normalize(location.name),
+        ),
+      );
+      for (const entity of [
+        ...(chunk.locations ?? []),
+        ...extraction.entities,
+      ]) {
         const normalizedName = this.normalize(entity.name);
         if (!normalizedName) continue;
-        const type = this.cleanType(entity.type);
+        const type = locations.has(normalizedName)
+          ? '地点'
+          : this.cleanType(entity.type);
         const key = this.entityKey(normalizedName, type);
         localEntities.set(normalizedName, key);
-        entities.set(key, entities.get(key) ?? { key, name: entity.name.trim(), type });
-        mentions.set(`${chunk.id}:${key}`, { chunkId: chunk.id, entityKey: key });
+        entities.set(
+          key,
+          entities.get(key) ?? { key, name: entity.name.trim(), type },
+        );
+        mentions.set(`${chunk.id}:${key}`, {
+          chunkId: chunk.id,
+          entityKey: key,
+        });
       }
 
       for (const relation of extraction.relations) {
-        const source = this.ensureEntity(relation.source, '未知', localEntities, entities);
-        const target = this.ensureEntity(relation.target, '未知', localEntities, entities);
+        const source = this.ensureEntity(
+          relation.source,
+          '未知',
+          localEntities,
+          entities,
+        );
+        const target = this.ensureEntity(
+          relation.target,
+          '未知',
+          localEntities,
+          entities,
+        );
         if (!source || !target || source === target) continue;
-        mentions.set(`${chunk.id}:${source}`, { chunkId: chunk.id, entityKey: source });
-        mentions.set(`${chunk.id}:${target}`, { chunkId: chunk.id, entityKey: target });
+        mentions.set(`${chunk.id}:${source}`, {
+          chunkId: chunk.id,
+          entityKey: source,
+        });
+        mentions.set(`${chunk.id}:${target}`, {
+          chunkId: chunk.id,
+          entityKey: target,
+        });
 
         const type = this.cleanType(relation.type) || '相关';
         const key = `${chunk.id}:${source}:${target}:${this.normalize(type)}`;
@@ -77,11 +119,14 @@ export class GraphExtractionService {
     const cleanType = this.cleanType(type) || '未知';
     const key = this.entityKey(normalizedName, cleanType);
     localEntities.set(normalizedName, key);
-    entities.set(key, entities.get(key) ?? {
+    entities.set(
       key,
-      name: name.trim(),
-      type: cleanType,
-    });
+      entities.get(key) ?? {
+        key,
+        name: name.trim(),
+        type: cleanType,
+      },
+    );
     return key;
   }
 

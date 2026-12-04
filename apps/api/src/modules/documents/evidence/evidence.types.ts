@@ -7,6 +7,7 @@ export interface EvidenceUnit {
     | 'image'
     | 'table'
     | 'worksheet_row'
+    | 'footnote'
     | 'audio_segment'
     | 'video_scene'
     | 'web_snapshot';

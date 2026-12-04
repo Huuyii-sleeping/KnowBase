@@ -8,7 +8,7 @@ import { requestFailure, type RequestFailureInfo } from '@/lib/api-error';
 function locationLabel(location: ResolvedSource['location']): string {
   switch (location.kind) {
     case 'pdf':
-      return `第 ${location.page} 页`;
+      return `第 ${[location.page, ...(location.continuationPages ?? [])].join('、')} 页`;
     case 'slide':
       return `第 ${location.slide} 张幻灯片`;
     case 'sheet':
@@ -28,6 +28,7 @@ export function SourcePage() {
 
 function SourceDetail({ id, search }: { id: string; search: string }) {
   const [attempt, setAttempt] = useState(0);
+  const [selectedPage, setSelectedPage] = useState<number>();
   const [result, setResult] = useState<{
     source?: ResolvedSource;
     error?: RequestFailureInfo;
@@ -65,6 +66,7 @@ function SourceDetail({ id, search }: { id: string; search: string }) {
   }
   const source = result.source;
   if (!source) return null;
+  const pdf = source.location.kind === 'pdf' ? source.location : undefined;
   return (
     <section>
       <h1 className="break-all text-2xl font-semibold">{source.title}</h1>
@@ -77,11 +79,26 @@ function SourceDetail({ id, search }: { id: string; search: string }) {
       >
         查看文档与解析证据
       </Link>
+      {pdf?.continuationPages?.length ? (
+        <div className="mb-3 flex gap-2">
+          {[pdf.page, ...pdf.continuationPages].map((page) => (
+            <button
+              key={page}
+              type="button"
+              className="rounded border px-2 py-1 text-sm aria-pressed:bg-muted"
+              aria-pressed={page === (selectedPage ?? pdf.page)}
+              onClick={() => setSelectedPage(page)}
+            >
+              第 {page} 页
+            </button>
+          ))}
+        </div>
+      ) : null}
       <DocumentResource
         objectKey={source.storageKey}
         mimeType={source.mimeType}
-        excerpt={source.excerpt}
-        page={source.location.kind === 'pdf' ? source.location.page : undefined}
+        excerpt={pdf?.continuationPages?.length ? undefined : source.excerpt}
+        page={selectedPage ?? pdf?.page}
       />
     </section>
   );

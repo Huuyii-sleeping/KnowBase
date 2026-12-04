@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { documentsApi, type DocumentDetail, type ParseDraft } from '@/lib/api';
+import {
+  documentsApi,
+  type DocumentDetail,
+  type ParseDraft,
+} from '@/lib/api';
 import { requestFailure } from '@/lib/api-error';
 import { Button } from './ui/button';
 import { OcrReviewNotice } from './ocr-review-notice';
 import { DocumentEvidencePanel } from './document-evidence-panel';
+import { ParseTableCorrections } from './parse-table-corrections';
 
 export function DocumentParseReview({
   document,
@@ -39,7 +44,8 @@ function ParseReviewSession({
     [note, setNote] = useState(''),
     [acknowledged, setAcknowledged] = useState(false),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [correctionIds, setCorrectionIds] = useState<string[]>([]);
   const active = useRef(true);
   useEffect(() => {
     active.current = true;
@@ -61,6 +67,9 @@ function ParseReviewSession({
           accept,
           acknowledged,
           note,
+          ...(accept && correctionIds.length
+            ? ([correctionIds] as const)
+            : []),
         );
         if (active.current) {
           setDraft(null);
@@ -109,6 +118,12 @@ function ParseReviewSession({
               {issue.page ? ` · 第 ${issue.page} 页` : ''}：{issue.message}
             </p>
           ))}
+          <ParseTableCorrections
+            corrections={draft.tableCorrections ?? []}
+            selected={correctionIds}
+            onChange={setCorrectionIds}
+            disabled={busy}
+          />
           {draft.ready !== true && (
             <label className="my-2 block">
               <input

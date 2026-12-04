@@ -7,6 +7,7 @@ import { MineruHttp } from './mineru-http';
 import { mineruArchive } from './mineru-archive';
 import { mineruResult } from './mineru-result';
 import { MINERU_FLASH_EXTENSIONS } from './mineru-formats';
+import { restoreDocxFootnotes } from '../docx/restore-docx-footnotes';
 import { restoreHtmlTables } from '../html/html-table-restorer';
 
 @Injectable()
@@ -44,7 +45,9 @@ export class MineruParser implements FormatParser {
     let created: any;
     if (!taskId) {
       await context.execution?.onStage?.('submitting');
-      const tier = MINERU_FLASH_EXTENSIONS.has(extname(fileName).toLowerCase())
+      const tier = MINERU_FLASH_EXTENSIONS.has(
+        extname(fileName).toLowerCase(),
+      )
         ? 'flash'
         : this.options.tier;
       created = await this.http.json(
@@ -111,6 +114,8 @@ export class MineruParser implements FormatParser {
     );
     if (['.html', '.htm'].includes(extname(fileName).toLowerCase()))
       restoreHtmlTables(result, buffer);
+    if (extname(fileName).toLowerCase() === '.docx')
+      await restoreDocxFootnotes(result, buffer);
     return result;
   }
 }

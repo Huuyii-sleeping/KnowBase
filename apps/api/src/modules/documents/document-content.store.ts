@@ -8,7 +8,10 @@ import { EvidenceUnit } from './evidence/evidence.types';
 import { evidenceManifest } from './evidence/evidence-manifest';
 import { tableEvidence } from './evidence/table-evidence';
 import { markdownBlocks } from '../ingestion/markdown-blocks';
-import { PARSE_STRATEGY, SourceSection } from '../ingestion/document-structure';
+import {
+  PARSE_STRATEGY,
+  SourceSection,
+} from '../ingestion/document-structure';
 import {
   DocumentContent,
   DocumentContentDocument,
@@ -106,6 +109,13 @@ export class DocumentContentStore {
         body.evidenceManifest,
       );
     }
+  }
+
+  async extractedEvidence(
+    documentId: string,
+    contentId: string,
+  ): Promise<EvidenceUnit[]> {
+    return (await this.evidence?.extractedUnits(documentId, contentId)) ?? [];
   }
 
   async deleteByContentId(contentId: string): Promise<void> {

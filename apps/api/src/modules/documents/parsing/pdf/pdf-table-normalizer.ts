@@ -6,16 +6,21 @@ export interface NormalizedPdfTable {
   headerPage?: number;
   issues: Array<{ code: string; message: string }>;
 }
+export const PDF_TABLE_STRATEGY = 'pdf-tables-v3';
+
 interface Grid {
   rows: string[][];
   aligned: boolean;
   caption?: string;
 }
-const canonical = (text: string) =>
+export const canonicalPdfTableText = (text: string) =>
   text.normalize('NFKC').replace(/\s+/gu, ' ').trim();
-const continued = /\s*(?:\(continued\)|（续）|\(续\)|续表)\s*$/iu;
+export const pdfContinuationSuffix =
+  /\s*(?:\(continued\)|（续）|\(续\)|续表)\s*$/iu;
 const captionKey = (captions: string[]) =>
-  canonical(captions.join(' ')).replace(continued, '').trim();
+  canonicalPdfTableText(captions.join(' '))
+    .replace(pdfContinuationSuffix, '')
+    .trim();
 const rowText = (row: string[]) =>
   `| ${row.map((text) => text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')).join(' | ')} |`;
 const renderMarkdown = (rows: string[][]) =>
@@ -27,9 +32,19 @@ const renderMarkdown = (rows: string[][]) =>
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function render(rows: string[][], caption?: string): string {
-  if (!caption) return renderMarkdown(rows);
-  return `<table><caption>${escapeHtml(caption)}</caption><thead><tr>${rows[0].map((cell) => `<th>${escapeHtml(cell)}</th>`).join('')}</tr></thead><tbody>${rows
+export function renderPdfTable(
+  rows: string[][],
+  caption?: string,
+  mergedTitle?: string,
+): string {
+  if (!caption && !mergedTitle) return renderMarkdown(rows);
+  const title = mergedTitle
+    ? `<tr><th colspan="${rows[0].length}">${escapeHtml(mergedTitle)}</th></tr>`
+    : '';
+  const captionHtml = caption
+    ? `<caption>${escapeHtml(caption)}</caption>`
+    : '';
+  return `<table>${captionHtml}<thead>${title}<tr>${rows[0].map((cell) => `<th>${escapeHtml(cell)}</th>`).join('')}</tr></thead><tbody>${rows
     .slice(1)
     .map(
       (row) =>
@@ -38,19 +53,28 @@ function render(rows: string[][], caption?: string): string {
     .join('')}</tbody></table>`;
 }
 
-/** Only rectangular, unmerged grids can be normalized without inventing cell spans. */
-function grid(content: string): Grid | undefined {
+/** Merged grids retain their incoming structure. Only unmerged grids participate in header carryover. */
+export function pdfTableGrid(
+  content: string,
+): Grid | 'explicit-spans' | undefined {
   if (content.length > 4194304) return;
   const aligned = alignedOcrGrid(content);
   if (aligned) return { ...aligned, aligned: true };
   try {
     const table = parseTable(content);
+    const occupied = table.cells.reduce(
+      (total, cell) => total + cell.rowSpan * cell.columnSpan,
+      0,
+    );
+    if (occupied !== table.rowCount * table.columnCount) return;
+    if (
+      table.cells.some((cell) => cell.rowSpan !== 1 || cell.columnSpan !== 1)
+    )
+      return 'explicit-spans';
     if (
       table.headerRows.length !== 1 ||
       table.headerRows[0] !== 1 ||
-      table.rowCount < 2 ||
-      table.cells.length !== table.rowCount * table.columnCount ||
-      table.cells.some((cell) => cell.rowSpan !== 1 || cell.columnSpan !== 1)
+      table.rowCount < 2
     )
       return;
     const rows = Array.from({ length: table.rowCount }, () =>
@@ -58,7 +82,11 @@ function grid(content: string): Grid | undefined {
     );
     for (const cell of table.cells)
       rows[cell.row - 1][cell.column - 1] = cell.text;
-    return { rows, aligned: false };
+    return {
+      rows,
+      aligned: false,
+      ...(table.caption ? { caption: table.caption } : {}),
+    };
   } catch {
     return;
   }
@@ -80,7 +108,7 @@ export class PdfTableNormalizer {
     tablesOnPage: number,
   ): NormalizedPdfTable {
     const result: NormalizedPdfTable = { content, issues: [] };
-    const parsed = grid(content);
+    const parsed = pdfTableGrid(content);
     const key = captionKey(captions);
     const previous = this.previous;
     this.previous = undefined;
@@ -92,8 +120,18 @@ export class PdfTableNormalizer {
       });
       return result;
     }
+    if (parsed === 'explicit-spans') {
+      result.issues.push({
+        code: 'PDF_TABLE_EXPLICIT_SPANS_REVIEW',
+        message:
+          'The parser reported merged cells. Compare their boundaries with the original table.',
+      });
+      return result;
+    }
     const { rows } = parsed;
-    const isContinuation = continued.test(canonical(captions.join(' ')));
+    const isContinuation = pdfContinuationSuffix.test(
+      canonicalPdfTableText(captions.join(' ')),
+    );
     const compatible =
       tablesOnPage === 1 &&
       previous?.page === page - 1 &&
@@ -102,8 +140,21 @@ export class PdfTableNormalizer {
       previous.header.length === rows[0].length;
     if (isContinuation && compatible) {
       const sameHeader = rows[0].every(
-        (cell, index) => canonical(cell) === canonical(previous.header[index]),
+        (cell, index) =>
+          canonicalPdfTableText(cell) ===
+          canonicalPdfTableText(previous.header[index]),
       );
+      const firstDataRow = rows[1];
+      if (
+        sameHeader &&
+        firstDataRow?.[0] === '' &&
+        firstDataRow.some(Boolean)
+      )
+        result.issues.push({
+          code: 'PDF_TABLE_SPLIT_ROW_REVIEW',
+          message:
+            'The first data row on this continuation page has no leading cell value. Compare it with the preceding page before treating it as a separate row.',
+        });
       if (!sameHeader) {
         // A numeric first row cannot safely be treated as an all-text header. Other cases remain ambiguous.
         const dataLike = rows[0].some((cell) =>
@@ -134,8 +185,9 @@ export class PdfTableNormalizer {
     if (parsed.aligned)
       result.issues.push({
         code: 'PDF_TABLE_ALIGNED_TEXT_REVIEW',
-        message:
-          'Aligned OCR table converted into explicit cells; verify column boundaries and values against the original.',
+        message: parsed.caption
+          ? 'Verify column boundaries and values against the original. OCR supplied title text without cell boundaries. Check whether the title belongs to a merged cell.'
+          : 'Aligned OCR table converted into explicit cells; verify column boundaries and values against the original.',
       });
     if (
       !result.headerPage &&
@@ -147,7 +199,7 @@ export class PdfTableNormalizer {
           'The proposed table header contains standalone numeric values and may be a data row; no missing header was guessed.',
       });
     if (parsed.aligned || result.headerPage)
-      result.content = render(rows, parsed.caption);
+      result.content = renderPdfTable(rows, parsed.caption);
     // Do not propagate uncertain numeric headers or unresolved continuations to another page.
     if (
       tablesOnPage === 1 &&

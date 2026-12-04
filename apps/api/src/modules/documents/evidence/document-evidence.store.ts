@@ -8,7 +8,8 @@ import { evidenceDigest } from './evidence-manifest';
 @Injectable()
 export class DocumentEvidenceStore {
   constructor(
-    @InjectModel(EVIDENCE_MODEL) private readonly model: Model<EvidenceRecord>,
+    @InjectModel(EVIDENCE_MODEL)
+    private readonly model: Model<EvidenceRecord>,
   ) {}
 
   async save(
@@ -81,6 +82,17 @@ export class DocumentEvidenceStore {
       .limit(limit)
       .select('-_id -digest')
       .lean()
+      .exec();
+  }
+  async extractedUnits(
+    documentId: string,
+    contentId: string,
+  ): Promise<EvidenceUnit[]> {
+    return this.model
+      .find({ documentId, contentId, kind: { $ne: 'table' } })
+      .sort({ ordinal: 1 })
+      .select('-_id -documentId -contentId -digest -ordinal')
+      .lean<EvidenceUnit[]>()
       .exec();
   }
   async deleteContent(contentId: string) {

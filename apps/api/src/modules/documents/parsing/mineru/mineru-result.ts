@@ -6,9 +6,16 @@ import {
   ParsedDocument,
   ParseQuality,
 } from '../file-parser.types';
+import {
+  PDF_DETACHED_ROW_REVIEW,
+  pdfDetachedRowCorrections,
+} from '../pdf/pdf-detached-row';
 import { mineruImages } from './mineru-images';
 import { EvidenceUnit } from '../../evidence/evidence.types';
-import { PdfTableNormalizer } from '../pdf/pdf-table-normalizer';
+import {
+  PDF_TABLE_STRATEGY,
+  PdfTableNormalizer,
+} from '../pdf/pdf-table-normalizer';
 
 /** Convert the v4 Structured Content contract, keeping raw output as a traceable asset. */
 export async function mineruResult(
@@ -225,6 +232,16 @@ export async function mineruResult(
     });
   issues.push(...images.issues);
   if (!markdown.trim()) throw new Error('MinerU returned an empty document');
+  const blocks = markdownBlocks(markdown, sections);
+  if (extension === '.pdf') {
+    for (const { pages } of pdfDetachedRowCorrections(blocks))
+      issues.push({
+        code: PDF_DETACHED_ROW_REVIEW,
+        message:
+          'Text just below the preceding table and the first continuation row may form one record. Compare both original pages.',
+        page: pages[1],
+      });
+  }
   const raw = await context.uploadAsset({
     fileName: 'mineru-structure.json',
     contentType: 'application/json',
@@ -243,7 +260,7 @@ export async function mineruResult(
   return {
     markdown,
     sections,
-    blocks: markdownBlocks(markdown, sections),
+    blocks,
     assets,
     evidence,
     parser: 'mineru',
@@ -259,6 +276,6 @@ export async function mineruResult(
       tier: String(metadata?.tier ?? 'unknown'),
       mode: String(metadata?.parse_mode ?? 'unknown'),
     },
-    parseStrategy: `mineru-v4-adapter-v2:${producer?.version ?? 'unknown'}:${metadata?.tier ?? 'unknown'}${extension === '.pdf' ? ':pdf-tables-v2' : ''}`,
+    parseStrategy: `mineru-v4-adapter-v2:${producer?.version ?? 'unknown'}:${metadata?.tier ?? 'unknown'}${extension === '.pdf' ? ':' + PDF_TABLE_STRATEGY : ''}`,
   };
 }

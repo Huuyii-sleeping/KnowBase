@@ -23,6 +23,27 @@ export interface SourceLocation {
   tableCellEnd?: number;
   // When an explicit PDF continuation borrows a header, keep its actual source page.
   tableHeaderPage?: number;
+  // A reviewed data row has cells sourced from a second PDF page.
+  tableContinuation?: { row: number; page: number };
+}
+
+export function tableSourceForRows(
+  source: SourceLocation | undefined,
+  rowStart?: number,
+  rowEnd?: number,
+): SourceLocation | undefined {
+  const continuation = source?.tableContinuation;
+  if (!continuation) return source;
+  if (
+    rowStart !== undefined &&
+    rowEnd !== undefined &&
+    rowStart <= continuation.row &&
+    continuation.row <= rowEnd
+  )
+    return source;
+  const result = { ...source };
+  delete result.tableContinuation;
+  return result;
 }
 
 // Offsets are UTF-16 positions in the stored Markdown, never binary file offsets.

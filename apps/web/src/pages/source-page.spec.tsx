@@ -63,6 +63,23 @@ describe('source links', () => {
     );
   });
 
+  it('opens either physical page of a corrected row', async () => {
+    vi.spyOn(documentsApi, 'resolveSource').mockResolvedValue({
+      ...source,
+      location: { kind: 'pdf', page: 2, continuationPages: [3] },
+    });
+    vi.spyOn(documentsApi, 'resourceAccess').mockResolvedValue({
+      url: '/ticket',
+      expiresInSeconds: 60,
+    });
+    openSource();
+    await screen.findByText('v2 · 第 2、3 页');
+    const file = await screen.findByTitle('原件');
+    expect(file.getAttribute('src')).toBe('/ticket#page=2');
+    fireEvent.click(screen.getByRole('button', { name: '第 3 页' }));
+    expect(file.getAttribute('src')).toBe('/ticket#page=3');
+  });
+
   it('reports a stale source without requesting an object ticket', async () => {
     vi.spyOn(documentsApi, 'resolveSource').mockRejectedValue(
       createApiError('CONFLICT'),
@@ -79,10 +96,12 @@ describe('source links', () => {
       .mockResolvedValueOnce({ ...source, location: { kind: 'original' } })
       .mockImplementationOnce(() => new Promise(() => {}))
       .mockRejectedValueOnce(createApiError('FORBIDDEN'));
-    const ticket = vi.spyOn(documentsApi, 'resourceAccess').mockResolvedValue({
-      url: '/ticket',
-      expiresInSeconds: 60,
-    });
+    const ticket = vi
+      .spyOn(documentsApi, 'resourceAccess')
+      .mockResolvedValue({
+        url: '/ticket',
+        expiresInSeconds: 60,
+      });
     openSource();
     await screen.findByRole('heading', { name: 'Document' });
     fireEvent.click(screen.getByRole('link', { name: '另一个来源' }));

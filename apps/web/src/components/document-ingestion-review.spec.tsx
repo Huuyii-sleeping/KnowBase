@@ -62,6 +62,59 @@ describe('parse review and evidence', () => {
       '已核对原件',
     );
   });
+  it('shows both page fragments and sends only the confirmed table correction', async () => {
+    vi.mocked(documentsApi.draft).mockResolvedValue({
+      contentId: 'draft',
+      markdown: '断行草稿',
+      ready: false,
+      warnings: [],
+      tableCorrections: [
+        {
+          id: 'split-row-0-90',
+          kind: 'split-row',
+          pages: [1, 2],
+          before: [
+            ['A17', 'Hold until'],
+            ['', 'lab review'],
+          ],
+          after: ['A17', 'Hold until lab review'],
+        },
+        {
+          id: 'merged-title-120',
+          kind: 'merged-title',
+          pages: [4],
+          before: [['校准']],
+          after: ['校准'],
+        },
+      ],
+    });
+    render(
+      <DocumentParseReview
+        document={doc()}
+        onRefresh={vi.fn(async () => {})}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '核对解析草稿' }));
+    await screen.findByText('合并后 · A17 | Hold until lab review');
+    fireEvent.click(screen.getByRole('checkbox', { name: /将断行合并/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /我已对照/ }));
+    fireEvent.change(screen.getByRole('textbox', { name: '核对说明' }), {
+      target: { value: '已对照两页原件' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: '采用草稿，待提交审核' }),
+    );
+    await waitFor(() =>
+      expect(documentsApi.reviewParse).toHaveBeenCalledWith(
+        doc().id,
+        'task',
+        true,
+        true,
+        '已对照两页原件',
+        ['split-row-0-90'],
+      ),
+    );
+  });
   it('keeps reviewers informed when draft loading fails and hides controls for readers', async () => {
     vi.mocked(documentsApi.draft).mockRejectedValue(
       new Error('internal secret'),
@@ -123,8 +176,11 @@ describe('parse review and evidence', () => {
     fireEvent.click(screen.getByRole('button', { name: '核对解析草稿' }));
     await screen.findByText('新候选正文');
     expect(
-      (screen.getByRole('textbox', { name: '核对说明' }) as HTMLTextAreaElement)
-        .value,
+      (
+        screen.getByRole('textbox', {
+          name: '核对说明',
+        }) as HTMLTextAreaElement
+      ).value,
     ).toBe('');
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(
       false,
@@ -158,7 +214,9 @@ describe('parse review and evidence', () => {
     );
     complete({ markdown: '过期的响应', ready: false });
     await waitFor(() => expect(screen.queryByText('过期的响应')).toBeNull());
-    expect(screen.getByRole('button', { name: '核对解析草稿' })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: '核对解析草稿' }),
+    ).toBeDefined();
   });
   it('loads evidence on demand, pages it, and includes the selected draft', async () => {
     vi.mocked(documentsApi.resourceAccess).mockResolvedValue({
@@ -190,14 +248,20 @@ describe('parse review and evidence', () => {
     } as any);
     render(<DocumentEvidencePanel document={doc()} taskId="task" />);
     expect(documentsApi.evidence).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '查看原件与解析证据' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '查看原件与解析证据' }),
+    );
     await screen.findByText('研发 0');
     expect(documentsApi.evidence).toHaveBeenCalledWith(doc().id, 0, 'task');
     expect(screen.getByText('B2')).toBeDefined();
     expect(screen.getByText('1-1')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: '下一页' }));
     await waitFor(() =>
-      expect(documentsApi.evidence).toHaveBeenCalledWith(doc().id, 20, 'task'),
+      expect(documentsApi.evidence).toHaveBeenCalledWith(
+        doc().id,
+        20,
+        'task',
+      ),
     );
   });
 });
