@@ -44,6 +44,7 @@ jobs:
           node --test tools/rag-evaluation/*.test.cjs
           node --test tools/modernization/*.test.cjs
           node --test apps/api/test/vector-migration/fullchain-contract.test.cjs
+          node --test apps/api/test/vector-migration/quote-coverage.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
       - name: Validate deployment configuration
         run: |

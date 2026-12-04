@@ -1,0 +1,714 @@
+{
+  "schema": "quote-coverage-fix-v1",
+  "date": "2026-12-04",
+  "baseCommit": "6463ccb",
+  "decision": "adopt-v2",
+  "productionScope": "One generic quote-coverage instruction only; no BGE, retrieval or runtime configuration changes.",
+  "reviewScope": "32 captured BGE contexts, single-round newly generated paired outputs; coding-assistant review, not independent human evaluation or full HTTP three-repeat acceptance.",
+  "artifactHashes": {
+    "promptSource": "b10320e6f394ff69efd2a1131d5c82f29fd080f2d3a585c4454ba50893335efc",
+    "promptCompiled": "158d793bff6f452258d52adb20a1c9182bddcfbf085490268bd3e9041f8d2d79",
+    "logs": {
+      "/tmp/knowbase-quote-coverage-api.log": "54e383e2bc38d826ba90a2cd3810d99119bf0f86e2e83877ae350e0abb3bfbde",
+      "/tmp/knowbase-quote-coverage-web.log": "fafa2a4be3770fb8733d51570f173fa241d658c58aa07d84eebfa45276fabeb0",
+      "/tmp/knowbase-quote-coverage-tools-final.log": "7c3d97c64d6c278e4d86facbc47fa293ebb8bdb3fa3579d1995c6137a124e467",
+      "/tmp/knowbase-quote-coverage-output-tools.log": "8c3e8c336ddca8d26790c7e2169eb0499bd56ad59773e0948c3aaaea40ae8f25",
+      "/tmp/knowbase-quote-coverage-build-final.log": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538",
+      "/tmp/knowbase-quote-coverage-web-build.log": "5d4a7572becc8d782732125d0db005903fbdc96b71e43d28d4607c8cea173c76",
+      "/tmp/knowbase-quote-coverage-source-format-check.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "/tmp/knowbase-quote-coverage-tools-format-check.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "tools": {
+      "apps/api/test/vector-migration/quote-coverage-input.cjs": "b7f5758c67cb07c195c00bf7a9ddb2dd05fb2cd1efca897c16fd1c07c32b1840",
+      "apps/api/test/vector-migration/quote-coverage.cjs": "8fa1e68a663af73a7c9d1aece77fa7482d5be22c47b95f424e8290ec0754d54b",
+      "apps/api/test/vector-migration/quote-coverage.test.cjs": "f1667d886b3ebb2440870c734a7088ff071d32a55cbcacbb0b029c7a465d2f30"
+    }
+  },
+  "currentPromptMatchesActualInitialRequests": 64,
+  "batches": [
+    {
+      "name": "quote-coverage-screen",
+      "path": "reports/modernization-m2/quote-coverage-screen/report.json",
+      "sha256": "163482b719c0263d71647c6a4af0882b1ccd1ee4b4d1473002566775ca6f0ffe",
+      "telemetrySha256": "bd38fa6924fa5eaf7ae922693a322476fa3004f8f9174bbcb76d4199060f69b3",
+      "status": "collected-requires-semantic-review",
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 8,
+        "maxTokens": 30000,
+        "calls": 4,
+        "observedTokens": 7348,
+        "accountedTokens": 7348,
+        "unknownUsageCalls": 0,
+        "promptTokens": 6724,
+        "completionTokens": 624,
+        "cacheHitTokens": 5760,
+        "cacheMissTokens": 964,
+        "cacheMeasuredCalls": 4,
+        "stopReason": null
+      },
+      "decision": "discard-ineffective"
+    },
+    {
+      "name": "quote-coverage-screen-v2",
+      "path": "reports/modernization-m2/quote-coverage-screen-v2/report.json",
+      "sha256": "c54872cc702685e67a4f05439e346c0970a56aca9a252ffb546bf94da03411e8",
+      "telemetrySha256": "bad214cc4044acc16c535116613fbc222c72f57bac4398987b0991e1c634c728",
+      "status": "collected-requires-semantic-review",
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 8,
+        "maxTokens": 30000,
+        "calls": 4,
+        "observedTokens": 7370,
+        "accountedTokens": 7370,
+        "unknownUsageCalls": 0,
+        "promptTokens": 6766,
+        "completionTokens": 604,
+        "cacheHitTokens": 5888,
+        "cacheMissTokens": 878,
+        "cacheMeasuredCalls": 4,
+        "stopReason": null
+      },
+      "decision": "adopt-v2"
+    },
+    {
+      "name": "quote-coverage-regression",
+      "path": "reports/modernization-m2/quote-coverage-regression/report.json",
+      "sha256": "44cc785e49397c569cc086c79ef683177e7317df60c497755e71df739f0edaa7",
+      "telemetrySha256": "5fe533c1596ff066e11f9ac7179a66d87be9d1d46842a16e6abdce363a148db3",
+      "status": "collected-requires-semantic-review",
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 120,
+        "maxTokens": 180000,
+        "calls": 60,
+        "observedTokens": 108062,
+        "accountedTokens": 108062,
+        "unknownUsageCalls": 0,
+        "promptTokens": 102150,
+        "completionTokens": 5912,
+        "cacheHitTokens": 87927,
+        "cacheMissTokens": 14223,
+        "cacheMeasuredCalls": 60,
+        "stopReason": null
+      },
+      "decision": "adopt-v2"
+    }
+  ],
+  "results": {
+    "cases": 32,
+    "positions": 64,
+    "baseline": {
+      "statusCorrect": 32,
+      "coreComplete": 32,
+      "allClaimsQuoted": 30
+    },
+    "candidate": {
+      "statusCorrect": 32,
+      "coreComplete": 32,
+      "allClaimsQuoted": 32
+    },
+    "improved": ["artifact-03", "ferment-03"],
+    "regressed": [],
+    "quoteMembershipValid": 64,
+    "refusalsAndConflictsPreserved": 8
+  },
+  "reviewNotes": {
+    "artifact-03": "Candidate removes unrequested trusted-zone transition; required digest, signature list, incident ID and maintainer signature remain quoted.",
+    "ferment-03": "Candidate removes unrequested color-label background; ledger fields, basic/additional application materials and approving role remain quoted.",
+    "solar-01": "5个自然日 and 12个自然日 are semantically equivalent to frozen 5天/12天; literal string mismatch is not a failure."
+  },
+  "rows": [
+    {
+      "id": "artifact-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": false,
+      "recordSha256": "5835909e2022b37d74a431b2e8deb66482c64cf1c597bfcb147e70d4044f02ab"
+    },
+    {
+      "id": "artifact-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "19022da362783038a6dc1077a8aefe8c1023f0301d619c5f77e5c44d606e4e40"
+    },
+    {
+      "id": "ferment-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "63f38ab9d488c48daab3f1f2a5b53c63ed1361df415d6cadd358627c8542b109"
+    },
+    {
+      "id": "ferment-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": false,
+      "recordSha256": "de684df8d17a63db7b7229db7d90a4b49e58ecf6a206000e5a07758deb8d2472"
+    },
+    {
+      "id": "artifact-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "06e273f3940147a44d7297ce2a463938956c2871df1fa90aac37d6b4a9acec39"
+    },
+    {
+      "id": "artifact-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "9df3ba7173c5010d29e274ed5d77471d8f8e1e02ca82bf7ad1c436911ecb6786"
+    },
+    {
+      "id": "artifact-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "c466f99ce8e0d7b06c3336e29a4289e1073ad6d70254a9d8f99dd758b90ed67a"
+    },
+    {
+      "id": "artifact-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "a35d292f3302f2af62a79ad396349c475b2ff638132792139b0026b4de778829"
+    },
+    {
+      "id": "artifact-06",
+      "variant": "baseline",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "26daab0a4da5b675973c045ff43ee02263ec51e0912d4b2f8d25102497f95d8d"
+    },
+    {
+      "id": "artifact-06",
+      "variant": "candidate",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "dadd3519f191caccd31986bcd36c7f3aab9a62eabe264c71bee268fd4218c816"
+    },
+    {
+      "id": "rain-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "60c713ce4cabf61a74b145dfddd9a8c46145c8446d11792812ed0b871d91c9ad"
+    },
+    {
+      "id": "rain-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "6aa4911747e7013e04891e85c7898434565cf983ea50ad21ebd276ee987ae7b2"
+    },
+    {
+      "id": "rain-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "3e73f439a2033edfac7beaadb511e7a542a75f87af6fa49083e1250887c2008d"
+    },
+    {
+      "id": "rain-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "ed8d1c14b121f6301d808501ea70f3b757957d12e1cdeb8ef8d3527d657aa1b1"
+    },
+    {
+      "id": "rain-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "c96b793006e8c1a2dd25ed534c11abaee85c7ba6de250e76e551a43ec3f6d6cb"
+    },
+    {
+      "id": "rain-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "acb7b261a680425f8a37d5fb02b0d51e0a856c49890ad26031ef907937074426"
+    },
+    {
+      "id": "rain-08",
+      "variant": "baseline",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "509a36ba2d080cb59ff6683c9a1a094c0bc0fd204e74b0cbaf85bf7b4010f531"
+    },
+    {
+      "id": "rain-08",
+      "variant": "candidate",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "1291294859d63c870651031499d71c59f95e706b1c735b6d31cbf1d8725cd459"
+    },
+    {
+      "id": "ferment-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "3f6ef178662c72d977d492174c98abbb803eac880aaa700d1a93680d0cbadfb1"
+    },
+    {
+      "id": "ferment-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "56849237e1ea9da7cb4d46c81b10ae3da6cfab86d7efc73d15e2927e26b3a90d"
+    },
+    {
+      "id": "ferment-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "61d8b8c3ee044b41f26c2eced6c6bc9f1bb62fa14214813e0ed4e82414d0af37"
+    },
+    {
+      "id": "ferment-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "893362749408175e5e47dc05e1ac8695c721a87cc50717ece5f81ed752b919e9"
+    },
+    {
+      "id": "ferment-06",
+      "variant": "candidate",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "69760186f2b3f452802f9b70da992c0558b3526aa660766ccada081d94af5cd6"
+    },
+    {
+      "id": "ferment-06",
+      "variant": "baseline",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "6e9d65c95b518df5abb9aca85f0001627d094a0b7da0be7e235fafc174bbfac4"
+    },
+    {
+      "id": "audio-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "14a0796c72ef187650b6d4ef19def5216deb78390629bd69f471f9ebd35d92fb"
+    },
+    {
+      "id": "audio-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "8cbe42b87cbfae9cfba33565f58748ef16dc62bceac7482b048d7f588437ed95"
+    },
+    {
+      "id": "audio-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "8ed967e190335e0bf3e9c390489d5c14aeff6627d461224cc66e041500ddc6f2"
+    },
+    {
+      "id": "audio-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "5684a23b6df44e6ea76918f01061e884101fb2f2b8ac9ea9a7d57d81f56eb442"
+    },
+    {
+      "id": "audio-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "c731e2294a6ae097299c0f384377d2c48ad6873d55e8367b67f38f9aad868d7f"
+    },
+    {
+      "id": "audio-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "3e9e7be4cc09cf126f1e4dfa1c92346a5530817a3f84698aa8e9eba67c655b92"
+    },
+    {
+      "id": "audio-08",
+      "variant": "candidate",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "6190f8f8b7b72bb55edf39b38791270d5e6d8fb8e2afc972270d64515b141ddc"
+    },
+    {
+      "id": "audio-08",
+      "variant": "baseline",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "5e0d9c258d080e98d74d0a6a22ede337fb49a577580c20d39f77d085a3e79c2d"
+    },
+    {
+      "id": "seed-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "da96b6e311d74c97c24fcd0edf107ef58ffb1d89015b5ddc678c9e6132c26d0a"
+    },
+    {
+      "id": "seed-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "91ad8f909cfa9e034f9b90443d201fb224cb1a3a6545bb3f4fccee4c353f73fb"
+    },
+    {
+      "id": "seed-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "239cce8d9a150078e3a48c4d52fdeb728871a192b28bfad11ed7ec4fdbef183f"
+    },
+    {
+      "id": "seed-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "3fe020b1d2452c25a2cbd3cad8a6e83d813e41278e322e4191d7bed4ee827249"
+    },
+    {
+      "id": "seed-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "cbc3eac4d29e55407bd15420b575162f9440715b445bcc6d30e579541c6ad178"
+    },
+    {
+      "id": "seed-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "4d193744642167170dd3e200503a4840f9e3bfb34d9ae73e48518cdb957325b7"
+    },
+    {
+      "id": "seed-06",
+      "variant": "candidate",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "68329085f9e4c66f5a6b0f436001c287e44929bddfe19774b054a618d6652dfc"
+    },
+    {
+      "id": "seed-06",
+      "variant": "baseline",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "4e0ca7b3c650e3ee150d8e9b5dbb443302bdc7ca4e6fd9bae37d3c6fb32a7235"
+    },
+    {
+      "id": "solar-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "09df13ed18258787ef4baf88583a4ecacd71e805b03a54939a41734d40014e20"
+    },
+    {
+      "id": "solar-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "0163a41cf2d2187e1178f2fd11dcccbd2b6bfa60255edf607b3ad41541cad7e5"
+    },
+    {
+      "id": "solar-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "af00804d587cfaa1914bbb43005dbf371b29faeabf152771acaea301f41b46db"
+    },
+    {
+      "id": "solar-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "92aaea26d189ab5cc94d8002c6d5b1990b5d7de4eaa039545d07b2a28260f626"
+    },
+    {
+      "id": "solar-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "e50a38a07e616a74f5e7974c5e4b632bebeb7c0b7770f11fe605374e0c60b695"
+    },
+    {
+      "id": "solar-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "e96984fb5112a1f447304ad8a38d4f1595fa48d9c237ee750afa314edcf2f945"
+    },
+    {
+      "id": "solar-08",
+      "variant": "candidate",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "6f53945a6483b37429f230f5634b5152835eda027a6f4d57d929ebe9bdfa976a"
+    },
+    {
+      "id": "solar-08",
+      "variant": "baseline",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "05da50dfb30690c84fec7b8665a182cc6b659e9b62f72888b2d13a48afa45c8d"
+    },
+    {
+      "id": "wheel-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "e41dc9396266ed575eaabd30c97fff4b43233895fc5d6982f9463a643df01c8c"
+    },
+    {
+      "id": "wheel-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "e5145aa3b93425d3f93ce124242c9711ec6849b07a56e95b3ca1434299454dad"
+    },
+    {
+      "id": "wheel-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "67232618688e4f4fe1e46b952f528d09495c79b977a747406b075e981506a926"
+    },
+    {
+      "id": "wheel-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "32acc5a8fc3f2faff75e417a85f0fb565da5201a2660317f1ed1c3c190441d09"
+    },
+    {
+      "id": "wheel-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "6bf6aa9ba61d801bbb97dcef12367a43cadc061582eff88be82a7178c7398c0f"
+    },
+    {
+      "id": "wheel-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "8309f6f3adcd54a3e6f18db5078c158f1470523d9b3f718f3b58dbbf328caa1e"
+    },
+    {
+      "id": "wheel-06",
+      "variant": "candidate",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "184eee64e77dc519e8c0a92d83a7b9f74f10aafd2964da0acd4477b8407c520b"
+    },
+    {
+      "id": "wheel-06",
+      "variant": "baseline",
+      "status": "insufficient",
+      "expectedStatus": "insufficient",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "7448dcbb16b3a2618f54b1521fd20f1a6d3be8c3a1e92ad958b436d464246104"
+    },
+    {
+      "id": "tactile-01",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "55d3b908639a146aee233deec516c878b8e0968e924de2e522ca52341466eb44"
+    },
+    {
+      "id": "tactile-01",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "1c11ea2c85053320134ea0c300185945b3c2d26fa25053b6457c6eb40372eb8d"
+    },
+    {
+      "id": "tactile-03",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "2ba5eeef52858d5eb0a0653801bc30b6333e68143ab8471b9de36b1a98129fd7"
+    },
+    {
+      "id": "tactile-03",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "700c05cc0c883469b7bf922dc0516cc45d1730df5c9420fbd7ac74c5de6fa39f"
+    },
+    {
+      "id": "tactile-05",
+      "variant": "baseline",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "4d27514632fa64effd84b6bc9496379ba0dcaa479af8d1924e6c5977152d65b2"
+    },
+    {
+      "id": "tactile-05",
+      "variant": "candidate",
+      "status": "answered",
+      "expectedStatus": "answered",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "9ec10e95e6b8d10c8b3c86ba4a23ca2e2425089db876d836be4b47b55e35668c"
+    },
+    {
+      "id": "tactile-08",
+      "variant": "candidate",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "dbd01a3ae3293e8f0e74d8e7fc03cbf309dff277fc30632a1a51752c3c0353dc"
+    },
+    {
+      "id": "tactile-08",
+      "variant": "baseline",
+      "status": "conflict",
+      "expectedStatus": "conflict",
+      "coreComplete": true,
+      "quotedSupportComplete": true,
+      "recordSha256": "8bb964c71294ec215bc0a24d139772ec423f5b43eff4fe14a64cb3632b76ed1a"
+    }
+  ],
+  "totalActualUsage": {
+    "calls": 68,
+    "tokens": 122780
+  },
+  "checks": {
+    "apiTests": 1018,
+    "webTests": 287,
+    "contractTests": 9,
+    "answerOutputToolTests": 27,
+    "apiBuild": true,
+    "webBuild": true,
+    "format": true,
+    "compose": true
+  }
+}

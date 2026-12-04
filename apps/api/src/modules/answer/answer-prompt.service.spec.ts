@@ -4,6 +4,22 @@ import { source, answerOutput } from './answer.fixture';
 import { parseAnswerOutput } from './answer-output';
 
 describe('AnswerPromptService', () => {
+  it('requires selected quotations to cover additional facts without dropping required explanations or refusing answerable questions', () => {
+    const prompt = new AnswerPromptService().build(
+      '代办有什么要求？',
+      [],
+    );
+    expect(prompt).toContain('text只能改写这些引句共同表达的事实');
+    expect(prompt).toContain('必须把那一句也逐字放进本项evidence');
+    expect(prompt).toContain('不能只引用段落的前半句');
+    expect(prompt).toContain(
+      '不能删去问题必需的事实、理由、条件或例外',
+    );
+    expect(prompt).toContain('原文足以回答时不能因此拒答');
+    expect(prompt.lastIndexOf('引句覆盖核对')).toBeGreaterThan(
+      prompt.lastIndexOf('来源适用性核对'),
+    );
+  });
   it('requires source-backed effective dates, explicit amounts and reasons without dataset-specific facts', () => {
     const prompt = new AnswerPromptService().build(
       '当前收费标准是什么？',
@@ -78,7 +94,9 @@ describe('AnswerPromptService', () => {
       '同条件矛盾资料没有明确优先关系时，才使用 conflict',
     );
     expect(prompt).toContain('不需要裁定唯一值');
-    expect(prompt).toContain('数字、否定、适用对象、起算日、条件和例外');
+    expect(prompt).toContain(
+      '数字、否定、适用对象、起算日、条件和例外',
+    );
     expect(prompt).toContain('不因问到未来就拒答');
   });
 
@@ -146,7 +164,9 @@ describe('AnswerPromptService', () => {
     expect(prompt).toContain(
       `该来源标题为${JSON.stringify(items[0].title)}。`,
     );
-    expect(prompt).toContain('[S2] 归属核对：该来源标题为"试验台借用"。');
+    expect(prompt).toContain(
+      '[S2] 归属核对：该来源标题为"试验台借用"。',
+    );
     expect(items).toEqual(before);
     expect(
       parseAnswerOutput(
@@ -181,7 +201,9 @@ describe('AnswerPromptService', () => {
     expect(prompt).toContain('明示通用适用、名称对应或引用关系');
     expect(prompt).toContain('同一业务的主手册与补充可联合使用');
     expect(prompt).toContain('比较多个业务时分别陈述');
-    expect(prompt).toContain('标题只提供归属线索，不保证正文含有所问事实');
+    expect(prompt).toContain(
+      '标题只提供归属线索，不保证正文含有所问事实',
+    );
     expect(prompt).toContain(
       '通知延迟、提交、审批和归档等不同操作不能相互替代',
     );
