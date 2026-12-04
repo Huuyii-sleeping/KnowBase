@@ -45,6 +45,8 @@ Docker 初始化脚本只会在对应数据卷第一次创建时执行。修改�
 
 ## 启动 API
 
+Node.js 最低版本为 22，开发验收使用 Node 24，CI 覆盖 Node 22/24；LangChain OpenAI 适配器要求 Node 22+。
+
 按默认配置启动前，按 [M3 网关说明](./docs/modernization/m3-model-gateway.md) 启动 LiteLLM，并在 API 环境设置 `LITELLM_API_KEY`、`LITELLM_BASE_URL`。供应方 `DEEPSEEK_API_KEY` 仅交给网关；旧 `.env.example` 为冻结历史模板，需叠加 `deploy/litellm.env.example` 的 API 配置，显式旧 provider 不会自动覆盖。只使用本地回答时，将 `CHAT_MODEL_PROVIDER` 设为 `ollama` 并准备 `OLLAMA_CHAT_MODEL` 指定的模型（模板为 `qwen2.5:7b`）；上面的 0.5B 模型用于图谱抽取。回答提供方与文档解析服务独立，详见 [模型配置](./docs/answer-model-provider.md)。
 
 已有库的迁移、写入窗口、批次试升级和回退步骤统一见 [发布操作单](./docs/ingestion-release-runbook.md)，合并审阅入口见 [发布准备](./docs/ingestion-release-preparation.md)。

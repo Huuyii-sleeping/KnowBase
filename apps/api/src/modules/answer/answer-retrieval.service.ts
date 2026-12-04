@@ -8,6 +8,9 @@ import {
   HybridSearchService,
 } from '../search/hybrid-search.service';
 import { GraphIntentService } from './graph-intent.service';
+import { HybridSearchRetriever } from '../search/langchain/hybrid-search-retriever';
+import { fromSearchDocument } from '../search/langchain/search-document';
+import { currentAnswerExecution } from './answer-execution';
 
 export interface AnswerRetrievalResult {
   items: HybridSearchItem[];
@@ -29,10 +32,12 @@ export class AnswerRetrievalService {
     topK: number,
     user?: AuthUser,
   ): Promise<AnswerRetrievalResult> {
-    const hybrid = await this.hybridSearch.search(
-      { query: question, topK },
+    const documents = await new HybridSearchRetriever(
+      this.hybridSearch,
+      topK,
       user,
-    );
+    ).invoke(question, { signal: currentAnswerExecution()?.signal });
+    const hybrid = { items: documents.map(fromSearchDocument) };
     if (!this.graphIntent.shouldUseGraph(question) || !user) {
       return { items: hybrid.items, graphUsed: false };
     }

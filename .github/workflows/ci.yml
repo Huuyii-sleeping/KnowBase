@@ -16,6 +16,9 @@ jobs:
   unit-and-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
       - name: Install pinned package manager and locked dependencies
         run: |
           npm install --global pnpm@11.6.0
@@ -46,6 +49,7 @@ jobs:
           node --test apps/api/test/vector-migration/fullchain-contract.test.cjs
           node --test apps/api/test/vector-migration/quote-coverage.test.cjs
           node --test apps/api/test/model-gateway/config.test.cjs apps/api/test/model-gateway/relay.test.cjs apps/api/test/model-gateway/environment.test.cjs
+          node --test apps/api/test/langchain/*.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
       - name: Validate deployment configuration
         run: |
