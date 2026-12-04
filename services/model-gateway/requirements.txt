@@ -1,0 +1,2 @@
+# Separate Python 3.12 process; the KnowBase application remains TypeScript.
+litellm[proxy]==1.112.0

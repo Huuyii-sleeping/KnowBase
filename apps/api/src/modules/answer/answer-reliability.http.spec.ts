@@ -80,6 +80,7 @@ async function fixture(replies: Reply[]) {
   );
   const model = new ChatModelService(
     new ConfigService({
+      CHAT_MODEL_PROVIDER: 'deepseek',
       DEEPSEEK_API_KEY: 'secret-test-key',
       DEEPSEEK_BASE_URL: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1`,
     }),

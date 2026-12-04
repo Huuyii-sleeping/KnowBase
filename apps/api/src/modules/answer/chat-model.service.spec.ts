@@ -1,6 +1,16 @@
 import { ConfigService } from '@nestjs/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ invoke: vi.fn(), constructor: vi.fn() }));
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+const mocks = vi.hoisted(() => ({
+  invoke: vi.fn(),
+  constructor: vi.fn(),
+}));
 vi.mock('@langchain/ollama', () => ({
   ChatOllama: class {
     constructor(options: unknown) {
@@ -81,12 +91,20 @@ describe('ChatModelService Ollama compatibility', () => {
         new ChatModelService(
           new ConfigService({ CHAT_MODEL_PROVIDER: 'unknown' }),
         ),
-    ).toThrow('CHAT_MODEL_PROVIDER must be deepseek or ollama');
+    ).toThrow(
+      'CHAT_MODEL_PROVIDER must be deepseek, litellm or ollama',
+    );
   });
-  it('requires a DeepSeek key by default, without silently falling back to Ollama', () => {
+  it('requires a gateway key by default, without silently falling back to direct or Ollama', () => {
     expect(
-      () => new ChatModelService(new ConfigService({ DEEPSEEK_API_KEY: ' ' })),
-    ).toThrow('DEEPSEEK_API_KEY is required');
+      () =>
+        new ChatModelService(
+          new ConfigService({
+            LITELLM_API_KEY: ' ',
+            DEEPSEEK_API_KEY: 'supplier-key',
+          }),
+        ),
+    ).toThrow('LITELLM_API_KEY is required');
   });
   it('cleans up the deadline after a successful call', async () => {
     vi.useFakeTimers();

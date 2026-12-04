@@ -70,6 +70,9 @@ export type TelemetryDetail =
       startedAt: string;
       usage: TokenUsage;
       finishReason: string | null;
+      gateway?: { provider: 'litellm'; revision: string };
+      returnedModel?: string;
+      cacheReadTokens?: number;
       failure?: ModelFailureDiagnostic;
       transport?: ModelTransportTiming;
     }
@@ -108,7 +111,9 @@ export interface AnswerTelemetrySummary {
   };
 }
 
-export type TelemetryEvent = (TelemetryDetail | AnswerTelemetrySummary) & {
+export type TelemetryEvent = (
+  TelemetryDetail | AnswerTelemetrySummary
+) & {
   schemaVersion: 1;
   requestId: string;
 };

@@ -55,6 +55,7 @@ async function startApi(responses: Array<{ status?: number; body: unknown }>) {
 
 function config(baseURL: string, extra: Record<string, string> = {}) {
   return new ConfigService({
+    CHAT_MODEL_PROVIDER: 'deepseek',
     DEEPSEEK_API_KEY: 'local-test-key',
     DEEPSEEK_BASE_URL: baseURL,
     ...extra,
@@ -169,7 +170,7 @@ describe('DeepSeek answer provider over the actual OpenAI-compatible transport',
       });
     },
   );
-  it('uses the configured Base URL and key, selects DeepSeek by default, and sends only answer parameters', async () => {
+  it('uses the configured Base URL and key, selects explicit direct DeepSeek, and sends only answer parameters', async () => {
     const baseURL = await startApi([{ body: completion('需审批 [S1]') }]);
     const service = new ChatModelService(config(baseURL));
     expect(service.modelName).toBe('deepseek-v4-pro');
