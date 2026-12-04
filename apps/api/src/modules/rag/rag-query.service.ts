@@ -1,11 +1,9 @@
+import { RagIndexGateway } from '../pipeline/semantic-index/rag-index.gateway';
 import { observeAsyncStage } from '../observability/answer-telemetry';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DocumentQueryService } from '../documents/document-query.service';
 import { EmbeddingService } from '../pipeline/embedding/embedding.service';
-import {
-  VectorChunkSearchItem,
-  VectorIndexService,
-} from '../pipeline/vector-index/vector-index.service';
+import { VectorChunkSearchItem } from '../pipeline/vector-index/vector-index.service';
 import { SemanticSearchDto } from './dto/semantic-search.dto';
 import { AuthUser } from '../auth/auth.types';
 import type { SourceReference } from './source-reference';
@@ -50,7 +48,7 @@ export interface RecallTrace extends SemanticSearchResult {
 export class RagQueryService {
   constructor(
     private readonly embedding: EmbeddingService,
-    private readonly vectorIndex: VectorIndexService,
+    private readonly vectorIndex: RagIndexGateway,
     private readonly documentQuery: DocumentQueryService,
   ) {}
 

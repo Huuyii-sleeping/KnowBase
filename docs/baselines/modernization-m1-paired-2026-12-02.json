@@ -1,0 +1,271 @@
+{
+  "schema": "m1-repeated-paired-v1",
+  "date": "2026-12-02",
+  "status": "completed",
+  "productionBackend": "elasticsearch",
+  "paidModelCalls": 0,
+  "plan": {
+    "documents": 40,
+    "queries": 32,
+    "topK": [
+      5,
+      10,
+      20
+    ],
+    "rounds": 3,
+    "measuredPairs": 288,
+    "warmupPairs": 6,
+    "maxBackendRequests": 588,
+    "firstBackend": "alternating 144 ES-first / 144 Milvus-first",
+    "queryOrder": "seeded Fisher-Yates per round",
+    "concurrency": 1
+  },
+  "vectorsSha256": "fac54757c00740f17dac5891586d982304adbc6beb8cc809c58ac51b525f0224",
+  "corpusSha256": "1ad3b43f251bfe5aa14fb7a25306d7b3cfa3652ae0534b98b976e19054ca7175",
+  "spaceId": "3d2340dca0b3cff0790f7f31845f32c01b649971d9b72f309757efcc57033ccd",
+  "dimensions": 768,
+  "revision": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "chunkStrategy": "structure-v5:1000:150",
+  "documents": 40,
+  "chunks": 89,
+  "mapping": {
+    "type": "dense_vector",
+    "dims": 768,
+    "index": true,
+    "similarity": "cosine",
+    "index_options": {
+      "type": "int8_hnsw",
+      "m": 16,
+      "ef_construction": 100
+    }
+  },
+  "summary": [
+    {
+      "topK": 5,
+      "pairs": 96,
+      "evidencePerRound": 61,
+      "rounds": [
+        {
+          "round": 1,
+          "esCovered": 28,
+          "milvusCovered": 28,
+          "esP50": 5.782916000000114,
+          "esP95": 8.14758300000176,
+          "milvusP50": 3.989917000002606,
+          "milvusP95": 5.954042000001209
+        },
+        {
+          "round": 2,
+          "esCovered": 28,
+          "milvusCovered": 28,
+          "esP50": 4.881999999997788,
+          "esP95": 5.646250000001601,
+          "milvusP50": 3.7880409999997937,
+          "milvusP95": 5.375667000000249
+        },
+        {
+          "round": 3,
+          "esCovered": 28,
+          "milvusCovered": 28,
+          "esP50": 4.409333999999944,
+          "esP95": 5.993750000001455,
+          "milvusP50": 3.478084000002127,
+          "milvusP95": 5.654041999998299
+        }
+      ],
+      "evidenceGained": 0,
+      "evidenceLost": 0,
+      "gainedQueries": [],
+      "lostQueries": [],
+      "sameSets": 84,
+      "sameOrder": 75,
+      "es": {
+        "p50": 5.1379999999990105,
+        "p95": 7.641708000002836,
+        "max": 10.098958000002312
+      },
+      "milvus": {
+        "p50": 3.773583999998664,
+        "p95": 5.654041999998299,
+        "max": 6.236832999999024
+      },
+      "byFirstBackend": [
+        {
+          "first": "elasticsearch",
+          "pairs": 55,
+          "esP50": 5.14600000000064,
+          "milvusP50": 3.935457999999926
+        },
+        {
+          "first": "milvus",
+          "pairs": 41,
+          "esP50": 5.1379999999990105,
+          "milvusP50": 3.6307919999999285
+        }
+      ]
+    },
+    {
+      "topK": 10,
+      "pairs": 96,
+      "evidencePerRound": 61,
+      "rounds": [
+        {
+          "round": 1,
+          "esCovered": 38,
+          "milvusCovered": 38,
+          "esP50": 5.945292000000336,
+          "esP95": 9.45445899999686,
+          "milvusP50": 3.9431250000016007,
+          "milvusP95": 5.116042000001471
+        },
+        {
+          "round": 2,
+          "esCovered": 38,
+          "milvusCovered": 38,
+          "esP50": 4.827000000001135,
+          "esP95": 6.111000000000786,
+          "milvusP50": 3.654958999999508,
+          "milvusP95": 5.048541000000114
+        },
+        {
+          "round": 3,
+          "esCovered": 38,
+          "milvusCovered": 38,
+          "esP50": 4.608292000000802,
+          "esP95": 6.120249999999942,
+          "milvusP50": 3.6652499999981956,
+          "milvusP95": 5.1990420000001905
+        }
+      ],
+      "evidenceGained": 0,
+      "evidenceLost": 0,
+      "gainedQueries": [],
+      "lostQueries": [],
+      "sameSets": 69,
+      "sameOrder": 45,
+      "es": {
+        "p50": 4.999457999998413,
+        "p95": 7.525665999997727,
+        "max": 10.638416999998299
+      },
+      "milvus": {
+        "p50": 3.698082999999315,
+        "p95": 5.116042000001471,
+        "max": 7.897750000000087
+      },
+      "byFirstBackend": [
+        {
+          "first": "elasticsearch",
+          "pairs": 54,
+          "esP50": 4.752583000001323,
+          "milvusP50": 3.892541999997775
+        },
+        {
+          "first": "milvus",
+          "pairs": 42,
+          "esP50": 5.324292000001151,
+          "milvusP50": 3.5289580000026035
+        }
+      ]
+    },
+    {
+      "topK": 20,
+      "pairs": 96,
+      "evidencePerRound": 61,
+      "rounds": [
+        {
+          "round": 1,
+          "esCovered": 45,
+          "milvusCovered": 45,
+          "esP50": 6.256041999997251,
+          "esP95": 8.91779200000019,
+          "milvusP50": 4.051917000000685,
+          "milvusP95": 5.542750000000524
+        },
+        {
+          "round": 2,
+          "esCovered": 45,
+          "milvusCovered": 45,
+          "esP50": 5.405582999999751,
+          "esP95": 6.206207999999606,
+          "milvusP50": 3.6527079999978014,
+          "milvusP95": 4.794291999998677
+        },
+        {
+          "round": 3,
+          "esCovered": 45,
+          "milvusCovered": 45,
+          "esP50": 4.976375000002008,
+          "esP95": 6.139791999998124,
+          "milvusP50": 3.643707999999606,
+          "milvusP95": 4.876082999999198
+        }
+      ],
+      "evidenceGained": 0,
+      "evidenceLost": 0,
+      "gainedQueries": [],
+      "lostQueries": [],
+      "sameSets": 75,
+      "sameOrder": 6,
+      "es": {
+        "p50": 5.600166000000172,
+        "p95": 7.608166999998502,
+        "max": 11.834416999998211
+      },
+      "milvus": {
+        "p50": 3.7617079999981797,
+        "p95": 5.362917000002199,
+        "max": 5.84595900000204
+      },
+      "byFirstBackend": [
+        {
+          "first": "elasticsearch",
+          "pairs": 35,
+          "esP50": 5.600166000000172,
+          "milvusP50": 4.069499999997788
+        },
+        {
+          "first": "milvus",
+          "pairs": 61,
+          "esP50": 5.678916000000754,
+          "milvusP50": 3.6187079999981506
+        }
+      ]
+    }
+  ],
+  "officialHeadsUnchanged": true,
+  "environmentRemoved": true,
+  "artifacts": {
+    "plan.json": "c9cbb4457e3767ccac690120e43a96d4d8dcd1699f527e09e68a62377015ef91",
+    "results.json": "1e7cf1df3f87c57097f1d70b23f4b5b4b69378025ad543ab19ed12e13adcf097",
+    "run.cjs": "fef7fa49e55d98e5e2ccc255ada25fb09ca67fb98dfab57fc1f076116185720e",
+    "run.log": "61e859607a1a100b002f8778e29825a1abed9037092f826f363502d3a4e843e4"
+  },
+  "exactGoldIdentityEqual": true,
+  "sourceBase": "f34f7b2",
+  "verification": {
+    "api": {
+      "status": "passed",
+      "logSha256": "3647d768574f7cc8f7a44c6f769c0b01f9a068317524a437f813d964eb07b070",
+      "tests": 978
+    },
+    "web": {
+      "status": "passed",
+      "logSha256": "b9af014c3ebf758ac2ce5b7aa31c9454428e835e0d0522d02e1ea4df4101065e",
+      "tests": 287
+    },
+    "modernizationTools": {
+      "status": "passed",
+      "logSha256": "39d608a9d5e63be428e9380437c977e34ac9babdb7614d9315a5ce1609688c79",
+      "tests": 9
+    },
+    "apiBuild": {
+      "status": "passed",
+      "logSha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "webBuild": {
+      "status": "passed",
+      "logSha256": "e7f46185e28ba551f9e2247255693328a1c24d2e704dd5d77bf7c07cea804b73"
+    }
+  }
+}

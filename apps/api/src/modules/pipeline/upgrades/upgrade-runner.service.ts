@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common';
+import { VectorMigrationService } from '../semantic-index/vector-migration.service';
 import { Injectable } from '@nestjs/common';
 import {
   IndexPipeline,
@@ -21,6 +23,7 @@ export class UpgradeRunnerService {
     private readonly search: SearchPipelineService,
     private readonly rag: RagPipelineService,
     private readonly kg: KgPipelineService,
+    @Optional() private readonly vectors?: VectorMigrationService,
   ) {}
   async run(
     message: { taskId: string; dispatchId: string },
@@ -44,6 +47,20 @@ export class UpgradeRunnerService {
       );
       if (!document || document.contentId !== task.content_id) {
         await this.store.finish(task, 'skipped', 'DOCUMENT_CHANGED_OR_DELETED');
+        return;
+      }
+      if (task.vector_collection) {
+        if (pipeline !== 'rag' || !this.vectors)
+          throw new Error('VECTOR_MIGRATION_WORKER_REQUIRED');
+        const migrated = await this.vectors.backfill(
+          document.id,
+          task.vector_collection,
+        );
+        await this.store.finish(
+          task,
+          migrated ? 'succeeded' : 'skipped',
+          migrated ? null : 'DOCUMENT_CHANGED_DURING_BUILD',
+        );
         return;
       }
       const body = await this.content.findByContentId(task.content_id);

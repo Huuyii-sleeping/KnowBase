@@ -1,3 +1,9 @@
+import { RagGenerationWriter } from './semantic-index/rag-generation.writer';
+import { VectorMigrationService } from './semantic-index/vector-migration.service';
+import { VectorSwitchService } from './semantic-index/vector-switch.service';
+import { VectorManagementController } from './semantic-index/vector-management.controller';
+import { RagIndexGateway } from './semantic-index/rag-index.gateway';
+import { MilvusCatalogAdapter } from './semantic-index/milvus-catalog.adapter';
 import { UpgradeScanStore } from './upgrades/upgrade-scan.store';
 import { UpgradeDispatchStore } from './upgrades/upgrade-dispatch.store';
 import { UpgradePlanStore } from './upgrades/upgrade-plan.store';
@@ -41,7 +47,7 @@ import { GenerationCleanupService } from './generation-cleanup.service';
     IndexingModule,
     IngestionArtifactsModule,
   ],
-  controllers: [UpgradeController],
+  controllers: [UpgradeController, VectorManagementController],
   providers: [
     UpgradePlanStore,
     UpgradeScanStore,
@@ -59,6 +65,11 @@ import { GenerationCleanupService } from './generation-cleanup.service';
     RagChunkTextService,
     EmbeddingService,
     VectorIndexService,
+    RagIndexGateway,
+    RagGenerationWriter,
+    MilvusCatalogAdapter,
+    VectorMigrationService,
+    VectorSwitchService,
     GraphIndexService,
     GraphExtractionService,
     OllamaGraphExtractorService,
@@ -75,6 +86,12 @@ import { GenerationCleanupService } from './generation-cleanup.service';
     PipelineWorkerService,
     GenerationCleanupService,
   ],
-  exports: [EmbeddingService, VectorIndexService, GraphIndexService],
+  exports: [
+    EmbeddingService,
+    VectorIndexService,
+    GraphIndexService,
+    RagIndexGateway,
+    MilvusCatalogAdapter,
+  ],
 })
 export class PipelineModule {}

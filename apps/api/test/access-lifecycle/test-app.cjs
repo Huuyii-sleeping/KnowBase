@@ -28,7 +28,10 @@ async function bootstrap() {
   );
   embedding.embeddings = { embedDocuments: async (texts) => texts.map(vector) };
   embedding.queryProvider = { embedQuery: async () => vector() };
-  embedding.fingerprint = 'lifecycle-deterministic-768-v1';
+  embedding.fingerprint = require('node:crypto')
+    .createHash('sha256')
+    .update('lifecycle-deterministic-768-v1')
+    .digest('hex');
   app.get('GRAPH_EXTRACTION_PROVIDER').extract = async (text) =>
     graphFixture(text);
   const answer = service('answer/answer.service.js', 'AnswerService');
@@ -101,12 +104,16 @@ async function bootstrap() {
     'pipeline/vector-index/vector-index.service.js',
     'VectorIndexService',
   );
+  const ragGateway = service(
+    'pipeline/semantic-index/rag-index.gateway.js',
+    'RagIndexGateway',
+  );
   for (const [method, point] of [
     ['searchChunks', 'vector.semantic.after'],
     ['searchKeywordChunks', 'vector.keyword.after'],
   ]) {
-    const original = vectorIndex[method].bind(vectorIndex);
-    vectorIndex[method] = async (...args) => {
+    const original = ragGateway[method].bind(ragGateway);
+    ragGateway[method] = async (...args) => {
       const result = await original(...args);
       for (const id of new Set(result.map((x) => x.documentId)))
         await control.hit(point, id);
@@ -171,6 +178,18 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+  if (process.env.LIFECYCLE_MANAGED_VECTOR === 'true') {
+    const source = app.get(require('typeorm').DataSource);
+    const [admin] = await source.query(
+      "SELECT id FROM kh_user WHERE role='ADMIN' AND active LIMIT 1",
+    );
+    const switches = service(
+      'pipeline/semantic-index/vector-switch.service.js',
+      'VectorSwitchService',
+    );
+    const target = await switches.prepare(admin.id);
+    await switches.switch(admin.id, target.name, 'milvus');
+  }
   await app.listen(process.env.PORT, '127.0.0.1');
 }
 bootstrap().catch((error) => {

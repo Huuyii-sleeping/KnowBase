@@ -1,6 +1,6 @@
 # RAG 后续迭代路线导航
 
-> 更新：2026-12-01。当前顺序、状态和关闭条件统一维护在 [RAG 后续执行清单](rag-next-execution-plan.md)，本文不再维护第二份执行看板。
+> 更新：2026-12-01。2026-12-02起，当前顺序、状态和关闭条件维护在[技术对齐与功能升级路线](rag-modernization-execution-plan.md)；[原执行清单](rag-next-execution-plan.md)保留旧阶段记录，本文不维护第二份看板。
 
 阶段 0–3 已按用户接受的范围收尾；PR #18 已合入 main，合并后 CI 通过，未部署生产。阶段收尾不等于原质量门槛全部通过，详见执行清单及[说明性专项报告](answer-explanation-flash-validation.md)。
 

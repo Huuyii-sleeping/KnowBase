@@ -29,6 +29,7 @@ export interface UpgradeTask {
   version: number;
   content_id: string;
   target_hash: string;
+  vector_collection?: string;
   plan_id: string;
 }
 export interface UpgradeSnapshot {

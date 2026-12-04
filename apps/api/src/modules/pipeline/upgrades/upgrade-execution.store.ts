@@ -12,7 +12,7 @@ export class UpgradeExecutionStore {
   ): Promise<UpgradeTask | null> {
     return this.source.transaction(async (manager) => {
       const [task]: UpgradeTask[] = await manager.query(
-        `SELECT t.*,i.document_id,i.version,i.content_id,i.plan_id,p.target_hash
+        `SELECT t.*,i.document_id,i.version,i.content_id,i.plan_id,p.target_hash,p.scope->>'vectorCollection' AS vector_collection
         FROM kh_index_upgrade_task t JOIN kh_index_upgrade_item i ON i.id=t.item_id JOIN kh_index_upgrade_plan p ON p.id=i.plan_id
         WHERE t.id=$1 AND t.dispatch_id=$2 AND t.pipeline=$3 FOR UPDATE OF t`,
         [id, token, pipeline],
@@ -52,8 +52,8 @@ export class UpgradeExecutionStore {
   }
   async finish(
     task: UpgradeTask,
-    state: 'failed' | 'skipped' | 'activation_unknown',
-    code: string,
+    state: 'failed' | 'skipped' | 'activation_unknown' | 'succeeded',
+    code: string | null,
   ) {
     await this.source.transaction(async (manager) => {
       // A COMMIT error can mean the success transaction committed. Never overwrite it.

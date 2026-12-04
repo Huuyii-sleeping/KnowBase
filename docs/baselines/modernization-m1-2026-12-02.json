@@ -1,0 +1,525 @@
+{
+  "schema": "modernization-m1-v1",
+  "date": "2026-12-02",
+  "status": "completed-shadow-only",
+  "mergedBase": "05abaa4",
+  "remoteMainAtStart": "39a5030",
+  "productionBackend": "elasticsearch",
+  "businessEnvironmentChanged": false,
+  "businessDataMigrated": false,
+  "paidModelCalls": 0,
+  "runtime": {
+    "milvus": "3.0.7",
+    "milvusImageIndex": "sha256:bbfb5fbf0883e7479579af448328f1da3e5f5c61faf80e3387ce307fa86cee5c",
+    "milvusArm64Manifest": "sha256:45eb26d8c4ec407a9c0b805b47a6b1aa1ccdff618f757fa47072f44a5739b0b4",
+    "sdk": "3.0.11",
+    "attu": "3.0.2",
+    "index": "FLAT",
+    "metric": "COSINE",
+    "consistency": "Strong"
+  },
+  "fixture": {
+    "scope": "synthetic-exposed-32; vector backend comparison only",
+    "spaceId": "3d2340dca0b3cff0790f7f31845f32c01b649971d9b72f309757efcc57033ccd",
+    "revision": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "chunkStrategy": "structure-v5:1000:150",
+    "documents": 40,
+    "chunks": 89,
+    "queryCount": 32
+  },
+  "comparison": {
+    "topK": 10,
+    "evidence": 61,
+    "esCovered": 38,
+    "milvusCovered": 38,
+    "perEvidenceIdentityEqual": true,
+    "sameCandidateSets": 27,
+    "sameOrder": 14,
+    "candidateLost": 5,
+    "candidateAdded": 5,
+    "maxSharedScoreDelta": 0.0023463071735382313,
+    "latencyScope": "backend-vector-search-only; one serial 32-case run; excludes authorization and hydration",
+    "latency": {
+      "elasticsearch": {
+        "p50": 9.200541999998677,
+        "p95": 16.073041999999987
+      },
+      "milvus": {
+        "p50": 5.430124999998952,
+        "p95": 13.689500000000407
+      }
+    },
+    "cases": [
+      {
+        "queryId": "artifact-01",
+        "kind": "table",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "artifact-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "artifact-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "artifact-06",
+        "kind": "missing",
+        "evidence": 0,
+        "esEvidence": [],
+        "milvusEvidence": []
+      },
+      {
+        "queryId": "rain-01",
+        "kind": "table",
+        "evidence": 3,
+        "esEvidence": [
+          false,
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "rain-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "rain-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      },
+      {
+        "queryId": "rain-08",
+        "kind": "conflict",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "ferment-01",
+        "kind": "table",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "ferment-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          false
+        ],
+        "milvusEvidence": [
+          true,
+          false
+        ]
+      },
+      {
+        "queryId": "ferment-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      },
+      {
+        "queryId": "ferment-06",
+        "kind": "missing",
+        "evidence": 0,
+        "esEvidence": [],
+        "milvusEvidence": []
+      },
+      {
+        "queryId": "audio-01",
+        "kind": "table",
+        "evidence": 3,
+        "esEvidence": [
+          true,
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "audio-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "audio-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "audio-08",
+        "kind": "conflict",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "seed-01",
+        "kind": "table",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "seed-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "seed-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "seed-06",
+        "kind": "missing",
+        "evidence": 0,
+        "esEvidence": [],
+        "milvusEvidence": []
+      },
+      {
+        "queryId": "solar-01",
+        "kind": "table",
+        "evidence": 3,
+        "esEvidence": [
+          true,
+          true,
+          false
+        ],
+        "milvusEvidence": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "queryId": "solar-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "solar-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      },
+      {
+        "queryId": "solar-08",
+        "kind": "conflict",
+        "evidence": 2,
+        "esEvidence": [
+          true,
+          true
+        ],
+        "milvusEvidence": [
+          true,
+          true
+        ]
+      },
+      {
+        "queryId": "wheel-01",
+        "kind": "table",
+        "evidence": 3,
+        "esEvidence": [
+          false,
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "wheel-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "wheel-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      },
+      {
+        "queryId": "wheel-06",
+        "kind": "missing",
+        "evidence": 0,
+        "esEvidence": [],
+        "milvusEvidence": []
+      },
+      {
+        "queryId": "tactile-01",
+        "kind": "table",
+        "evidence": 3,
+        "esEvidence": [
+          true,
+          true,
+          false
+        ],
+        "milvusEvidence": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "queryId": "tactile-03",
+        "kind": "multi-source",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          true
+        ],
+        "milvusEvidence": [
+          false,
+          true
+        ]
+      },
+      {
+        "queryId": "tactile-05",
+        "kind": "comparison",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      },
+      {
+        "queryId": "tactile-08",
+        "kind": "conflict",
+        "evidence": 2,
+        "esEvidence": [
+          false,
+          false
+        ],
+        "milvusEvidence": [
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "directory": "reports/modernization-m1/2026-12-02",
+    "comparisonSha256": "5ecefa6997e97034bb42998c37bd3e3ec68cb8b528de16a20059c6936afba79f",
+    "vectorsSha256": "fac54757c00740f17dac5891586d982304adbc6beb8cc809c58ac51b525f0224",
+    "legacyCorpusSha256": "1ad3b43f251bfe5aa14fb7a25306d7b3cfa3652ae0534b98b976e19054ca7175"
+  },
+  "verification": {
+    "api": {
+      "status": "passed",
+      "sha256": "431b94839ee2069a4392e7920d9b44dec9402076859f778b8a3ff06f707f2d8d",
+      "tests": 978
+    },
+    "web": {
+      "status": "passed",
+      "sha256": "ce97301f9811fa64b616d89266feab3bd5ed6b2025600ffd6e94ea1622f3c1b0",
+      "tests": 287
+    },
+    "milvusUnit": {
+      "status": "passed",
+      "sha256": "c077bb23ff82f06c31a0acf08f4f645a0518acab7b301b32bb54f0259d0561f8",
+      "tests": 50
+    },
+    "milvusIntegration": {
+      "status": "passed",
+      "sha256": "468ab65dd2f82b86f0e0a6e4339434aa9a219fdfa4c0afc2a632b0b83ae24017",
+      "tests": 21
+    },
+    "indexing": {
+      "status": "passed",
+      "sha256": "2bbf6d0d92a0fc855785abffcfdc30a2655231119a741553d2ccfc99e8d97149",
+      "tests": 26
+    },
+    "ciTools": {
+      "status": "passed",
+      "sha256": "6db6f3885934b0eeba882ddd63aaf665799869384f3988b0b6d74bdf9f5a7618",
+      "tests": 161
+    },
+    "modernizationToolsFinal": {
+      "status": "passed",
+      "sha256": "23d4df7ee79abc15f9fd3ff958ecd8b20aebabdca888f7a7b6aa81ded5eeef07",
+      "tests": 9
+    },
+    "python": {
+      "status": "passed",
+      "sha256": "41d12405e467720a6976611d921d88d5cba6d3b4623f7bdd8dd6afbd30bea611",
+      "tests": 3
+    },
+    "apiBuild": {
+      "status": "passed",
+      "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "webBuild": {
+      "status": "passed",
+      "sha256": "1511b85c9e0d8a9f4681538fe9f5a3e8acdca8a5ad2c55bfa81221e4e1f74897"
+    },
+    "format": {
+      "status": "passed",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "frozenInstall": {
+      "status": "passed",
+      "sha256": "584d6db4c4836f81d32ddbfac90451e172723be18c768980e25ddfa5e91129d4"
+    }
+  },
+  "deploymentConfig": "both production and isolated shadow compose validated",
+  "isolatedServicesRemoved": true,
+  "responsibilityReview": "separate contracts, schema, adapter, exporter, source access, manifest, backfill, query and CLI composition; no production module registered",
+  "next": "M2 restoration and rollback rehearsal, worker completion barrier, generation lifecycle, formal migration"
+}

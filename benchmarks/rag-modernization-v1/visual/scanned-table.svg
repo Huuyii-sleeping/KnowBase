@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<rect width="720" height="360" fill="white"/>
+<text x="30" y="36" font-size="20">Scan table / synthetic evidence</text>
+<rect x="25" y="55" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="80" font-size="20">批号：数量</text>
+<rect x="25" y="140" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="165" font-size="20">Y-1：0袋</text>
+<rect x="25" y="225" width="660" height="50" fill="#eef2f6" stroke="#445566"/>
+<text x="38" y="250" font-size="20">Y-2：未填写</text>
+</svg>

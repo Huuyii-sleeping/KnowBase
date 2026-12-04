@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<rect width="720" height="360" fill="white"/>
+<text x="30" y="36" font-size="20">Chart / synthetic evidence</text>
+<rect x="160" y="55" width="216" height="35" fill="#2266bb"/>
+<text x="38" y="80" font-size="20">4月：9件</text>
+<rect x="160" y="140" width="336" height="35" fill="#2266bb"/>
+<text x="38" y="165" font-size="20">5月：14件</text>
+<rect x="160" y="225" width="264" height="35" fill="#2266bb"/>
+<text x="38" y="250" font-size="20">6月：11件</text>
+</svg>

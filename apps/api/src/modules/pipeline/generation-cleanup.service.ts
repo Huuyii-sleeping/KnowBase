@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { GenerationRetentionStore } from '../indexing/generation-retention.store';
 import { integerOption } from '../ingestion/numeric-option';
-import { VectorIndexService } from './vector-index/vector-index.service';
+import { RagIndexGateway } from './semantic-index/rag-index.gateway';
 import { GraphIndexService } from './kg/graph-index.service';
 
 @Injectable()
@@ -18,7 +18,7 @@ export class GenerationCleanupService implements OnModuleInit, OnModuleDestroy {
   private readonly retentionMs: number;
   constructor(
     private readonly registry: GenerationRetentionStore,
-    private readonly vector: VectorIndexService,
+    private readonly vector: RagIndexGateway,
     private readonly graph: GraphIndexService,
     private readonly config: ConfigService,
   ) {

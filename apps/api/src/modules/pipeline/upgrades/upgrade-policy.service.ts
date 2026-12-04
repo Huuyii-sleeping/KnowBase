@@ -15,21 +15,29 @@ export class UpgradePolicyService {
     private readonly embeddings: EmbeddingService,
     private readonly graph: OllamaGraphExtractorService,
   ) {}
-  snapshot(): { target: UpgradeTarget; hash: string } {
-    if (!this.embeddings.fingerprint || !this.graph.fingerprint)
+  snapshot(vectorTransfer = false): { target: UpgradeTarget; hash: string } {
+    if (
+      !this.embeddings.fingerprint ||
+      (!vectorTransfer && !this.graph.fingerprint)
+    )
       throw new ConflictException('UPGRADE_MODEL_REVISION_REQUIRED');
     // Endpoints may contain credentials. Only fingerprints leave this service.
     const target: UpgradeTarget = {
       protocol: 'index-upgrade-v1',
       chunkStrategy: this.chunks.strategy,
       embeddingFingerprint: this.embeddings.fingerprint,
-      graphFingerprint: this.graph.fingerprint,
+      graphFingerprint: vectorTransfer
+        ? 'unused-vector-transfer'
+        : this.graph.fingerprint!,
       indexFingerprint: upgradeHash([
         this.config.get('ELASTICSEARCH_NODE', 'http://localhost:19200'),
         this.config.get('ELASTICSEARCH_DOCUMENT_INDEX', 'kh_document'),
         this.config.get('ELASTICSEARCH_CHUNK_INDEX', 'kh_chunk'),
         this.config.get('NEO4J_URI', 'bolt://localhost:17687'),
-        'generation-schema-v2:structured-context-v1',
+        'generation-schema-v3:dual-vector-barrier',
+        this.config.get('RAG_VECTOR_BACKEND', 'milvus'),
+        this.config.get('MILVUS_ADDRESS', '127.0.0.1:19530'),
+        this.config.get('MILVUS_ALIAS', 'kb_rag_vectors'),
         this.config.get('RAG_RETRIEVAL_CONTEXT', 'title-heading'),
       ]),
       budgetFingerprint: upgradeHash(
@@ -46,6 +54,7 @@ export class UpgradePolicyService {
   }
   matches(hash: string): boolean {
     try {
+      if (this.snapshot(true).hash === hash) return true;
       return this.snapshot().hash === hash;
     } catch {
       return false;

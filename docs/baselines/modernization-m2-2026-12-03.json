@@ -1,0 +1,157 @@
+{
+  "schema": "modernization-m2-v1",
+  "date": "2026-12-03",
+  "sourceBase": "813c589",
+  "branch": "codex/rag-modernization-m2",
+  "status": "formal-code-and-isolated-acceptance-complete",
+  "businessDeployment": "not-migrated; no running business API or containers observed at completion",
+  "businessEnvModified": false,
+  "paidModelCalls": 0,
+  "architecture": {
+    "defaultMode": "managed-milvus",
+    "routeAuthority": "PostgreSQL kh_vector_route",
+    "alias": "management mirror; physical route used by business reads",
+    "semantic": "Milvus",
+    "keywordAndSource": "Elasticsearch",
+    "rollback": "explicit verified PG route, no automatic fail-open",
+    "writeBarrier": "ES readback + Milvus Strong readback + persisted identity/count/digest + activation transaction",
+    "migration": "existing upgrade ledger and RabbitMQ/Outbox, vector transfer only",
+    "index": "FLAT/COSINE/Strong"
+  },
+  "migrations": [
+    "012_vector_backend.sql"
+  ],
+  "restoration": {
+    "postgresDumpToNewDatabase": true,
+    "identityAndPermissionsVerified": true,
+    "wholeEsChunkIndexRestored": true,
+    "originalEsMappingAndFullSourcePreserved": true,
+    "milvusCollectionRebuiltFromEs": true,
+    "newVectorOrModelCalls": 0,
+    "scope": "minimum vector migration recovery, not M10 all-system restore"
+  },
+  "lifecycle": {
+    "status": "passed",
+    "outboundFetches": 0,
+    "answerRequests": 67,
+    "fixtureModelCalls": 23,
+    "httpStatuses": {
+      "200": 431,
+      "201": 282,
+      "202": 1,
+      "204": 28,
+      "400": 1,
+      "401": 1,
+      "403": 146,
+      "409": 4
+    },
+    "isolatedServicesRemoved": true
+  },
+  "corpus": {
+    "documents": 40,
+    "chunks": 89,
+    "queries": 32,
+    "sourceVectorFileSha256": "fac54757c00740f17dac5891586d982304adbc6beb8cc809c58ac51b525f0224",
+    "comparisonCount": 64,
+    "perEvidenceIdentityEqual": true,
+    "topK": {
+      "10": {
+        "evidence": 61,
+        "esCovered": 38,
+        "milvusCovered": 38
+      },
+      "30": {
+        "evidence": 61,
+        "esCovered": 49,
+        "milvusCovered": 49
+      }
+    },
+    "switchSequence": [
+      "ES",
+      "Milvus",
+      "verified ES rollback",
+      "Milvus"
+    ],
+    "answerModelEvaluation": "not-run; deterministic HTTP lifecycle only"
+  },
+  "verification": {
+    "api": {
+      "status": "passed",
+      "sha256": "1e231d18b310959bace98264434ef5789c00ee1a6a68b2a38641e154f5ba71b8",
+      "tests": 1017
+    },
+    "web": {
+      "status": "passed",
+      "sha256": "f8733108662c402c4eea907a7dd39aed95c36ca6d8d4c365db1df79f4e677287",
+      "tests": 287
+    },
+    "vectorIntegration": {
+      "status": "passed",
+      "sha256": "b6ee4f3aad6f37d04911642031ba4fe3f0a680033038e3936933f93ec7300f30",
+      "tests": 15
+    },
+    "productionCorpus": {
+      "status": "passed",
+      "sha256": "35bb5c76588326457175536a94b7c53ae9f35b276b081a392c04fd442c98daf5",
+      "tests": 1
+    },
+    "milvusHttpLifecycle": {
+      "status": "passed",
+      "sha256": "287c41d3e985d068cbf6b81c574f23e9018d1a9ced25c85bf06ae4ea89bd9040",
+      "tests": 27
+    },
+    "legacyIndexing": {
+      "status": "passed",
+      "sha256": "4ab3d348e718b9032fbd2c74ba7a0c9e75c28f2464a077fa4115849f02d52bc7",
+      "tests": 26
+    },
+    "offlineTools": {
+      "status": "passed",
+      "sha256": "28fdea584b48498464a683b76508d2bfb38451724ada00bdfd69853bfba0b61a",
+      "tests": 162
+    },
+    "python": {
+      "status": "passed",
+      "sha256": "9c72696b01d9d9ae2d3352c93bfcbe93abf7cc0a7b7046cf543b8d62fc9fa6d6",
+      "tests": 3
+    },
+    "apiBuild": {
+      "status": "passed",
+      "sha256": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+    },
+    "webBuild": {
+      "status": "passed",
+      "sha256": "b4b4071c4d1e8137261c361c6c94b8966505f64c57c66df94e3eb1a6e068dec2"
+    },
+    "frozenInstall": {
+      "status": "passed",
+      "sha256": "4e754a26fac741d6f2426a258a3d908e2376765bd92dd72b969e0f47f754d593"
+    },
+    "format": {
+      "status": "passed",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "historicalProtocol": {
+      "status": "passed",
+      "sha256": "5763abae625b0d199883e0b06424da0be92b58546759ec782cd2213a0df42d0b"
+    },
+    "m0Verification": {
+      "status": "passed",
+      "sha256": "9bedb054d641d2156c70b24617d05583051b8d795f309d7e4b6a9239d55f506e"
+    }
+  },
+  "newOrExtendedUnitTests": 39,
+  "configurationValidation": [
+    "default Compose",
+    "Milvus overlay",
+    "Milvus + RabbitMQ integration overlay"
+  ],
+  "responsibilityReview": "shared Milvus schema/contract/store; separate catalog, generation writer, gateway, proof store, route store, migration/switch services and transport controller",
+  "artifacts": {
+    "directory": "reports/modernization-m2/2026-12-03",
+    "corpusSha256": "b6d2a24ca56059f60930b1c9e5e41e260bc9e30074d9539bb074f3f88e18e7c0",
+    "lifecycleSha256": "140dc2f9814ed69c7699e192bbde39a913012151441b7a0e3697db2dfb7b4703"
+  },
+  "isolatedServicesRemoved": true,
+  "next": "Install 012, configure immutable embedding identity, drain old workers and migrate business deployment with admin API; then M3"
+}
