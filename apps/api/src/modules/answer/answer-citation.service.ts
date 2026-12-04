@@ -10,6 +10,7 @@ import {
 import type { SourceReference } from '../rag/source-reference';
 
 export interface AnswerCitation {
+  contextOrigin?: HybridSearchItem['contextOrigin'];
   sourceId: string;
   documentId: string;
   chunkId?: string;
@@ -50,6 +51,7 @@ export class AnswerCitationService {
       ];
       return {
         sourceId: `S${index}`,
+        ...(item.contextOrigin ? { contextOrigin: item.contextOrigin } : {}),
         documentId: item.documentId,
         chunkId: item.chunkId,
         ...(item.documentVersion ? { documentVersion: item.documentVersion } : {}),

@@ -152,7 +152,11 @@ for (const kind of [
               graphUsed: false,
             }),
           },
-          new AnswerContextService(prompts),
+          new (load(
+            'answer/answer-parent-context.service.js',
+          ).AnswerParentContextService)(new AnswerContextService(prompts), {
+            neighbors: async () => [],
+          }),
           new AnswerGenerationService(model, prompts),
           new AnswerCitationService(),
           {

@@ -104,6 +104,12 @@ async function bootstrap() {
     'pipeline/vector-index/vector-index.service.js',
     'VectorIndexService',
   );
+  const parentChunks = vectorIndex.parentChunks.bind(vectorIndex);
+  vectorIndex.parentChunks = async (...args) => {
+    const result = await parentChunks(...args);
+    await control.hit('answer.parent.after', args[0]);
+    return result;
+  };
   const ragGateway = service(
     'pipeline/semantic-index/rag-index.gateway.js',
     'RagIndexGateway',

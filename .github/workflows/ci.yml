@@ -50,6 +50,7 @@ jobs:
           node --test apps/api/test/vector-migration/quote-coverage.test.cjs
           node --test apps/api/test/model-gateway/config.test.cjs apps/api/test/model-gateway/relay.test.cjs apps/api/test/model-gateway/environment.test.cjs
           node --test apps/api/test/langchain/*.test.cjs
+          node --test apps/api/test/parent-context/*.test.cjs
           node --test apps/api/test/access-lifecycle/fixtures.test.cjs
       - name: Validate deployment configuration
         run: |

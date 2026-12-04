@@ -17,6 +17,11 @@ import type { SourceReference } from '../rag/source-reference';
 export type HybridSearchSource = 'keyword' | 'semantic' | 'graph';
 
 export interface HybridSearchItem {
+  contextOrigin?: {
+    kind: 'parent-neighbor';
+    anchorChunkId: string;
+    parentSectionId: string;
+  };
   documentId: string;
   documentVersion?: number;
   sourceReference?: SourceReference;

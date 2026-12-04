@@ -1,3 +1,5 @@
+import { RagModule } from '../rag/rag.module';
+import { AnswerParentContextService } from './answer-parent-context.service';
 import { AnswerSourceAccessService } from './answer-source-access.service';
 import { AnswerSourceAccessStore } from './answer-source-access.store';
 import { AuthorizationModule } from '../authorization/authorization.module';
@@ -18,6 +20,7 @@ import { GraphIntentService } from './graph-intent.service';
 @Module({
   imports: [
     SearchModule,
+    RagModule,
     ObservabilityModule,
     KnowledgeGraphModule,
     AuthorizationModule,
@@ -30,6 +33,7 @@ import { GraphIntentService } from './graph-intent.service';
     AnswerPromptService,
     AnswerService,
     AnswerContextService,
+    AnswerParentContextService,
     AnswerGenerationService,
     AnswerRetrievalService,
     GraphIntentService,

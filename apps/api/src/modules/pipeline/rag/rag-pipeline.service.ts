@@ -1,3 +1,4 @@
+import { parentSections } from '../chunk/parent-sections';
 import { RagIndexGateway } from '../semantic-index/rag-index.gateway';
 import { IndexBuildOptions } from '../../indexing/index-build-options';
 import { Injectable } from '@nestjs/common';
@@ -53,6 +54,12 @@ export class RagPipelineService {
           document.contentId,
           content,
         );
+        const parents = parentSections(
+          document.id,
+          document.contentId,
+          content.markdown,
+          chunks,
+        );
         const retrievalChunks = this.chunkText.forChunks(
           chunks,
           document.title,
@@ -83,6 +90,7 @@ export class RagPipelineService {
               contentHash: chunk.contentHash,
               headingPath: chunk.headingPath,
               ranges: chunk.ranges,
+              ...(parents[index] ? { parentSection: parents[index] } : {}),
               parseStrategy: content.parseStrategy,
               embeddingFingerprint: this.embedding.fingerprint,
             },

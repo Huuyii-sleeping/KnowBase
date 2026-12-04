@@ -12,7 +12,7 @@ import {
   AnswerCitation,
   AnswerCitationService,
 } from './answer-citation.service';
-import { AnswerContextService } from './answer-context.service';
+import { AnswerParentContextService } from './answer-parent-context.service';
 import { AnswerGenerationService } from './answer-generation.service';
 import { ANSWER_REFUSAL } from './answer-citation-validation';
 import { AnswerQuestionDto } from './dto/answer-question.dto';
@@ -45,6 +45,7 @@ export interface AnswerResult {
     score: number;
     sourceType: HybridSearchSource;
     contentRange?: AnswerContentRange;
+    contextOrigin?: HybridSearchItem['contextOrigin'];
   }>;
 }
 
@@ -52,7 +53,7 @@ export interface AnswerResult {
 export class AnswerService {
   constructor(
     private readonly retrieval: AnswerRetrievalService,
-    private readonly context: AnswerContextService,
+    private readonly context: AnswerParentContextService,
     private readonly generation: AnswerGenerationService,
     private readonly citations: AnswerCitationService,
     private readonly observability: ObservabilityService,
@@ -97,8 +98,8 @@ export class AnswerService {
 
           activeExecution.stage = 'context';
           const groundingStartedAt = Date.now();
-          const context = observeSyncStage('context.build', () =>
-            this.context.build(question, items),
+          const context = await observeAsyncStage('context.build', () =>
+            this.context.build(question, items, user),
           );
           const groundedItems = context.items;
           this.observability.recordGrounding(
@@ -109,6 +110,7 @@ export class AnswerService {
               promptBytes: context.promptBytes,
               selectionPolicy: context.selectionPolicy,
               omittedCount: context.omittedCount,
+              expansion: context.expansion,
               selectedChunkIds: groundedItems.map(
                 (item) => item.chunkId ?? item.documentId,
               ),
@@ -206,6 +208,7 @@ export class AnswerService {
       title: item.title,
       content: item.content,
       ...(item.contentRange ? { contentRange: item.contentRange } : {}),
+      ...(item.contextOrigin ? { contextOrigin: item.contextOrigin } : {}),
       score: item.rerankScore,
       sourceType: item.sources.includes('graph')
         ? 'graph'

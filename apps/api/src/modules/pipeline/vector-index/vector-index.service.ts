@@ -1,3 +1,5 @@
+import { ElasticsearchParentReader } from './elasticsearch-parent.reader';
+import type { ParentSection } from '../chunk/parent-sections';
 import { ElasticsearchShadowExporter } from '../../retrieval/milvus-shadow/elasticsearch-shadow-exporter';
 import type {
   ShadowSnapshot,
@@ -80,6 +82,7 @@ export interface VectorChunkInput {
     contentHash: string;
     headingPath: string[];
     ranges: ChunkRange[];
+    parentSection?: ParentSection;
     parseStrategy?: string;
     embeddingFingerprint?: string;
   };
@@ -264,6 +267,22 @@ export class VectorIndexService implements OnModuleDestroy {
     input: VectorChunkSearchInput,
   ): Promise<VectorChunkSearchItem[]> {
     return this.chunks.semantic(input);
+  }
+
+  parentChunks(
+    documentId: string,
+    version: number,
+    generation: string,
+    chunkIndex: number,
+    content: string,
+  ) {
+    return new ElasticsearchParentReader(this.client, this.chunkIndex).read(
+      documentId,
+      version,
+      generation,
+      chunkIndex,
+      content,
+    );
   }
 
   sourceEvidence(

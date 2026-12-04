@@ -96,4 +96,32 @@ export class AnswerContextService {
       omittedCount: items.length - represented.size,
     };
   }
+  supplement(
+    question: string,
+    base: ReturnType<AnswerContextService['build']>,
+    candidates: HybridSearchItem[],
+  ) {
+    const items = [...base.items];
+    const seen = new Set(items.map((item) => item.chunkId));
+    for (const item of candidates) {
+      if (items.length >= 10) break;
+      if (!item.chunkId || seen.has(item.chunkId) || !item.content?.trim())
+        continue;
+      const prompt = this.prompt.build(question, [...items, item]);
+      if (
+        Buffer.byteLength(this.prompt.repair(prompt), 'utf8') >
+        ANSWER_PROMPT_MAX_BYTES
+      )
+        continue;
+      items.push(item);
+      seen.add(item.chunkId);
+    }
+    const prompt = items.length ? this.prompt.build(question, items) : '';
+    return {
+      ...base,
+      items,
+      prompt,
+      promptBytes: Buffer.byteLength(prompt, 'utf8'),
+    };
+  }
 }

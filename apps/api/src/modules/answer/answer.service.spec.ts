@@ -1,3 +1,4 @@
+import { AnswerParentContextService } from './answer-parent-context.service';
 import { AnswerFailure } from './answer-failure';
 import { AnswerSourceAccessService } from './answer-source-access.service';
 import { sourceAccessFixture } from './answer.fixture';
@@ -31,7 +32,9 @@ function setup(
   };
   const service = new AnswerService(
     retrieval as any,
-    new AnswerContextService(prompt),
+    new AnswerParentContextService(new AnswerContextService(prompt), {
+      neighbors: async () => [],
+    } as any),
     new AnswerGenerationService(model, prompt),
     new AnswerCitationService(),
     observability as any,
