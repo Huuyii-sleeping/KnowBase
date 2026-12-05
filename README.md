@@ -22,24 +22,16 @@
 ## 启动基础设施
 
 ```bash
-docker compose -f deploy/docker-compose.yml up -d
-cp .env.example apps/api/.env
+node deploy/init-local-env.cjs
+docker compose --env-file .env -f deploy/docker-compose.yml up -d --wait
 brew services start ollama
 ollama pull nomic-embed-text
 ollama pull qwen2.5:0.5b
 ```
 
-启用本地 Langfuse：
+需要本地 Langfuse 时，按观测配置启用 `langfuse` profile。[观测配置](./docs/observability.md)
 
-```bash
-docker compose -f deploy/docker-compose.yml up -d \
-  langfuse-postgres langfuse-clickhouse langfuse-minio langfuse-redis \
-  langfuse-web langfuse-worker
-```
-
-Langfuse 地址：`http://localhost:13000`，默认账号为 `admin@knowbase.local`，密码为 `knowbase-admin`。将 `apps/api/.env` 中的 `LANGFUSE_ENABLED` 改为 `true` 后重启 API。Compose 会自动创建 Langfuse 所需的 MinIO bucket。
-
-Docker 初始化脚本只会在对应数据卷第一次创建时执行。修改初始化 SQL 或 Mongo 脚本后，需要手动处理现有数据卷。
+已有安装升级前先备份并轮换服务账号。修改环境文件只会改变新服务进程的配置，首次初始化时写入数据卷的密码需要在对应服务内轮换。[已有实例升级说明](./docs/production-security.md)
 
 已有 PostgreSQL 数据库可执行 `deploy/postgres/migrations` 下的增量 SQL。
 
@@ -55,6 +47,7 @@ Node.js 最低版本为 22，开发验收使用 Node 24，CI 覆盖 Node 22/24�
 
 ```bash
 pnpm install
+KNOWBASE_ADMIN_PASSWORD_FILE=/absolute/path/to/password-file pnpm --filter @knowbase/api bootstrap:admin
 pnpm --filter @knowbase/api start:dev
 ```
 
@@ -66,13 +59,7 @@ API 地址：`http://localhost:3000/api/v1`
 
 文档接口：`/documents`。除健康检查和登录接口外，API 默认要求 Bearer JWT。
 
-登录并保存 Token：
-
-```bash
-TOKEN=$(curl -s http://localhost:3000/api/v1/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"knowbase-admin"}' | jq -r .accessToken)
-```
+使用初始化时设置的账号和密码调用 `POST /api/v1/auth/login`，将响应中的 `accessToken` 用作以下示例的 `TOKEN`。
 
 RAG 问答接口：`POST /api/v1/rag/answer`
 

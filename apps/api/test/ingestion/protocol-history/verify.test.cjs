@@ -6,6 +6,7 @@ const { digest } = require('../protocol/validate.cjs');
 function fixture() {
   const files = {
     'pnpm-lock.yaml': digest('old lock'),
+    '.env.example': digest('old deployment defaults'),
     'corpus.json': digest('original input'),
   };
   return {
@@ -52,5 +53,14 @@ test('requires a current dependency fingerprint', () => {
   const frozen = fixture(),
     current = structuredClone(frozen);
   delete current.files['pnpm-lock.yaml'];
+  assert.throws(() => compareWorkingInputs(current, frozen));
+});
+
+test('checks current deployment defaults independently of the frozen environment', () => {
+  const frozen = fixture();
+  const current = structuredClone(frozen);
+  current.files['.env.example'] = digest('new deployment defaults');
+  compareWorkingInputs(current, frozen);
+  delete current.files['.env.example'];
   assert.throws(() => compareWorkingInputs(current, frozen));
 });

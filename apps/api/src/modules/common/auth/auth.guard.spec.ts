@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AuthGuard } from './auth.guard';
+import { legacyAdminPasswordHash } from './legacy-admin';
 const fixture = (
   ticket = true,
   key = 'assets/doc/a',
@@ -78,4 +79,17 @@ it('rejects real expired signed tickets', async () => {
   const guard = new AuthGuard(f.reflector as any, jwt, f.users as any);
   await expect(guard.canActivate(f.context as any)).rejects.toThrow('expired');
   expect(f.users.findById).not.toHaveBeenCalled();
+});
+
+it('rejects an issued object ticket for an administrator still using the historical credential', async () => {
+  const f = fixture();
+  f.users.findById.mockResolvedValueOnce({
+    id: 'user',
+    role: 'ADMIN',
+    passwordHash: legacyAdminPasswordHash,
+  } as any);
+  await expect(f.guard.canActivate(f.context as any)).rejects.toThrow(
+    'inactive',
+  );
+  expect(f.request.user).toBeUndefined();
 });

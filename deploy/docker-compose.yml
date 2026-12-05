@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: knowbase
       POSTGRES_USER: knowbase
-      POSTGRES_PASSWORD: knowbase
+      POSTGRES_PASSWORD: ${KB_POSTGRES_PASSWORD:?Run node deploy/init-local-env.cjs}
     ports:
-      - "15432:5432"
+      - "127.0.0.1:15432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
@@ -22,10 +22,10 @@ services:
     container_name: knowbase-mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: knowbase
-      MONGO_INITDB_ROOT_PASSWORD: knowbase
+      MONGO_INITDB_ROOT_PASSWORD: ${KB_MONGO_PASSWORD:?Run node deploy/init-local-env.cjs}
       MONGO_INITDB_DATABASE: knowbase
     ports:
-      - "17017:27017"
+      - "127.0.0.1:17017:27017"
     volumes:
       - mongodb-data:/data/db
       - ./mongodb/init:/docker-entrypoint-initdb.d:ro
@@ -39,12 +39,12 @@ services:
     image: rustfs/rustfs:latest
     container_name: knowbase-rustfs
     environment:
-      RUSTFS_ACCESS_KEY: knowbaseadmin
-      RUSTFS_SECRET_KEY: knowbaseadmin
+      RUSTFS_ACCESS_KEY: ${KB_RUSTFS_ACCESS_KEY:?Run node deploy/init-local-env.cjs}
+      RUSTFS_SECRET_KEY: ${KB_RUSTFS_SECRET_KEY:?Run node deploy/init-local-env.cjs}
     command: server /data --console-address ":9001"
     ports:
-      - "19000:9000"
-      - "19001:9001"
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
     volumes:
       - rustfs-data:/data
 
@@ -53,10 +53,10 @@ services:
     container_name: knowbase-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: knowbase
-      RABBITMQ_DEFAULT_PASS: knowbase
+      RABBITMQ_DEFAULT_PASS: ${KB_RABBITMQ_PASSWORD:?Run node deploy/init-local-env.cjs}
     ports:
-      - "15672:5672"
-      - "15673:15672"
+      - "127.0.0.1:15672:5672"
+      - "127.0.0.1:15673:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -70,14 +70,16 @@ services:
     container_name: knowbase-elasticsearch
     environment:
       discovery.type: single-node
-      xpack.security.enabled: "false"
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${KB_ELASTIC_PASSWORD:?Run node deploy/init-local-env.cjs}
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     ports:
-      - "19200:9200"
+      - "127.0.0.1:19200:9200"
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      test: ["CMD-SHELL", "curl -fsS -u elastic:\"$$ELASTIC_PASSWORD\" http://localhost:9200/_cluster/health >/dev/null"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -86,20 +88,21 @@ services:
     image: neo4j:5-community
     container_name: knowbase-neo4j
     environment:
-      NEO4J_AUTH: neo4j/knowbase
+      NEO4J_AUTH: neo4j/${KB_NEO4J_PASSWORD:?Run node deploy/init-local-env.cjs}
     ports:
-      - "17687:7687"
-      - "17474:7474"
+      - "127.0.0.1:17687:7687"
+      - "127.0.0.1:17474:7474"
     volumes:
       - neo4j-data:/data
       - neo4j-logs:/logs
     healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u neo4j -p knowbase 'RETURN 1' >/dev/null"]
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null"]
       interval: 10s
       timeout: 10s
       retries: 20
 
   langfuse-web:
+    profiles: [langfuse]
     image: langfuse/langfuse:4
     container_name: knowbase-langfuse-web
     depends_on: &langfuse-depends-on
@@ -112,64 +115,66 @@ services:
       langfuse-clickhouse:
         condition: service_healthy
     ports:
-      - "13000:3000"
+      - "127.0.0.1:13000:3000"
     environment: &langfuse-env
       NEXTAUTH_URL: http://localhost:13000
-      DATABASE_URL: postgresql://postgres:postgres@langfuse-postgres:5432/postgres
-      SALT: knowbase-langfuse-salt
-      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-      NEXTAUTH_SECRET: knowbase-langfuse-nextauth-secret
+      DATABASE_URL: postgresql://postgres:${KB_LANGFUSE_POSTGRES_PASSWORD:?Run node deploy/init-local-env.cjs}@langfuse-postgres:5432/postgres
+      SALT: ${KB_LANGFUSE_SALT:?Run node deploy/init-local-env.cjs}
+      ENCRYPTION_KEY: ${KB_LANGFUSE_ENCRYPTION_KEY:?Run node deploy/init-local-env.cjs}
+      NEXTAUTH_SECRET: ${KB_LANGFUSE_NEXTAUTH_SECRET:?Run node deploy/init-local-env.cjs}
       TELEMETRY_ENABLED: "false"
       LANGFUSE_MIGRATION_V4_WRITE_MODE: dual
       CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
       CLICKHOUSE_URL: http://langfuse-clickhouse:8123
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_PASSWORD: ${KB_LANGFUSE_CLICKHOUSE_PASSWORD:?Run node deploy/init-local-env.cjs}
       CLICKHOUSE_CLUSTER_ENABLED: "false"
       REDIS_HOST: langfuse-redis
       REDIS_PORT: 6379
-      REDIS_AUTH: myredissecret
+      REDIS_AUTH: ${KB_LANGFUSE_REDIS_PASSWORD:?Run node deploy/init-local-env.cjs}
       LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
       LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
-      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${KB_LANGFUSE_MINIO_USER:?Run node deploy/init-local-env.cjs}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${KB_LANGFUSE_MINIO_PASSWORD:?Run node deploy/init-local-env.cjs}
       LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
       LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
       LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
       LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
-      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${KB_LANGFUSE_MINIO_USER:?Run node deploy/init-local-env.cjs}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${KB_LANGFUSE_MINIO_PASSWORD:?Run node deploy/init-local-env.cjs}
       LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
       LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
       LANGFUSE_INIT_ORG_ID: knowbase
       LANGFUSE_INIT_ORG_NAME: KnowBase
       LANGFUSE_INIT_PROJECT_ID: knowbase
       LANGFUSE_INIT_PROJECT_NAME: KnowBase Local
-      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-local
-      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-local
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-${KB_LANGFUSE_PUBLIC_KEY:?Run node deploy/init-local-env.cjs}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-${KB_LANGFUSE_SECRET_KEY:?Run node deploy/init-local-env.cjs}
       LANGFUSE_INIT_USER_EMAIL: admin@knowbase.local
       LANGFUSE_INIT_USER_NAME: KnowBase Admin
-      LANGFUSE_INIT_USER_PASSWORD: knowbase-admin
+      LANGFUSE_INIT_USER_PASSWORD: ${KB_LANGFUSE_ADMIN_PASSWORD:?Run node deploy/init-local-env.cjs}
 
   langfuse-worker:
+    profiles: [langfuse]
     image: langfuse/langfuse-worker:4
     container_name: knowbase-langfuse-worker
     depends_on: *langfuse-depends-on
     ports:
-      - "13030:3030"
+      - "127.0.0.1:13030:3030"
     environment: *langfuse-env
 
   langfuse-clickhouse:
+    profiles: [langfuse]
     image: clickhouse/clickhouse-server:25.12
     container_name: knowbase-langfuse-clickhouse
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_PASSWORD: ${KB_LANGFUSE_CLICKHOUSE_PASSWORD:?Run node deploy/init-local-env.cjs}
     ports:
-      - "18123:8123"
-      - "19090:9000"
+      - "127.0.0.1:18123:8123"
+      - "127.0.0.1:19090:9000"
     volumes:
       - langfuse-clickhouse-data:/var/lib/clickhouse
       - langfuse-clickhouse-logs:/var/log/clickhouse-server
@@ -181,15 +186,16 @@ services:
       start_period: 1s
 
   langfuse-minio:
+    profiles: [langfuse]
     image: minio/minio:latest
     container_name: knowbase-langfuse-minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: miniosecret
+      MINIO_ROOT_USER: ${KB_LANGFUSE_MINIO_USER:?Run node deploy/init-local-env.cjs}
+      MINIO_ROOT_PASSWORD: ${KB_LANGFUSE_MINIO_PASSWORD:?Run node deploy/init-local-env.cjs}
     ports:
-      - "19092:9000"
-      - "19093:9001"
+      - "127.0.0.1:19092:9000"
+      - "127.0.0.1:19093:9001"
     volumes:
       - langfuse-minio-data:/data
     healthcheck:
@@ -199,6 +205,7 @@ services:
       retries: 10
 
   langfuse-minio-init:
+    profiles: [langfuse]
     image: minio/mc:latest
     container_name: knowbase-langfuse-minio-init
     depends_on:
@@ -208,32 +215,34 @@ services:
       - /bin/sh
       - -c
       - >-
-        mc alias set local http://langfuse-minio:9000 minio miniosecret
+        mc alias set local http://langfuse-minio:9000 ${KB_LANGFUSE_MINIO_USER:?Run node deploy/init-local-env.cjs} ${KB_LANGFUSE_MINIO_PASSWORD:?Run node deploy/init-local-env.cjs}
         && mc mb --ignore-existing local/langfuse
 
   langfuse-redis:
+    profiles: [langfuse]
     image: redis:7-alpine
     container_name: knowbase-langfuse-redis
-    command: ["redis-server", "--requirepass", "myredissecret", "--maxmemory-policy", "noeviction"]
+    command: ["redis-server", "--requirepass", "${KB_LANGFUSE_REDIS_PASSWORD:?Run node deploy/init-local-env.cjs}", "--maxmemory-policy", "noeviction"]
     ports:
-      - "16379:6379"
+      - "127.0.0.1:16379:6379"
     volumes:
       - langfuse-redis-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "myredissecret", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${KB_LANGFUSE_REDIS_PASSWORD:?Run node deploy/init-local-env.cjs}", "ping"]
       interval: 5s
       timeout: 10s
       retries: 10
 
   langfuse-postgres:
+    profiles: [langfuse]
     image: postgres:17-alpine
     container_name: knowbase-langfuse-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${KB_LANGFUSE_POSTGRES_PASSWORD:?Run node deploy/init-local-env.cjs}
       POSTGRES_DB: postgres
     ports:
-      - "15433:5432"
+      - "127.0.0.1:15433:5432"
     volumes:
       - langfuse-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -241,6 +250,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
 
   milvus-volume-init:
     image: milvusdb/milvus:v3.0.7@sha256:bbfb5fbf0883e7479579af448328f1da3e5f5c61faf80e3387ce307fa86cee5c
@@ -311,9 +321,6 @@ services:
       milvus: { condition: service_healthy }
 
 volumes:
-  milvus-data:
-  etcd-data:
-  minio-data:
   postgres-data:
   mongodb-data:
   rustfs-data:
@@ -326,3 +333,6 @@ volumes:
   langfuse-minio-data:
   langfuse-redis-data:
   langfuse-postgres-data:
+  milvus-data:
+  etcd-data:
+  minio-data:

@@ -1,3 +1,4 @@
+import { jwtSecret } from '../common/auth/jwt-settings';
 import { Module } from '@nestjs/common';
 import { StorageService } from './storage.service';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -19,7 +20,7 @@ import { ConfigService } from '@nestjs/config';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('JWT_SECRET'),
+        secret: jwtSecret(config),
       }),
     }),
   ],
