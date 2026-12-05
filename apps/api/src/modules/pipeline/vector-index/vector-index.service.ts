@@ -113,7 +113,12 @@ export class VectorIndexService implements OnModuleDestroy {
       node: config.get<string>('ELASTICSEARCH_NODE', 'http://localhost:19200'),
       auth: config.get<string>('ELASTICSEARCH_API_KEY')
         ? { apiKey: config.getOrThrow<string>('ELASTICSEARCH_API_KEY') }
-        : undefined,
+        : config.get<string>('ELASTICSEARCH_PASSWORD')
+          ? {
+              username: config.get<string>('ELASTICSEARCH_USERNAME', 'elastic'),
+              password: config.getOrThrow<string>('ELASTICSEARCH_PASSWORD'),
+            }
+          : undefined,
     });
     this.documentIndex = config.get<string>(
       'ELASTICSEARCH_DOCUMENT_INDEX',

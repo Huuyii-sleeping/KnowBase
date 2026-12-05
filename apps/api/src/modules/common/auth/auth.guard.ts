@@ -1,3 +1,4 @@
+import { legacyAdminPasswordHash } from './legacy-admin';
 import {
   CanActivate,
   ExecutionContext,
@@ -56,7 +57,10 @@ export class AuthGuard implements CanActivate {
       )
         throw new UnauthorizedException('invalid token scope');
       const user = payload.sub ? await this.users.findById(payload.sub) : null;
-      if (!user)
+      if (
+        !user ||
+        (user.role === 'ADMIN' && user.passwordHash === legacyAdminPasswordHash)
+      )
         throw new UnauthorizedException('user is inactive or not found');
       request.user = this.users.toAuthUser(user);
       return true;

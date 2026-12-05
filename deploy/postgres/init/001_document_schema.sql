@@ -20,14 +20,6 @@ CREATE TABLE IF NOT EXISTS kh_user (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-INSERT INTO kh_user (username, display_name, email, password_hash, role)
-VALUES (
-  'admin', 'KnowBase Admin', 'admin@knowbase.local',
-  '$2b$10$lf0QzUcRA5fPq0rHmhqSQexG6pIOTzet/QBEBcR43Nv4K4lRxUc7.',
-  'ADMIN'
-)
-ON CONFLICT (username) DO NOTHING;
-
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'kh_document_status_enum') THEN

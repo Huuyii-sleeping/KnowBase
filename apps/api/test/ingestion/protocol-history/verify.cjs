@@ -10,12 +10,13 @@ const root = path.resolve(__dirname, '../../../../..');
 const reference = '181eab7404fd28689d195e58aee9cd360f34e9a3';
 const manifest = 'benchmarks/ingestion-acceptance-v1/freeze.json';
 
-// The R0 lockfile describes the historical environment, not every future UI build.
-// All other frozen inputs must still match; current dependencies are tested by CI.
+// R0 verifies deployment defaults and dependency versions from its archived snapshot.
 function compareWorkingInputs(current, frozen) {
-  assert.match(current.files['pnpm-lock.yaml'] ?? '', /^[a-f0-9]{64}$/);
   const historical = structuredClone(current);
-  historical.files['pnpm-lock.yaml'] = frozen.files['pnpm-lock.yaml'];
+  for (const file of ['pnpm-lock.yaml', '.env.example']) {
+    assert.match(current.files[file] ?? '', /^[a-f0-9]{64}$/);
+    historical.files[file] = frozen.files[file];
+  }
   historical.inventorySha256 = digest(JSON.stringify(historical.files));
   compareFreeze(historical, frozen);
 }

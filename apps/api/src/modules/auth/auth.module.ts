@@ -1,3 +1,4 @@
+import { jwtSecret } from '../common/auth/jwt-settings';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -14,8 +15,13 @@ import { RolesGuard } from '../common/auth/roles.guard';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: config.get<string>('JWT_EXPIRES_IN', '8h') as `${number}${'s' | 'm' | 'h' | 'd'}` },
+        secret: jwtSecret(config),
+        signOptions: {
+          expiresIn: config.get<string>(
+            'JWT_EXPIRES_IN',
+            '8h',
+          ) as `${number}${'s' | 'm' | 'h' | 'd'}`,
+        },
       }),
     }),
   ],

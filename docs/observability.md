@@ -7,27 +7,10 @@ KnowBase 使用本地自托管 Langfuse 记录 RAG 问答链路。Langfuse 未�
 ## 启动
 
 ```bash
-docker compose -f deploy/docker-compose.yml up -d \
-  langfuse-postgres langfuse-clickhouse langfuse-minio langfuse-redis \
-  langfuse-web langfuse-worker
+docker compose --env-file .env -f deploy/docker-compose.yml --profile langfuse up -d langfuse-web langfuse-worker
 ```
 
-打开 `http://localhost:13000`，使用初始化账号登录：
-
-```text
-admin@knowbase.local / knowbase-admin
-```
-
-API 配置：
-
-```dotenv
-LANGFUSE_ENABLED=true
-LANGFUSE_BASE_URL=http://localhost:13000
-LANGFUSE_PUBLIC_KEY=pk-lf-local
-LANGFUSE_SECRET_KEY=sk-lf-local
-LANGFUSE_ENVIRONMENT=local
-LANGFUSE_RELEASE=knowbase-local
-```
+打开 `http://localhost:13000`，使用初始化邮箱 `admin@knowbase.local` 和仓库根目录 `.env` 中的 `KB_LANGFUSE_ADMIN_PASSWORD` 登录。生成的 API 环境文件已有匹配的项目密钥。将 `LANGFUSE_ENABLED` 改为 `true` 后重启 API。旧实例按升级说明单独轮换已有账号和项目密钥。[已有实例升级说明](production-security.md)
 
 ## 请求关联与记录范围
 
