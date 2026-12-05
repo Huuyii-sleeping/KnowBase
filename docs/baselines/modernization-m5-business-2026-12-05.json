@@ -1,0 +1,41 @@
+{
+  "releaseCommit": "f61ce374eded803b0a6ef38e721c482e0ca34e64",
+  "checkedAt": "2026-12-05T06:00:08.170Z",
+  "publishedDocuments": 2,
+  "unchangedSourceDocuments": 2,
+  "indexPipelines": [
+    {
+      "pipeline": "kg",
+      "state": "succeeded",
+      "count": 2
+    },
+    {
+      "pipeline": "rag",
+      "state": "succeeded",
+      "count": 2
+    },
+    {
+      "pipeline": "search",
+      "state": "succeeded",
+      "count": 2
+    }
+  ],
+  "activeHeadCount": 6,
+  "vectorBackend": "milvus",
+  "verifiedVectorDocuments": 2,
+  "activeChunks": 3,
+  "parentMetadataChunks": 3,
+  "parentNeighborRowsRead": 2,
+  "retrievalQueries": 2,
+  "retrievalHits": 6,
+  "semanticHits": 6,
+  "sourceReads": 6,
+  "pendingOutbox": 0,
+  "receiptStates": [
+    {
+      "status": "COMPLETED",
+      "count": 42
+    }
+  ],
+  "paidChatCalls": 0
+}
