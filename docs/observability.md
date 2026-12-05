@@ -6,13 +6,13 @@ KnowBase 使用本地自托管 Langfuse 记录 RAG 问答链路。Langfuse 未�
 
 ## 入库与索引告警
 
-[巡检脚本](../apps/api/scripts/pipeline-alert.cjs) 独立于 API 和 Worker，从 PostgreSQL 读取任务状态。默认在 Outbox 记录未投递满 5 分钟、已投递索引或清理任务等待消费结果满 5 分钟、解析任务排队或执行满 30 分钟时告警。死信按 PostgreSQL 中最近 15 分钟的新增 `DEAD` receipt 统计。已完成的任务和已被更新重试取代的旧投递不计入积压。积压统计的来源是应用账本，RabbitMQ 的实际队列深度和未确认消息仍可在其管理端核对。
+[巡检脚本](../apps/api/scripts/pipeline-alert.cjs) 独立于 API 和 Worker，从 PostgreSQL 读取任务状态。默认在 Outbox 记录未投递满 5 分钟、已投递索引或清理任务等待消费结果满 5 分钟、解析任务排队或执行满 30 分钟时告警。死信按最近 15 分钟的新增 `DEAD` receipt 统计。同一窗口内，巡检按 `finished_at` 统计进入 `failed` 终态的解析任务，单独发送 `parse_failed` 告警，`value` 为任务数。已完成的任务和已被更新重试取代的旧投递不计入积压。积压统计的来源是应用账本，RabbitMQ 的实际队列深度和未确认消息仍可在其管理端核对。
 
 构建 API 后，将 [service](../deploy/systemd/knowbase-pipeline-alert.service.example) 和 [timer](../deploy/systemd/knowbase-pipeline-alert.timer.example) 安装为同名 systemd 单元，移除文件名的 `.example`，并按部署位置调整路径。向 `/etc/knowbase/pipeline-alert.env` 注入 `KNOWBASE_MONITOR_DATABASE_URL`，数据库账号需可读取 `kh_pipeline_outbox`、`kh_pipeline_receipt` 和 `kh_document_parse_task`。用 `KNOWBASE_PIPELINE_ALERT_WEBHOOK_URL` 接入值守接收端，或在日志平台为 `knowbase.pipeline.check` 中非空的 `alerts` 设置告警。Webhook 接收 JSON POST，按部署、`check_name` 和 `target` 去重。使用受限权限保存环境文件。
 
 启用 `knowbase-pipeline-alert.timer` 后每 5 分钟检查一次，并在隔离环境让接收端确认一次告警送达。脚本退出码 0 表示无告警，1 表示发现告警，2 表示巡检失败或 Webhook 投递失败。值守侧应同时监视巡检连续缺报及 `knowbase.pipeline.notification_failed`。
 
-阈值分别用 `PIPELINE_DELIVERY_ALERT_SECONDS`、`PIPELINE_PARSE_ALERT_SECONDS` 和 `PIPELINE_DEAD_ALERT_WINDOW_SECONDS` 调整。死信观察窗口应覆盖巡检间隔及预期短时停机。
+用 `PIPELINE_DELIVERY_ALERT_SECONDS` 和 `PIPELINE_PARSE_ALERT_SECONDS` 调整积压阈值。死信和解析失败共用 `PIPELINE_DEAD_ALERT_WINDOW_SECONDS`，窗口应覆盖巡检间隔及预期短时停机。
 
 ## 启动
 
