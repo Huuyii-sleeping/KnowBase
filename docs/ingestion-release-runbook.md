@@ -16,19 +16,12 @@
 
 在停止业务写入、任务排空、Worker 停止并确认无消费者后，建立**同一静止窗口**的数据备份：PostgreSQL、MongoDB、对象存储，以及实际使用的 ES/Neo4j 索引或可验证的重建方案。记录备份位置与恢复权限；敏感备份不得提交到 Git。PostgreSQL 与 MongoDB 单独备份不构成跨存储一致快照。
 
-已有库按编号执行缺少的迁移，PostgreSQL 必须使用 `psql`（006–010 的 `\ir` 为 psql 相对包含），开启遇错停止。不要把 init 当作对已有库自动升级的机制。
+已有 PostgreSQL 库统一使用 [迁移脚本](../deploy/postgres/migrate.sh)。脚本检查编号唯一，在一个事务内按顺序执行可重复运行的 SQL，遇错回滚。通过 `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER` 选择目标，认证使用部署环境的 `PGPASSFILE` 或其他 libpq 配置。空卷由 Compose 初始化，已有卷需要显式运行迁移。
+
+向量后端使用 012，问答和登录预算使用 013、014。若已有实例执行过旧编号的预算脚本，迁移会保留现有表和额度。011 的向量影子账本属于专项试验，按该试验流程执行。
 
 ```sh
-psql "$KNOWBASE_DATABASE_URL" -v ON_ERROR_STOP=1 \
-  -f deploy/postgres/migrations/002_add_parse_error.sql \
-  -f deploy/postgres/migrations/003_add_users.sql \
-  -f deploy/postgres/migrations/004_pipeline_delivery.sql \
-  -f deploy/postgres/migrations/005_index_generations.sql \
-  -f deploy/postgres/migrations/006_document_parse_tasks.sql \
-  -f deploy/postgres/migrations/007_generation_retention.sql \
-  -f deploy/postgres/migrations/008_parse_checkpoints.sql \
-  -f deploy/postgres/migrations/009_index_build_progress.sql \
-  -f deploy/postgres/migrations/010_index_upgrades.sql
+sh deploy/postgres/migrate.sh
 
 mongosh "$KNOWBASE_MONGODB_URI" \
   --file deploy/mongodb/migrations/002_fix_document_content_indexes.js \
@@ -45,7 +38,7 @@ MongoDB 现有脚本显式选择数据库 `knowbase`；连接串用于同一部�
 1. 停旧 API/Worker，部署固定的新包，先验证服务连接、登录/权限、模型 digest、MinerU Tasks API 及输出协议。`/health` 成功不代表 OCR 模型已预热或数据链路已验收。
 2. 保持批量业务写入关闭，开启单实例 Worker 和 Outbox，先验证一份已有文档的正文/原件读取、权限及正常查询。当前查询和索引必须使用同一模型空间。先保持 generation GC 关闭，宽限时间另按最长在途请求确定。
 3. 管理员用明确的 `documentIds` 建一份升级预览。确认分类、version/contentId、策略、模型和索引目标，启动后等待三条管线实际成功且 `activeDocuments=1`。202 只代表接收操作。
-4. 抽样比对原件摘要、当前正文与关键事实、Chunk 来源和真实索引结果，再扩展到下一小批。每批检查失败/未知激活、连接等待、内存、Outbox 和消息积压；阈值使用该部署的实测基线，不把开发机每秒份数设为生产 SLA。
+4. 抽样比对原件摘要、当前正文与关键事实、Chunk 来源和真实索引结果，再扩展到下一小批。每批检查失败或未知激活、连接等待、内存、Outbox 和消息积压，并在目标环境确认值守人员能收到巡检告警。阈值使用该部署的实测基线。[告警配置](observability.md#入库与索引告警)
 5. 资料需重新解析时另走候选流程，不与索引重建混同：保留原已发布正文，核对候选后采用会形成新修订并回到草稿，再审核发布。逐步恢复写入入口。
 
 目标策略、模型修订或索引配置变化后，旧预览应返回 `UPGRADE_CONFIG_MISMATCH`（409）；恢复原配置才能继续，或者重新生成预览。维度相同的不同模型也可能属于不同空间，不允许混查。

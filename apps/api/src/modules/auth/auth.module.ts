@@ -8,6 +8,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthGuard } from '../common/auth/auth.guard';
 import { RolesGuard } from '../common/auth/roles.guard';
+import { LoginProtectionService } from '../common/security/login-protection.service';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { RolesGuard } from '../common/auth/roles.guard';
   controllers: [AuthController],
   providers: [
     AuthService,
+    LoginProtectionService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

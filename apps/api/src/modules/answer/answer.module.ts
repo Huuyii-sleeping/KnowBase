@@ -16,6 +16,7 @@ import { ObservabilityModule } from '../observability/observability.module';
 import { KnowledgeGraphModule } from '../graph/knowledge-graph.module';
 import { AnswerRetrievalService } from './answer-retrieval.service';
 import { GraphIntentService } from './graph-intent.service';
+import { AnswerRequestBudgetService } from './answer-request-budget.service';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { GraphIntentService } from './graph-intent.service';
     AnswerCitationService,
     AnswerPromptService,
     AnswerService,
+    AnswerRequestBudgetService,
     AnswerContextService,
     AnswerParentContextService,
     AnswerGenerationService,

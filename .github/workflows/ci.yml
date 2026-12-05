@@ -55,6 +55,7 @@ jobs:
       - name: Validate deployment configuration
         run: |
           node --test deploy/security-config.test.cjs apps/api/test/deployment/bootstrap-admin.test.cjs
+          node --test apps/api/test/deployment/release-safety.test.cjs
           docker compose -f deploy/docker-compose.milvus-shadow-test.yml --profile inspect config --quiet
           docker compose -f deploy/docker-compose.milvus.yml --profile inspect config --quiet
           docker compose -f deploy/docker-compose.milvus-shadow-test.yml -f deploy/docker-compose.vector-migration-test.yml --profile inspect config --quiet

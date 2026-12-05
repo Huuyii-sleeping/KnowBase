@@ -6,11 +6,15 @@ import { AnswerService } from './answer.service';
 import { CurrentUser } from '../common/auth/current-user.decorator';
 import { AnswerFailureFilter } from './answer-failure.filter';
 import { AuthUser } from '../auth/auth.types';
+import { AnswerRequestBudgetService } from './answer-request-budget.service';
 
 @UseFilters(AnswerFailureFilter)
 @Controller('rag')
 export class AnswerController {
-  constructor(private readonly answerService: AnswerService) {}
+  constructor(
+    private readonly answerService: AnswerService,
+    private readonly requestBudget: AnswerRequestBudgetService,
+  ) {}
 
   @Post('answer')
   async answer(
@@ -29,6 +33,8 @@ export class AnswerController {
     response.once('close', onClose);
     if (response.destroyed) onClose();
     try {
+      if (!cancellation.signal.aborted)
+        await this.requestBudget.reserve(user.id);
       return await this.answerService.answer(
         query,
         user,

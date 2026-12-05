@@ -47,6 +47,13 @@ function createLocalSettings() {
   return { compose, api };
 }
 
+function renderApiEnv(api) {
+  return readFileSync(join(root, '.env.example'), 'utf8').replace(
+    /^([A-Z_]+)=.*$/gm,
+    (line, key) => (Object.hasOwn(api, key) ? key + '=' + api[key] : line),
+  );
+}
+
 if (require.main === module) {
   try {
     const { compose, api } = createLocalSettings();
@@ -67,15 +74,8 @@ if (require.main === module) {
       },
     );
     if (!composeOnly) {
-      const template = readFileSync(join(root, '.env.example'), 'utf8');
       try {
-        writeFileSync(
-          apiFile,
-          template.replace(/^([A-Z_]+)=.*$/gm, (line, key) =>
-            Object.hasOwn(api, key) ? key + '=' + api[key] : line,
-          ),
-          { mode: 0o600, flag: 'wx' },
-        );
+        writeFileSync(apiFile, renderApiEnv(api), { mode: 0o600, flag: 'wx' });
       } catch (error) {
         if (error.code !== 'EEXIST') throw error;
         console.log(
@@ -94,4 +94,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { createLocalSettings };
+module.exports = { createLocalSettings, renderApiEnv };

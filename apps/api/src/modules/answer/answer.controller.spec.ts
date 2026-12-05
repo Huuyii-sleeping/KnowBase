@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Response } from 'express';
 import { AnswerController } from './answer.controller';
 import { AnswerService } from './answer.service';
+import { AnswerRequestBudgetService } from './answer-request-budget.service';
 
 function fixture() {
   const response = Object.assign(new EventEmitter(), {
@@ -13,19 +14,30 @@ function fixture() {
     json: vi.fn(),
   });
   const answer = vi.fn();
-  const controller = new AnswerController({
-    answer,
-  } as unknown as AnswerService);
+  const reserve = vi.fn().mockResolvedValue(undefined);
+  const controller = new AnswerController(
+    { answer } as unknown as AnswerService,
+    { reserve } as unknown as AnswerRequestBudgetService,
+  );
   const invoke = () =>
     controller.answer(
       { question: 'question', topK: 5 },
-      undefined!,
+      { id: 'user-1' } as never,
       response as unknown as Response,
     );
-  return { response, answer, invoke };
+  return { response, answer, reserve, invoke };
 }
 
 describe('answer HTTP cancellation lifecycle', () => {
+  it('rejects requests over quota before starting retrieval or generation', async () => {
+    const f = fixture();
+    f.reserve.mockRejectedValue({ status: 429 });
+    await expect(f.invoke()).rejects.toMatchObject({ status: 429 });
+    expect(f.reserve).toHaveBeenCalledWith('user-1');
+    expect(f.answer).not.toHaveBeenCalled();
+    expect(f.response.listenerCount('close')).toBe(0);
+  });
+
   it('does not cancel a normally finished response and detaches close listeners', async () => {
     const f = fixture();
     let signal!: AbortSignal;
@@ -75,6 +87,7 @@ describe('answer HTTP cancellation lifecycle', () => {
       async (_q, _u, _id, signal: AbortSignal) => signal.aborted,
     );
     expect(await f.invoke()).toBe(true);
+    expect(f.reserve).not.toHaveBeenCalled();
     expect(f.response.listenerCount('close')).toBe(0);
   });
 });

@@ -8,6 +8,7 @@ import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AnswerController } from './answer.controller';
+import { AnswerRequestBudgetService } from './answer-request-budget.service';
 import { AnswerService } from './answer.service';
 import { AnswerGenerationService } from './answer-generation.service';
 import { AnswerPromptService } from './answer-prompt.service';
@@ -122,14 +123,30 @@ async function fixture(replies: Reply[]) {
   // Vitest's TS transform omits decorator type metadata; Nest build emits it.
   Reflect.defineMetadata(
     'design:paramtypes',
-    [AnswerService],
+    [AnswerService, AnswerRequestBudgetService],
     AnswerController,
   );
   const module = await Test.createTestingModule({
     controllers: [AnswerController],
-    providers: [{ provide: AnswerService, useValue: service }],
+    providers: [
+      { provide: AnswerService, useValue: service },
+      {
+        provide: AnswerRequestBudgetService,
+        useValue: { reserve: async () => {} },
+      },
+    ],
   }).compile();
   const app = module.createNestApplication({ logger: false });
+  app.use(
+    (
+      request: { user?: { id: string } },
+      _response: unknown,
+      next: () => void,
+    ) => {
+      request.user = { id: 'fixture-user' };
+      next();
+    },
+  );
   apps.push(app);
   await app.listen(0, '127.0.0.1');
   return {

@@ -23,6 +23,9 @@ const { AnswerSourceAccessService } = load(
   'answer/answer-source-access.service.js',
 );
 const { AnswerController } = load('answer/answer.controller.js');
+const { AnswerRequestBudgetService } = load(
+  'answer/answer-request-budget.service.js',
+);
 const { AnswerService } = load('answer/answer.service.js');
 const { AnswerContextService } = load('answer/answer-context.service.js');
 const { AnswerPromptService } = load('answer/answer-prompt.service.js');
@@ -171,7 +174,13 @@ for (const kind of [
         );
         const module = await Test.createTestingModule({
           controllers: [AnswerController],
-          providers: [{ provide: AnswerService, useValue: service }],
+          providers: [
+            { provide: AnswerService, useValue: service },
+            {
+              provide: AnswerRequestBudgetService,
+              useValue: { reserve: async () => {} },
+            },
+          ],
         }).compile();
         app = module.createNestApplication({ logger: false });
         app.use((req, _res, next) => {

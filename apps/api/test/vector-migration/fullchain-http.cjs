@@ -163,11 +163,20 @@ async function answerHttp(runtime, data, config, user) {
     }
   });
   const { AnswerController } = load('answer/answer.controller.js'),
-    { AnswerService } = load('answer/answer.service.js');
+    { AnswerService } = load('answer/answer.service.js'),
+    { AnswerRequestBudgetService } = load(
+      'answer/answer-request-budget.service.js',
+    );
   class EvaluationModule {}
   Module({
     controllers: [AnswerController],
-    providers: [{ provide: AnswerService, useValue: answer }],
+    providers: [
+      { provide: AnswerService, useValue: answer },
+      {
+        provide: AnswerRequestBudgetService,
+        useValue: { reserve: async () => {} },
+      },
+    ],
   })(EvaluationModule);
   const app = await NestFactory.create(EvaluationModule, {
     logger: ['warn', 'error'],

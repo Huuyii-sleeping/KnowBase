@@ -1,0 +1,15 @@
+[Unit]
+Description=Check KnowBase ingestion and index delivery
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=knowbase
+Group=knowbase
+EnvironmentFile=/etc/knowbase/pipeline-alert.env
+ExecStart=/usr/bin/node /srv/knowbase/apps/api/scripts/pipeline-alert.cjs
+TimeoutStartSec=20s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
