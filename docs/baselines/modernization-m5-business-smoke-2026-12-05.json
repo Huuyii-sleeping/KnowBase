@@ -1,0 +1,139 @@
+{
+  "schema": "m5-business-smoke-v1",
+  "deploymentBaseCommit": "f61ce374eded803b0a6ef38e721c482e0ca34e64",
+  "modelRunStartedAt": "2026-12-05T06:54:51.120Z",
+  "modelRunFinishedAt": "2026-12-05T06:55:06.187Z",
+  "review": "assistant compared both answers and their exact quotes with selected original contexts; unknown P95 absent from business sources and correctly refused",
+  "modelRecords": [
+    {
+      "id": "rag-definition",
+      "httpStatus": 201,
+      "expected": "answered",
+      "actual": "answered",
+      "elapsedMs": 3481,
+      "citationCount": 1,
+      "sourceChecks": [
+        {
+          "sourceId": "S1",
+          "status": 200,
+          "quotes": 1
+        }
+      ],
+      "semanticReviewPassed": true
+    },
+    {
+      "id": "chunk-tradeoff",
+      "httpStatus": 201,
+      "expected": "answered",
+      "actual": "answered",
+      "elapsedMs": 1379,
+      "citationCount": 1,
+      "sourceChecks": [
+        {
+          "sourceId": "S1",
+          "status": 200,
+          "quotes": 1
+        }
+      ],
+      "semanticReviewPassed": true
+    },
+    {
+      "id": "unknown-latency",
+      "httpStatus": 201,
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "elapsedMs": 2757,
+      "citationCount": 0,
+      "sourceChecks": [],
+      "semanticReviewPassed": true
+    }
+  ],
+  "budget": {
+    "model": "deepseek-flash",
+    "maxCalls": 6,
+    "maxTokens": 40000,
+    "calls": 3,
+    "observedTokens": 7093,
+    "accountedTokens": 7093,
+    "unknownUsageCalls": 0,
+    "promptTokens": 6806,
+    "completionTokens": 287,
+    "cacheHitTokens": 384,
+    "cacheMissTokens": 6422,
+    "cacheMeasuredCalls": 3,
+    "stopReason": null
+  },
+  "gatewayRestored": true,
+  "postRestartIndexAndRetrieval": {
+    "releaseCommit": "f61ce374eded803b0a6ef38e721c482e0ca34e64",
+    "checkedAt": "2026-12-05T07:04:36.238Z",
+    "publishedDocuments": 2,
+    "unchangedSourceDocuments": 2,
+    "indexPipelines": [
+      {
+        "pipeline": "kg",
+        "state": "succeeded",
+        "count": 2
+      },
+      {
+        "pipeline": "rag",
+        "state": "succeeded",
+        "count": 2
+      },
+      {
+        "pipeline": "search",
+        "state": "succeeded",
+        "count": 2
+      }
+    ],
+    "activeHeadCount": 6,
+    "vectorBackend": "milvus",
+    "verifiedVectorDocuments": 2,
+    "activeChunks": 3,
+    "parentMetadataChunks": 3,
+    "parentNeighborRowsRead": 2,
+    "retrievalQueries": 2,
+    "retrievalHits": 6,
+    "semanticHits": 6,
+    "sourceReads": 6,
+    "pendingOutbox": 0,
+    "receiptStates": [
+      {
+        "status": "COMPLETED",
+        "count": 42
+      }
+    ],
+    "paidChatCalls": 0
+  },
+  "postRestartLogin": {
+    "checkedAt": "2026-12-05T07:05:14.339Z",
+    "adminLoginStatus": 201,
+    "checks": [
+      {
+        "path": "/auth/me",
+        "status": 200
+      },
+      {
+        "path": "/documents?page=1&pageSize=20",
+        "status": 200
+      },
+      {
+        "path": "/documents/441eaedf-8d00-47f1-ad89-dfb59ea9ead2",
+        "status": 200
+      },
+      {
+        "path": "/documents/4605411d-8059-4f2d-a6e2-dc79e65b8449",
+        "status": 200
+      }
+    ],
+    "credentialsPrinted": false
+  },
+  "browserChecks": {
+    "loginAndDashboard": "passed before maintenance restart",
+    "documentPageDuringRestart": "connection refused; observed error, not counted as a pass",
+    "oldSessionAfterRestart": "expired; prefilled default password rejected",
+    "currentCredentialLoginAndBothDocumentDetails": "passed through real web proxy after restart; browser form not retested with private updated credential"
+  },
+  "boundary": "three-case deployment smoke, not full quality or capacity acceptance; current runtime received concurrent security configuration changes and restarted after the paid run",
+  "privateReportSha256": "e7e047324b8501823e78851cc50ed312272ea1f6a68949a436a74bca049fa82e"
+}
