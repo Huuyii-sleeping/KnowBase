@@ -29,16 +29,26 @@ const ACCEPTANCE = [
 async function planComparison(options) {
   assert.equal(options.model, 'deepseek-flash', 'Only Flash is allowed');
   assert.ok(
-    ['development', 'acceptance'].includes(options.profile),
+    ['development', 'acceptance', 'production-docs'].includes(options.profile),
     'Unknown profile',
   );
   const meter = requestBudget(options);
-  const { rows, corpusSha256, prompts } = await prepare({ legacy: true });
-  const selected = rows.filter((row) =>
-    options.profile === 'acceptance'
-      ? ACCEPTANCE.includes(row.id) && row.policy !== 'dynamic'
-      : !row.id.startsWith('legacy-') || LEGACY.includes(row.id),
+  const { rows, corpusSha256, prompts } = await prepare(
+    options.profile === 'production-docs'
+      ? {
+          corpus: 'benchmarks/parent-context-production-v1/corpus.json',
+          policies: ['child', 'fixed'],
+        }
+      : { legacy: true },
   );
+  const selected =
+    options.profile === 'production-docs'
+      ? rows
+      : rows.filter((row) =>
+          options.profile === 'acceptance'
+            ? ACCEPTANCE.includes(row.id) && row.policy !== 'dynamic'
+            : !row.id.startsWith('legacy-') || LEGACY.includes(row.id),
+        );
   const plan = {
     schema: 'm5-model-plan-v1',
     model: options.model,

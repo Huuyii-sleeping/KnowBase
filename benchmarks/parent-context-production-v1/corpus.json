@@ -1,0 +1,179 @@
+{
+  "schema": "parent-context-production-docs-v1",
+  "synthetic": false,
+  "scope": "Actual maintained repository guides frozen verbatim; fixed anchor context-layer evaluation, not fresh retrieval or user-uploaded production corpus.",
+  "chunkSize": 1000,
+  "chunkOverlap": 150,
+  "documents": [
+    {
+      "id": "readme",
+      "title": "KnowBase",
+      "file": "sources/01-README.md",
+      "origin": "README.md",
+      "commit": "854248783bc6bbe9f79c597630b81fd235f4cdc8",
+      "sha256": "40bef5554bb7877651be3ec8222aa263c6062a6e949700f0a20525fd0a45beff"
+    },
+    {
+      "id": "runbook",
+      "title": "入库发布与回退操作单",
+      "file": "sources/02-ingestion-release-runbook.md",
+      "origin": "docs/ingestion-release-runbook.md",
+      "commit": "854248783bc6bbe9f79c597630b81fd235f4cdc8",
+      "sha256": "f0b87937baf6ba9f0f1a9f2778b0d85249f98d235cfe21200fec7feefc36f3d2"
+    },
+    {
+      "id": "milvus",
+      "title": "M2：Milvus 正式向量后端",
+      "file": "sources/03-m2-milvus-migration.md",
+      "origin": "docs/modernization/m2-milvus-migration.md",
+      "commit": "854248783bc6bbe9f79c597630b81fd235f4cdc8",
+      "sha256": "510c89c55a991940eb13d189a9f0cca5da4ce29c77505d867d9f1417abe17dc7"
+    },
+    {
+      "id": "gateway",
+      "title": "M3：LiteLLM 聊天网关",
+      "file": "sources/04-m3-model-gateway.md",
+      "origin": "docs/modernization/m3-model-gateway.md",
+      "commit": "854248783bc6bbe9f79c597630b81fd235f4cdc8",
+      "sha256": "39fa63d05eebd9d0b8112a14d81d38ce3de5fa3baf4ada8c5e49870996edb17d"
+    }
+  ],
+  "cases": [
+    {
+      "id": "startup",
+      "document": "readme",
+      "anchor": "cp .env.example",
+      "question": "启动基础设施时用什么命令启动服务，Langfuse访问地址是什么？",
+      "status": "answered",
+      "facts": [
+        "docker compose -f deploy/docker-compose.yml up -d",
+        "Langfuse 地址：`http://localhost:13000`"
+      ],
+      "evidence": [
+        "docker compose -f deploy/docker-compose.yml up -d",
+        "Langfuse 地址：`http://localhost:13000`"
+      ]
+    },
+    {
+      "id": "api",
+      "document": "readme",
+      "anchor": "Node.js 最低版本为",
+      "question": "API最低Node版本是多少，启动命令与访问地址是什么？",
+      "status": "answered",
+      "facts": [
+        "Node.js 最低版本为 22",
+        "pnpm --filter @knowbase/api start:dev",
+        "API 地址：`http://localhost:3000/api/v1`"
+      ],
+      "evidence": [
+        "Node.js 最低版本为 22",
+        "pnpm --filter @knowbase/api start:dev",
+        "API 地址：`http://localhost:3000/api/v1`"
+      ]
+    },
+    {
+      "id": "backup",
+      "document": "runbook",
+      "anchor": "同一静止窗口",
+      "question": "升级前备份需要什么窗口，已有PostgreSQL迁移使用什么工具，MongoDB脚本选择哪个数据库？",
+      "status": "answered",
+      "facts": [
+        "同一静止窗口",
+        "PostgreSQL 必须使用 `psql`",
+        "MongoDB 现有脚本显式选择数据库 `knowbase`"
+      ],
+      "evidence": [
+        "同一静止窗口",
+        "PostgreSQL 必须使用 `psql`",
+        "MongoDB 现有脚本显式选择数据库 `knowbase`"
+      ]
+    },
+    {
+      "id": "rollback",
+      "document": "runbook",
+      "anchor": "回退同样先关闭写入入口",
+      "question": "回退时要先做什么，应用代码回退是否删除新增表列，恢复原分块策略是否直接SQL修改head？",
+      "status": "answered",
+      "facts": [
+        "回退同样先关闭写入入口",
+        "保留新增表/列、证据和资源",
+        "也不直接 SQL 修改 head"
+      ],
+      "evidence": [
+        "回退同样先关闭写入入口",
+        "保留新增表/列、证据和资源",
+        "也不直接 SQL 修改 head"
+      ]
+    },
+    {
+      "id": "migration",
+      "document": "milvus",
+      "anchor": "默认 `RAG_VECTOR_BACKEND=milvus`",
+      "question": "默认Milvus配置会自动迁移旧数据吗，旧部署需执行哪个数据库脚本，以及prepare接口是什么？",
+      "status": "answered",
+      "facts": [
+        "不是启动后擅自迁移已有数据",
+        "deploy/postgres/migrations/012_vector_backend.sql",
+        "POST /vector-backend/prepare"
+      ],
+      "evidence": [
+        "不是启动后擅自迁移已有数据",
+        "deploy/postgres/migrations/012_vector_backend.sql",
+        "POST /vector-backend/prepare"
+      ]
+    },
+    {
+      "id": "switch",
+      "document": "milvus",
+      "anchor": "不能与新 Worker 混跑",
+      "question": "旧Worker能否与新Worker混跑，切换接口和查看实际路由的接口分别是什么？",
+      "status": "answered",
+      "facts": [
+        "不能与新 Worker 混跑",
+        "POST /vector-backend/switch",
+        "GET /vector-backend"
+      ],
+      "evidence": [
+        "不能与新 Worker 混跑",
+        "POST /vector-backend/switch",
+        "GET /vector-backend"
+      ]
+    },
+    {
+      "id": "gateway",
+      "document": "gateway",
+      "anchor": "AnswerGenerationService",
+      "question": "聊天调用链使用哪个网关版本与模型，网关SDK自动重试多少次，取消连接如何传播？",
+      "status": "answered",
+      "facts": [
+        "LiteLLM 1.112.0",
+        "DeepSeek Flash",
+        "网关、SDK 的自动重试均为 0",
+        "cancel_on_disconnect"
+      ],
+      "evidence": [
+        "LiteLLM 1.112.0",
+        "DeepSeek Flash",
+        "网关、SDK 的自动重试均为 0",
+        "cancel_on_disconnect"
+      ]
+    },
+    {
+      "id": "config",
+      "document": "gateway",
+      "anchor": "docker compose --env-file",
+      "question": "LiteLLM用什么命令启动，API在容器内如何设置网关地址，明确回退直连时用哪个provider？",
+      "status": "answered",
+      "facts": [
+        "-f deploy/docker-compose.litellm.yml up --build -d",
+        "使用同网络内服务名设置地址",
+        "CHAT_MODEL_PROVIDER=deepseek"
+      ],
+      "evidence": [
+        "-f deploy/docker-compose.litellm.yml up --build -d",
+        "使用同网络内服务名设置地址",
+        "CHAT_MODEL_PROVIDER=deepseek"
+      ]
+    }
+  ]
+}

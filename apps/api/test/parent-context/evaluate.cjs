@@ -2,12 +2,15 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { prepare } = require('./input.cjs');
 async function evaluate(output, options = {}) {
-  const { rows, corpusSha256 } = await prepare(options);
+  const { rows, corpusSha256, corpusSynthetic } = await prepare(options);
   const summary = {};
   for (const policy of ['child', 'fixed', 'dynamic']) {
     const selected = rows.filter((r) => r.policy === policy);
     summary[policy] = {};
-    for (const group of ['synthetic', 'legacy']) {
+    for (const group of [
+      corpusSynthetic ? 'synthetic' : 'repository-documents',
+      'legacy',
+    ]) {
       const subset = selected.filter(
         (r) => r.id.startsWith('legacy-') === (group === 'legacy'),
       );
@@ -31,6 +34,7 @@ async function evaluate(output, options = {}) {
   const report = {
     schema: 'm5-context-coverage-v1',
     corpusSha256,
+    corpusSynthetic,
     modelCalls: 0,
     scope:
       'Frozen primary pools; exact quote coverage, not new retrieval or answer quality.',
@@ -46,6 +50,7 @@ async function evaluate(output, options = {}) {
 if (require.main === module)
   evaluate(path.resolve(process.argv[2]), {
     legacy: process.argv.includes('--legacy'),
+    corpus: process.argv.find((x) => x.startsWith('--corpus='))?.slice(9),
   })
     .then((r) => console.log(JSON.stringify(r.summary)))
     .catch(() => {

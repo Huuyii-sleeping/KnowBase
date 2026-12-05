@@ -63,3 +63,51 @@ test('paid comparison refuses other models, unknown profiles and invalid budgets
   ])
     await assert.rejects(planComparison(options));
 });
+
+test('maintained repository documents use exact frozen bytes and production 1000/150 chunks', async () => {
+  const { rows, corpusSynthetic, documents } = await prepare({
+    corpus: 'benchmarks/parent-context-production-v1/corpus.json',
+    policies: ['child', 'fixed'],
+  });
+  assert.equal(corpusSynthetic, false);
+  assert.equal(documents.length, 4);
+  assert.equal(rows.length, 16);
+  const child = rows.filter((r) => r.policy === 'child');
+  const fixed = rows.filter((r) => r.policy === 'fixed');
+  assert.equal(
+    child.reduce((n, r) => n + r.covered, 0),
+    11,
+  );
+  assert.equal(
+    fixed.reduce((n, r) => n + r.covered, 0),
+    24,
+  );
+  assert.ok(fixed.every((r) => r.fullEvidence));
+  for (const doc of documents) {
+    assert.ok(doc.origin && doc.commit && doc.sha256);
+    assert.ok(doc.chunks.every((c) => c.strategy === 'structure-v5:1000:150'));
+  }
+});
+
+test('private context load probe rejects unbounded requests before database access', () => {
+  const { validateProbe } = require('./lifecycle-probe.cjs');
+  const request = {
+    concurrency: 8,
+    count: 24,
+    variant: 'expanded',
+    items: [],
+    question: 'q',
+    userId: 'u',
+  };
+  assert.doesNotThrow(() => validateProbe(request));
+  for (const change of [
+    { concurrency: 0 },
+    { concurrency: 100 },
+    { count: -1 },
+    { count: 25 },
+    { variant: 'other' },
+    { items: Array(6).fill({}) },
+    { question: 'a'.repeat(1001) },
+  ])
+    assert.throws(() => validateProbe({ ...request, ...change }));
+});

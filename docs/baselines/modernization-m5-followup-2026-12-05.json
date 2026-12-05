@@ -1,0 +1,340 @@
+{
+  "schema": "m5-followup-acceptance-v1",
+  "date": "2026-12-05",
+  "status": "accepted-with-known-generation-quote-boundary",
+  "corpus": {
+    "path": "benchmarks/parent-context-production-v1/corpus.json",
+    "documents": 4,
+    "cases": 8,
+    "synthetic": false,
+    "sourceKind": "Frozen verbatim maintained repository guides; no user business uploads",
+    "parameters": {
+      "size": 1000,
+      "overlap": 150
+    }
+  },
+  "coverage": {
+    "child": {
+      "coveredQuotes": 11,
+      "totalQuotes": 24,
+      "fullQuestions": 0
+    },
+    "parent": {
+      "coveredQuotes": 24,
+      "totalQuotes": 24,
+      "fullQuestions": 8
+    }
+  },
+  "generation": {
+    "model": "deepseek-flash",
+    "rounds": 1,
+    "positionsPerVariant": 8,
+    "coreComplete": {
+      "child": 0,
+      "parent": 8
+    },
+    "completeAndQuoteSupported": {
+      "child": 0,
+      "parent": 7
+    },
+    "reviewMethod": "Coding assistant manually reviewed all full answers/claims/selected quotes against frozen source; not blind independent human review.",
+    "positionReviews": [
+      {
+        "id": "startup",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "c567504acb517aa37ff408912bfd38ce02e5c03e77d409929247293d96816d22",
+        "outputSha256": "21c358949a7137366c6c40b48d042f27861f4de2fc7e97a150d5f5502fea221c"
+      },
+      {
+        "id": "startup",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "808743ccaa000e6ced48ac8a11a5ce993e9e369864ed2012d94740bce3351d4d",
+        "outputSha256": "4d26d05e2971a55f496f1c9fb938c2a670569f5253c333bfb3fc1ee1c5ca4366"
+      },
+      {
+        "id": "api",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "e728e31794201f60290af80ef8069797b261b63a8f6a2838e53555ef11c1a787",
+        "outputSha256": "97f272bb46cb781f5fb1957049ce8c3ff0b819c153d5231e7d0d4422e1e7cabb"
+      },
+      {
+        "id": "api",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "80b696f230d43aac286d2e28fc6a62c36027d541bfd2794b5bf0b73481dc6ef1",
+        "outputSha256": "a159e980a3919230936b40ca568041acd206f337bd976e62e4e57bfd7ebb7b1e"
+      },
+      {
+        "id": "backup",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "a760f57447f232a216521f699476db1a3d91fca5e37790f5d6add035726a6ea0",
+        "outputSha256": "7f2aaf7d9f87b821e3d3bcd406dc2ae8d176e8450bbdc563b13f2291ffef8e68"
+      },
+      {
+        "id": "backup",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "e743cfc5f58eda015010e722c909943f03a69a106ba987e62d357d79662d19d5",
+        "outputSha256": "1ce726fdda082daeee42cceaf06cba82ce7d06098bdc688384a49187a857ea8d"
+      },
+      {
+        "id": "rollback",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "Rollback first claim covers more than its selected quote.",
+        "contextSha256": "c4aa5c3119a7f79e6bc51c7326da542774f7e399a2986d481993043f3bbbeac6",
+        "outputSha256": "13f2493820a8be005633316f6c4415f7a8309256f7429b969e13e104cf7e6936"
+      },
+      {
+        "id": "rollback",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "a73ae8e261ab40c9c51392e99f0c36c538214014a6ba47d406e5d27beca7ce89",
+        "outputSha256": "813e57ae6b4a343d361508aa2f9fc14451d47471b725ef4421814f0ef3d7e0c8"
+      },
+      {
+        "id": "migration",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "d38df2e5c1b3e3fae3c8d63df9d840b37c55fbb3cd4eedd4bab02f60cef6ebfb",
+        "outputSha256": "6a71272f91ddc2b74934eb30ae05d35b66f03ffb49eb7e09d3bba0a1a02998ff"
+      },
+      {
+        "id": "migration",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "8387f97d7ade31ec8aaf6e514659953821be43d5757482e0b8492ec2741b71a8",
+        "outputSha256": "cf74a3643c008763d1b7600b78ad2af37c915708606c0e07222d4ee94c98ff89"
+      },
+      {
+        "id": "switch",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "f6e7fa956a194ae9a567c024c5665f976f916f4d788c0a911755aa1da6a4f280",
+        "outputSha256": "87f18b6a91d0d0e3be6cc5b01238f5ba69566d9becb9aaee918e9026b14d265c"
+      },
+      {
+        "id": "switch",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "010b78f926bab3e433cdb8349759b82a3da8e5f48736c6920ba05f2bdc853743",
+        "outputSha256": "a108146022593aac1e8ca65e6699a4d33cf869db01024e82fda27bea3f4f711f"
+      },
+      {
+        "id": "gateway",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "1049897add7d893a8f2352883e7eacedbd7cfcc7d9eba07d3b4a9120ae03e2d4",
+        "outputSha256": "31e2c43361a2e70de316a51e3cf1639de53d6be1cbd6f4bebfdb7a746f8debab"
+      },
+      {
+        "id": "gateway",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "a315ebf98163da2cfadb35b0272ba3cbaa7655454b7110af856730da920c2332",
+        "outputSha256": "6875a7b6677c58215bfd89e1644708f179a879c37ed71764c11a9723a479bf9f"
+      },
+      {
+        "id": "config",
+        "policy": "fixed",
+        "requiredFactsComplete": true,
+        "allClaimsSupportedBySelectedQuotes": true,
+        "reason": "All asked facts present and quoted.",
+        "contextSha256": "e355a0fd0a6461b3b9d2cdac6fa8e9f39ffe7ac540d3140f0551cf7ea2bdbc24",
+        "outputSha256": "ee3b4452fac4e63981684a5eb62a300723b3604643e506fd24ce06998010ba54"
+      },
+      {
+        "id": "config",
+        "policy": "child",
+        "requiredFactsComplete": false,
+        "allClaimsSupportedBySelectedQuotes": false,
+        "reason": "One or more required facts missing from child-only context.",
+        "contextSha256": "21296389d3c1303c619e7a7212a3148cda17060d176afdb1299cd509ad208b3f",
+        "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0"
+      }
+    ],
+    "knownBoundary": "Rollback first claim says to wait for all tasks/messages and check counts at zero, but quotes only the initial shutdown instruction; full source does contain these facts. No prompt/model changes or new calls used to hide the failure."
+  },
+  "budget": {
+    "model": "deepseek-flash",
+    "maxCalls": 32,
+    "maxTokens": 70000,
+    "calls": 16,
+    "observedTokens": 27990,
+    "accountedTokens": 27990,
+    "unknownUsageCalls": 0,
+    "promptTokens": 25009,
+    "completionTokens": 2981,
+    "cacheHitTokens": 4992,
+    "cacheMissTokens": 20017,
+    "cacheMeasuredCalls": 16,
+    "stopReason": null
+  },
+  "rebuild": {
+    "oldChildOnly": true,
+    "newGenerationActivated": true,
+    "persistedParentMetadata": true,
+    "vectorsAndBodiesUnchanged": true,
+    "reparsed": false,
+    "embeddingProviderNewTexts": 0,
+    "upgradePipelines": [
+      {
+        "pipeline": "kg",
+        "state": "succeeded",
+        "count": 1
+      },
+      {
+        "pipeline": "rag",
+        "state": "succeeded",
+        "count": 1
+      },
+      {
+        "pipeline": "search",
+        "state": "succeeded",
+        "count": 1
+      }
+    ],
+    "modelCalls": 0,
+    "cleanup": true
+  },
+  "contextReadLoad": {
+    "scope": "Private IPC calls production context/parent source services with real PG/ES in managed Milvus environment; excludes retrieval, BGE, generation and HTTP transit, closed-loop concurrency.",
+    "rounds": 3,
+    "perRoundPerVariant": 24,
+    "positions": 432,
+    "anchorsPerRequest": 5,
+    "sameDocument": true,
+    "metrics": [
+      {
+        "concurrency": 1,
+        "variant": "child",
+        "positions": 72,
+        "p50Ms": 0.14454100000148173,
+        "p95Ms": 0.22441699999762932,
+        "failures": 0
+      },
+      {
+        "concurrency": 1,
+        "variant": "expanded",
+        "positions": 72,
+        "p50Ms": 43.83166700000584,
+        "p95Ms": 82.10779200000252,
+        "failures": 0
+      },
+      {
+        "concurrency": 4,
+        "variant": "child",
+        "positions": 72,
+        "p50Ms": 0.03466599999956088,
+        "p95Ms": 0.07875000000058208,
+        "failures": 0
+      },
+      {
+        "concurrency": 4,
+        "variant": "expanded",
+        "positions": 72,
+        "p50Ms": 65.69129100000282,
+        "p95Ms": 130.57608400000026,
+        "failures": 0
+      },
+      {
+        "concurrency": 8,
+        "variant": "child",
+        "positions": 72,
+        "p50Ms": 0.03320800000074087,
+        "p95Ms": 0.0494159999943804,
+        "failures": 0
+      },
+      {
+        "concurrency": 8,
+        "variant": "expanded",
+        "positions": 72,
+        "p50Ms": 61.88524999999936,
+        "p95Ms": 82.01729199999681,
+        "failures": 0
+      }
+    ]
+  },
+  "structureAudit": {
+    "documents": 139,
+    "oversizedDocuments": 0,
+    "strategy": "structure-v5:1000:150",
+    "decision": "No maintained-repository long-parent gap found; do not add unproven expansion strategy. Cross-page and cross-chapter retrieval stays M6 scope."
+  },
+  "productionDeployment": {
+    "changed": false,
+    "decision": "User explicitly chose isolated rebuild acceptance; keep business deployment and old business index rebuild pending."
+  },
+  "checks": {
+    "milvusHttpLifecycle": 31,
+    "paidCallsOutsideGuard": 0,
+    "node22Tools": 5,
+    "offlineNodeTools": 197,
+    "apiTests": 1127,
+    "apiBuild": true
+  },
+  "rawArtifacts": {
+    "reports/modernization-m5/production-docs-coverage-final/report.json": "579e0827b9a40651fff47489bc460660677145b72bad40acbd550cdf3dd0cc97",
+    "reports/modernization-m5/production-docs-plan/report.json": "d3125142e7719c8be560d7ab87c7f1bbc7281951dd70dd5301ca71a054df47c2",
+    "reports/modernization-m5/production-docs-live/report.json": "66dd68753a822672cfb1735c58b4a3174cece2eec3783a71bfc7b2e39712b0e2",
+    "reports/modernization-m5/production-docs-live/telemetry.jsonl": "11e541fa949c1713af0af8008c981b925862d65177679b036a893765f15f74e8",
+    "reports/modernization-m5/followup-lifecycle/report.json": "6ca4e9c066294b52d29a7f56fabf3889d8e6562b96a6280cc7b243d7ecfe033b",
+    "reports/modernization-m5/repository-structure-audit/report.json": "435a58d647cdef56f35ec14566dc43e4eae3449991fe67dfaa1ca7c7563e1a36"
+  },
+  "baseCommit": "854248783bc6bbe9f79c597630b81fd235f4cdc8",
+  "logs": {
+    "/tmp/knowbase-m5-followup-api.log": "e2ad3834e3633db2b279472b607c4e602312cca500ba6dce253075074948936a",
+    "/tmp/knowbase-m5-followup-build.log": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538",
+    "/tmp/knowbase-m5-followup-offline.log": "0751e0171d562a373184adfad7372a4bba902e32bc0111bbe4e80ed643120949",
+    "/tmp/knowbase-m5-followup-node22.log": "26691572363c1ff1eb76c5dfa29ce1f3f6d70a291faaf298300a27006645de1a",
+    "/tmp/knowbase-m5-followup-lifecycle.log": "c1aac677b0cb023a72e22158aa5ff4a872c1555f7ae4d45fad719521de34e528",
+    "/tmp/knowbase-m5-followup-format-check.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+  },
+  "sourceArtifacts": {
+    "apps/api/test/access-lifecycle/scenarios.test.cjs": "8c53a3f643ac0091098d8d8c4ce2223fd6c18eeeaa88b6ba7c54c018d939e64d",
+    "apps/api/test/access-lifecycle/test-app.cjs": "afab9bc29790645010c7c7d38a797dc5987bbd6224a5135dbd84ece06b24536c",
+    "apps/api/test/parent-context/compare.cjs": "c87b1abf31f032eaf29911a3f10ca4163e31dc3907bd1602ae365796bb81f92d",
+    "apps/api/test/parent-context/evaluate.cjs": "aee393ff319881af9b320046d8eba75a378cf26a19019fce6a2138bd573eea60",
+    "apps/api/test/parent-context/input.cjs": "19ab68ae1785b308efbe36648d51275f6877cbd05095bccc59a62663b6545372",
+    "apps/api/test/parent-context/input.test.cjs": "85292e4abfe6ecbf8f4a5f1961b146092a3ed66f1be2155bdd863f51c5da86c9",
+    "apps/api/test/access-lifecycle/parent-rebuild-cases.cjs": "403ae91cf809a771825ebf3886ce915f24ed8668509531480cab11c25d5b03c5",
+    "apps/api/test/parent-context/audit.cjs": "4ad93a56db4fa480c6df92e8a203844e4705e549fff95c32bd1137457a572bac",
+    "apps/api/test/parent-context/lifecycle-probe.cjs": "4d27d854cb3c9250a294f1e4175debbf304eef2bdca66d3b4c17acaded2dad34",
+    "benchmarks/parent-context-production-v1/corpus.json": "c31e2b376c2320dd4b8cf9595ac6ffad62f6d42406ff9bc39b5d400829ac11eb",
+    "benchmarks/parent-context-production-v1/sources/01-README.md": "40bef5554bb7877651be3ec8222aa263c6062a6e949700f0a20525fd0a45beff",
+    "benchmarks/parent-context-production-v1/sources/02-ingestion-release-runbook.md": "f0b87937baf6ba9f0f1a9f2778b0d85249f98d235cfe21200fec7feefc36f3d2",
+    "benchmarks/parent-context-production-v1/sources/03-m2-milvus-migration.md": "510c89c55a991940eb13d189a9f0cca5da4ce29c77505d867d9f1417abe17dc7",
+    "benchmarks/parent-context-production-v1/sources/04-m3-model-gateway.md": "39fa63d05eebd9d0b8112a14d81d38ce3de5fa3baf4ada8c5e49870996edb17d"
+  }
+}

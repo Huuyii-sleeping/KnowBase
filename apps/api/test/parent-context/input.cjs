@@ -1,4 +1,5 @@
 const fs = require('node:fs/promises');
+const pathModule = require('node:path');
 const assert = require('node:assert/strict');
 const {
   apiRequire,
@@ -7,7 +8,7 @@ const {
 const { sha } = require('../vector-migration/quote-coverage-input.cjs');
 const { parentChunks } = require('./memory-source.cjs');
 async function prepare(options = {}) {
-  const path = 'benchmarks/parent-context-v1/corpus.json';
+  const path = options.corpus || 'benchmarks/parent-context-v1/corpus.json';
   const bytes = await fs.readFile(path);
   const corpus = JSON.parse(bytes);
   const { ConfigService } = apiRequire('@nestjs/config');
@@ -21,10 +22,16 @@ async function prepare(options = {}) {
     }),
   );
   const documents = await Promise.all(
-    corpus.documents.map(async (doc) => ({
-      ...doc,
-      chunks: await chunker.splitStructured(doc.text),
-    })),
+    corpus.documents.map(async (doc) => {
+      const text = doc.file
+        ? await fs.readFile(
+            pathModule.join(pathModule.dirname(path), doc.file),
+            'utf8',
+          )
+        : doc.text;
+      if (doc.sha256) assert.equal(sha(text), doc.sha256);
+      return { ...doc, text, chunks: await chunker.splitStructured(text) };
+    }),
   );
   const cases = corpus.cases.map((q) => {
     const doc = documents.find((d) => d.id === q.document);
@@ -92,7 +99,7 @@ async function prepare(options = {}) {
   const rows = [];
   for (const q of cases) {
     const primary = context.build(q.question, q.primary);
-    for (const policy of ['child', 'fixed', 'dynamic']) {
+    for (const policy of options.policies || ['child', 'fixed', 'dynamic']) {
       const source = {
         neighbors: async (anchor) => parentChunks(anchor, documents, policy),
       };
@@ -133,6 +140,12 @@ async function prepare(options = {}) {
       });
     }
   }
-  return { rows, corpusSha256: sha(bytes), prompts, documents };
+  return {
+    rows,
+    corpusSha256: sha(bytes),
+    corpusSynthetic: corpus.synthetic,
+    prompts,
+    documents,
+  };
 }
 module.exports = { prepare };
