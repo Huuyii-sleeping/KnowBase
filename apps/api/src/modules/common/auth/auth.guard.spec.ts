@@ -34,6 +34,7 @@ const fixture = (
   return {
     guard: new AuthGuard(reflector as any, jwt as any, users as any),
     context,
+    jwt,
     reflector,
     request,
     users,
@@ -66,6 +67,38 @@ describe('resource ticket authentication', () => {
       inactive.guard.canActivate(inactive.context as any),
     ).rejects.toThrow('inactive');
   });
+});
+
+it.each([true, false])(
+  'returns 503 if the account lookup fails after verifying a valid token (ticket=%s)',
+  async (ticket) => {
+    const f = fixture(ticket);
+    if (!ticket)
+      f.jwt.verifyAsync.mockResolvedValue({
+        sub: 'user',
+        key: undefined,
+        purpose: undefined,
+      } as any);
+    f.users.findById.mockRejectedValueOnce(
+      new Error('private database details'),
+    );
+    await expect(f.guard.canActivate(f.context as any)).rejects.toMatchObject({
+      status: 503,
+      response: { message: 'Unable to verify the account at this time' },
+    });
+    expect(f.request.user).toBeUndefined();
+    expect(f.users.toAuthUser).not.toHaveBeenCalled();
+    expect(await f.guard.canActivate(f.context as any)).toBe(true);
+  },
+);
+
+it('rejects an invalid token before reading the account', async () => {
+  const f = fixture();
+  f.jwt.verifyAsync.mockRejectedValueOnce(new Error('invalid signature'));
+  await expect(f.guard.canActivate(f.context as any)).rejects.toMatchObject({
+    status: 401,
+  });
+  expect(f.users.findById).not.toHaveBeenCalled();
 });
 
 it('rejects real expired signed tickets', async () => {

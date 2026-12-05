@@ -4,11 +4,13 @@ import { RerankService } from '../retrieval/rerank/rerank.service';
 import { HybridRerankService } from '../retrieval/rerank/hybrid-rerank.service';
 import { BgeHttpService } from '../retrieval/rerank/bge-http.service';
 import { ConfigService } from '@nestjs/config';
+import { RagQueryService } from '../rag/rag-query.service';
+import { RecallUnavailable } from '../rag/recall-unavailable';
 
 const reranker = () =>
   new HybridRerankService(
     new RerankService(),
-    new BgeHttpService(new ConfigService()),
+    new BgeHttpService(new ConfigService({ RAG_RERANKER: 'rule' })),
   );
 
 const chunk = (chunkId: string, score: number) => ({
@@ -91,6 +93,110 @@ describe('HybridSearchService', () => {
     );
     await expect(service.search({ query: '证据', topK: 1 })).rejects.toThrow(
       'index unavailable',
+    );
+  });
+
+  it.each(['embedding', 'semantic index', 'keyword index'] as const)(
+    'uses authorized current evidence when the %s fails',
+    async (dependency) => {
+      const user = { id: 'user', role: 'MEMBER' as const, team: 'team' };
+      const indexItems = [
+        {
+          ...chunk('valid', 1),
+          id: 'valid',
+          version: 2,
+          generation: 'current',
+        },
+        { ...chunk('old', 2), id: 'old', documentId: 'valid', version: 1 },
+        { ...chunk('hidden', 3), id: 'hidden', version: 2 },
+        {
+          ...chunk('blank', 20),
+          id: 'blank',
+          documentId: 'valid',
+          version: 2,
+          content: ' ',
+        },
+      ];
+      const embedding = { embedQuery: vi.fn().mockResolvedValue([1]) };
+      const index = {
+        searchKeywordChunks: vi.fn().mockResolvedValue(indexItems),
+        searchChunks: vi.fn().mockResolvedValue(indexItems),
+      };
+      const documents = {
+        findVisiblePublishedIds: vi.fn().mockResolvedValue(['valid']),
+        findPublishedByIds: vi.fn().mockResolvedValue([
+          {
+            ...chunk('valid', 1).document,
+            id: 'valid',
+            version: 2,
+            contentId: 'body',
+          },
+        ]),
+      };
+      const failing = {
+        embedding: embedding.embedQuery,
+        'semantic index': index.searchChunks,
+        'keyword index': index.searchKeywordChunks,
+      }[dependency];
+      failing.mockRejectedValue(new Error('dependency offline'));
+      const search = new HybridSearchService(
+        new RagQueryService(embedding as any, index as any, documents as any),
+        reranker(),
+      );
+      const result = await search.search({ query: '证据', topK: 3 }, user);
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0]).toMatchObject({
+        chunkId: 'valid',
+        sources: [dependency === 'keyword index' ? 'semantic' : 'keyword'],
+        sourceReference: {
+          version: 2,
+          contentId: 'body',
+          generation: 'current',
+        },
+      });
+      expect(documents.findPublishedByIds).toHaveBeenCalledWith(
+        ['valid', 'valid', 'hidden', 'valid'],
+        user,
+      );
+    },
+  );
+
+  it.each(['empty', 'blank', 'failed'] as const)(
+    'returns 503 when the remaining route is %s',
+    async (remaining) => {
+      const semantic = vi.fn().mockRejectedValue(new RecallUnavailable());
+      const keyword = vi.fn().mockResolvedValue({
+        items:
+          remaining === 'blank' ? [{ ...chunk('a', 1), content: ' ' }] : [],
+      });
+      if (remaining === 'failed')
+        keyword.mockRejectedValue(new RecallUnavailable());
+      const service = new HybridSearchService(
+        { searchKeywordChunks: keyword, search: semantic } as any,
+        reranker(),
+      );
+      await expect(
+        service.search({ query: '证据', topK: 1 }),
+      ).rejects.toMatchObject({
+        status: 503,
+        response: { code: 'RETRIEVAL_UNAVAILABLE' },
+      });
+    },
+  );
+
+  it('keeps permission and validation errors visible even with evidence from the other route', async () => {
+    const failure = new Error('metadata permission check unavailable');
+    const service = new HybridSearchService(
+      {
+        searchKeywordChunks: vi
+          .fn()
+          .mockResolvedValue({ items: [chunk('a', 1)] }),
+        search: vi.fn().mockRejectedValue(failure),
+      } as any,
+      reranker(),
+    );
+    await expect(service.search({ query: '证据', topK: 1 })).rejects.toBe(
+      failure,
     );
   });
 });

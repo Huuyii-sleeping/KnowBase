@@ -3,6 +3,7 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -10,6 +11,12 @@ import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY, STORAGE_TICKET_KEY } from './auth.decorators';
 import { UserService } from '../../users/user.service';
 import { AuthUser } from '../../auth/auth.types';
+
+interface TokenPayload {
+  sub?: string;
+  purpose?: string;
+  key?: string;
+}
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -43,30 +50,40 @@ export class AuthGuard implements CanActivate {
       ticket || request.headers.authorization?.replace(/^Bearer\s+/i, '');
     if (!token) throw new UnauthorizedException('authentication required');
 
+    let payload: TokenPayload;
     try {
-      const payload = await this.jwt.verifyAsync<{
-        sub: string;
-        purpose?: string;
-        key?: string;
-      }>(token);
-      if (
-        ticket
-          ? payload.purpose !== 'storage_object' ||
-            payload.key !== request.query?.key
-          : payload.purpose !== undefined
-      )
-        throw new UnauthorizedException('invalid token scope');
-      const user = payload.sub ? await this.users.findById(payload.sub) : null;
-      if (
-        !user ||
-        (user.role === 'ADMIN' && user.passwordHash === legacyAdminPasswordHash)
-      )
-        throw new UnauthorizedException('user is inactive or not found');
-      request.user = this.users.toAuthUser(user);
-      return true;
-    } catch (error) {
-      if (error instanceof UnauthorizedException) throw error;
+      payload = await this.jwt.verifyAsync<TokenPayload>(token);
+    } catch {
       throw new UnauthorizedException('invalid or expired token');
+    }
+    if (!payload?.sub || typeof payload.sub !== 'string')
+      throw new UnauthorizedException('invalid or expired token');
+    if (
+      ticket
+        ? payload.purpose !== 'storage_object' ||
+          payload.key !== request.query?.key
+        : payload.purpose !== undefined
+    )
+      throw new UnauthorizedException('invalid token scope');
+
+    const user = await this.findCurrentUser(payload.sub);
+    if (
+      !user ||
+      (user.role === 'ADMIN' && user.passwordHash === legacyAdminPasswordHash)
+    )
+      throw new UnauthorizedException('user is inactive or not found');
+    request.user = this.users.toAuthUser(user);
+    return true;
+  }
+
+  private async findCurrentUser(id: string) {
+    try {
+      return await this.users.findById(id);
+    } catch (cause) {
+      throw new ServiceUnavailableException(
+        'Unable to verify the account at this time',
+        { cause },
+      );
     }
   }
 }

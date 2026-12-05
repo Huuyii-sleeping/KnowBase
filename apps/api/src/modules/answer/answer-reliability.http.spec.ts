@@ -16,6 +16,7 @@ import { AnswerContextService } from './answer-context.service';
 import { AnswerCitationService } from './answer-citation.service';
 import { ChatModelService } from './chat-model.service';
 import { answerOutput, source, refusalOutput } from './answer.fixture';
+import { RecallUnavailable } from '../rag/recall-unavailable';
 
 const apps: INestApplication[] = [];
 const servers: Server[] = [];
@@ -42,7 +43,10 @@ type Reply = {
   hang?: boolean;
 };
 
-async function fixture(replies: Reply[]) {
+async function fixture(
+  replies: Reply[],
+  retrieve = async () => ({ items: facts, graphUsed: false }),
+) {
   let calls = 0;
   let abortedCalls = 0;
   const upstream = createServer(async (req, res) => {
@@ -105,7 +109,7 @@ async function fixture(replies: Reply[]) {
       throw new AnswerFailure('ANSWER_SOURCE_CHANGED', 'changed');
   };
   const service = new AnswerService(
-    { retrieve: async () => ({ items: facts, graphUsed: false }) } as any,
+    { retrieve } as any,
     new AnswerParentContextService(new AnswerContextService(prompts), {
       neighbors: async () => [],
     } as any),
@@ -409,5 +413,20 @@ describe('answer fault injection over actual Nest HTTP and model SDK', () => {
       body: { status: 'insufficient', citations: [], contexts: [] },
     });
     expect(f.calls()).toBe(1);
+  });
+
+  it('returns a retrieval outage as 503 without generating an answer', async () => {
+    const f = await fixture([], async () => {
+      throw new RecallUnavailable(new Error('private upstream details'));
+    });
+    expect(await ask(f)).toMatchObject({
+      status: 503,
+      body: {
+        statusCode: 503,
+        code: 'RETRIEVAL_UNAVAILABLE',
+        message: 'Search dependencies temporarily unavailable',
+      },
+    });
+    expect(f.calls()).toBe(0);
   });
 });

@@ -7,6 +7,7 @@ import { VectorChunkSearchItem } from '../pipeline/vector-index/vector-index.ser
 import { SemanticSearchDto } from './dto/semantic-search.dto';
 import { AuthUser } from '../auth/auth.types';
 import type { SourceReference } from './source-reference';
+import { RecallUnavailable } from './recall-unavailable';
 
 export interface SemanticSearchItem {
   sourceReference?: SourceReference;
@@ -126,24 +127,32 @@ export class RagQueryService {
     if (route === 'keyword') {
       const indexStarted = performance.now();
       candidates = await observeAsyncStage('recall.keyword.index', () =>
-        this.vectorIndex.searchKeywordChunks({
-          ...input,
-          query: normalizedQuery,
-        }),
+        RecallUnavailable.fromDependency(() =>
+          this.vectorIndex.searchKeywordChunks({
+            ...input,
+            query: normalizedQuery,
+          }),
+        ),
       );
       timings.indexMs = performance.now() - indexStarted;
     } else if (route === 'semantic') {
       const embeddingStarted = performance.now();
       const queryVector = await observeAsyncStage(
         'recall.semantic.embedding',
-        () => this.embedding.embedQuery(normalizedQuery),
+        () =>
+          RecallUnavailable.fromDependency(async () => {
+            const vector = await this.embedding.embedQuery(normalizedQuery);
+            if (!vector?.length)
+              throw new Error('Embedding provider returned no query vector');
+            return vector;
+          }),
       );
       timings.embeddingMs = performance.now() - embeddingStarted;
-      if (!queryVector?.length)
-        throw new Error('embedding provider returned no query vector');
       const indexStarted = performance.now();
       candidates = await observeAsyncStage('recall.semantic.index', () =>
-        this.vectorIndex.searchChunks({ ...input, queryVector }),
+        RecallUnavailable.fromDependency(() =>
+          this.vectorIndex.searchChunks({ ...input, queryVector }),
+        ),
       );
       timings.indexMs = performance.now() - indexStarted;
     } else {
