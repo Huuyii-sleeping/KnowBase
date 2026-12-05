@@ -16,6 +16,7 @@ metadata     markdown      original file
 
 ## 关键设计
 
+- JWT 或资源票据无效时返回 `401`。凭据验证通过后，如果 PostgreSQL 无法读取当前账号，返回 `503` 并暂停本次请求。
 - API 使用全局 JWT 鉴权；`ADMIN` 负责用户管理、审核和发布，`MEMBER` 负责上传和管理自己提交的文档。
 - 文档可见性由 `PRIVATE`、`TEAM`、`PUBLIC` 三种策略表达。统一由 `DocumentAccessService` 判断，并复用于列表、详情、对象代理、全文检索、向量检索和 AI 问答。
 - 客户端不再提交 `uploaderId` 或 `reviewerId`；这些身份都从 JWT 当前用户获取。

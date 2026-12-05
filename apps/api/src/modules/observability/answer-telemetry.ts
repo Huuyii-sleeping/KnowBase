@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { AnswerFailure } from '../answer/answer-failure';
+import { RecallUnavailable } from '../rag/recall-unavailable';
 import {
   AnswerTelemetrySummary,
   StageName,
@@ -10,7 +11,9 @@ import {
 
 const storage = new AsyncLocalStorage<AnswerTelemetry>();
 export const safeErrorCode = (error: unknown): string =>
-  error instanceof AnswerFailure ? error.code : 'INTERNAL_ERROR';
+  error instanceof AnswerFailure || error instanceof RecallUnavailable
+    ? error.code
+    : 'INTERNAL_ERROR';
 
 export class AnswerTelemetry {
   private readonly started = performance.now();

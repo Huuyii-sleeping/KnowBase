@@ -201,7 +201,11 @@ describe('RagQueryService', () => {
     embedding.embedQuery.mockResolvedValue([]);
     await expect(
       service.search({ query: 'question', topK: 5 }),
-    ).rejects.toThrow('no query vector');
+    ).rejects.toMatchObject({
+      status: 503,
+      response: { code: 'RETRIEVAL_UNAVAILABLE' },
+      cause: { message: 'Embedding provider returned no query vector' },
+    });
     expect(index.searchChunks).not.toHaveBeenCalled();
   });
 });

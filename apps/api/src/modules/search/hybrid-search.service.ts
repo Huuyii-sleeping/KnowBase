@@ -2,8 +2,9 @@ import {
   observeAsyncStage,
   observeSyncStage,
 } from '../observability/answer-telemetry';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { RagQueryService } from '../rag/rag-query.service';
+import { RecallUnavailable } from '../rag/recall-unavailable';
 import { HybridRerankService } from '../retrieval/rerank/hybrid-rerank.service';
 import {
   hybridCandidateCount,
@@ -48,6 +49,8 @@ export interface HybridSearchResult {
 
 @Injectable()
 export class HybridSearchService {
+  private readonly logger = new Logger(HybridSearchService.name);
+
   constructor(
     private readonly ragQuery: RagQueryService,
     private readonly rerank: HybridRerankService,
@@ -65,14 +68,25 @@ export class HybridSearchService {
     const [keywordResult, semanticResult] = await Promise.all([
       observeAsyncStage('recall.keyword', () =>
         this.ragQuery.searchKeywordChunks(input, user),
-      ),
+      ).catch(ignoreUnavailableRoute),
       observeAsyncStage('recall.semantic', () =>
         this.ragQuery.search(input, user),
-      ),
+      ).catch(ignoreUnavailableRoute),
     ]);
-    const candidates = observeSyncStage('recall.merge', () =>
-      mergeChunkCandidates(keywordResult.items, semanticResult.items),
+    let candidates = observeSyncStage('recall.merge', () =>
+      mergeChunkCandidates(
+        keywordResult?.items ?? [],
+        semanticResult?.items ?? [],
+      ),
     );
+    if (!keywordResult || !semanticResult) {
+      candidates = candidates.filter((item) => item.content?.trim());
+      if (!candidates.length) throw new RecallUnavailable();
+      const unavailableRoute = keywordResult ? 'semantic' : 'keyword';
+      this.logger.warn(
+        `Recall route unavailable: ${unavailableRoute}; using the other route`,
+      );
+    }
     const reranked = await observeAsyncStage('rerank.total', () =>
       this.rerank.rerank(normalizedQuery, candidates, { topK: query.topK }),
     );
@@ -83,4 +97,9 @@ export class HybridSearchService {
       items: reranked,
     };
   }
+}
+
+function ignoreUnavailableRoute(error: unknown): undefined {
+  if (error instanceof RecallUnavailable) return undefined;
+  throw error;
 }
