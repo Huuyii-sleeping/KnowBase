@@ -43,10 +43,11 @@
         "id": "startup",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "c567504acb517aa37ff408912bfd38ce02e5c03e77d409929247293d96816d22",
-        "outputSha256": "21c358949a7137366c6c40b48d042f27861f4de2fc7e97a150d5f5502fea221c"
+        "outputSha256": "21c358949a7137366c6c40b48d042f27861f4de2fc7e97a150d5f5502fea221c",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "startup",
@@ -55,7 +56,8 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "808743ccaa000e6ced48ac8a11a5ce993e9e369864ed2012d94740bce3351d4d",
-        "outputSha256": "4d26d05e2971a55f496f1c9fb938c2a670569f5253c333bfb3fc1ee1c5ca4366"
+        "outputSha256": "4d26d05e2971a55f496f1c9fb938c2a670569f5253c333bfb3fc1ee1c5ca4366",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "api",
@@ -64,16 +66,18 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "e728e31794201f60290af80ef8069797b261b63a8f6a2838e53555ef11c1a787",
-        "outputSha256": "97f272bb46cb781f5fb1957049ce8c3ff0b819c153d5231e7d0d4422e1e7cabb"
+        "outputSha256": "97f272bb46cb781f5fb1957049ce8c3ff0b819c153d5231e7d0d4422e1e7cabb",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "api",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "80b696f230d43aac286d2e28fc6a62c36027d541bfd2794b5bf0b73481dc6ef1",
-        "outputSha256": "a159e980a3919230936b40ca568041acd206f337bd976e62e4e57bfd7ebb7b1e"
+        "outputSha256": "a159e980a3919230936b40ca568041acd206f337bd976e62e4e57bfd7ebb7b1e",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "backup",
@@ -82,7 +86,8 @@
         "allClaimsSupportedBySelectedQuotes": false,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "a760f57447f232a216521f699476db1a3d91fca5e37790f5d6add035726a6ea0",
-        "outputSha256": "7f2aaf7d9f87b821e3d3bcd406dc2ae8d176e8450bbdc563b13f2291ffef8e68"
+        "outputSha256": "7f2aaf7d9f87b821e3d3bcd406dc2ae8d176e8450bbdc563b13f2291ffef8e68",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "backup",
@@ -91,7 +96,8 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "e743cfc5f58eda015010e722c909943f03a69a106ba987e62d357d79662d19d5",
-        "outputSha256": "1ce726fdda082daeee42cceaf06cba82ce7d06098bdc688384a49187a857ea8d"
+        "outputSha256": "1ce726fdda082daeee42cceaf06cba82ce7d06098bdc688384a49187a857ea8d",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "rollback",
@@ -100,25 +106,28 @@
         "allClaimsSupportedBySelectedQuotes": false,
         "reason": "Rollback first claim covers more than its selected quote.",
         "contextSha256": "c4aa5c3119a7f79e6bc51c7326da542774f7e399a2986d481993043f3bbbeac6",
-        "outputSha256": "13f2493820a8be005633316f6c4415f7a8309256f7429b969e13e104cf7e6936"
+        "outputSha256": "13f2493820a8be005633316f6c4415f7a8309256f7429b969e13e104cf7e6936",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "rollback",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "a73ae8e261ab40c9c51392e99f0c36c538214014a6ba47d406e5d27beca7ce89",
-        "outputSha256": "813e57ae6b4a343d361508aa2f9fc14451d47471b725ef4421814f0ef3d7e0c8"
+        "outputSha256": "813e57ae6b4a343d361508aa2f9fc14451d47471b725ef4421814f0ef3d7e0c8",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "migration",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "d38df2e5c1b3e3fae3c8d63df9d840b37c55fbb3cd4eedd4bab02f60cef6ebfb",
-        "outputSha256": "6a71272f91ddc2b74934eb30ae05d35b66f03ffb49eb7e09d3bba0a1a02998ff"
+        "outputSha256": "6a71272f91ddc2b74934eb30ae05d35b66f03ffb49eb7e09d3bba0a1a02998ff",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "migration",
@@ -127,7 +136,8 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "8387f97d7ade31ec8aaf6e514659953821be43d5757482e0b8492ec2741b71a8",
-        "outputSha256": "cf74a3643c008763d1b7600b78ad2af37c915708606c0e07222d4ee94c98ff89"
+        "outputSha256": "cf74a3643c008763d1b7600b78ad2af37c915708606c0e07222d4ee94c98ff89",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "switch",
@@ -136,25 +146,28 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "f6e7fa956a194ae9a567c024c5665f976f916f4d788c0a911755aa1da6a4f280",
-        "outputSha256": "87f18b6a91d0d0e3be6cc5b01238f5ba69566d9becb9aaee918e9026b14d265c"
+        "outputSha256": "87f18b6a91d0d0e3be6cc5b01238f5ba69566d9becb9aaee918e9026b14d265c",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "switch",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "010b78f926bab3e433cdb8349759b82a3da8e5f48736c6920ba05f2bdc853743",
-        "outputSha256": "a108146022593aac1e8ca65e6699a4d33cf869db01024e82fda27bea3f4f711f"
+        "outputSha256": "a108146022593aac1e8ca65e6699a4d33cf869db01024e82fda27bea3f4f711f",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "gateway",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "1049897add7d893a8f2352883e7eacedbd7cfcc7d9eba07d3b4a9120ae03e2d4",
-        "outputSha256": "31e2c43361a2e70de316a51e3cf1639de53d6be1cbd6f4bebfdb7a746f8debab"
+        "outputSha256": "31e2c43361a2e70de316a51e3cf1639de53d6be1cbd6f4bebfdb7a746f8debab",
+        "completeAndQuoteSupported": false
       },
       {
         "id": "gateway",
@@ -163,7 +176,8 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "a315ebf98163da2cfadb35b0272ba3cbaa7655454b7110af856730da920c2332",
-        "outputSha256": "6875a7b6677c58215bfd89e1644708f179a879c37ed71764c11a9723a479bf9f"
+        "outputSha256": "6875a7b6677c58215bfd89e1644708f179a879c37ed71764c11a9723a479bf9f",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "config",
@@ -172,16 +186,18 @@
         "allClaimsSupportedBySelectedQuotes": true,
         "reason": "All asked facts present and quoted.",
         "contextSha256": "e355a0fd0a6461b3b9d2cdac6fa8e9f39ffe7ac540d3140f0551cf7ea2bdbc24",
-        "outputSha256": "ee3b4452fac4e63981684a5eb62a300723b3604643e506fd24ce06998010ba54"
+        "outputSha256": "ee3b4452fac4e63981684a5eb62a300723b3604643e506fd24ce06998010ba54",
+        "completeAndQuoteSupported": true
       },
       {
         "id": "config",
         "policy": "child",
         "requiredFactsComplete": false,
-        "allClaimsSupportedBySelectedQuotes": false,
+        "allClaimsSupportedBySelectedQuotes": true,
         "reason": "One or more required facts missing from child-only context.",
         "contextSha256": "21296389d3c1303c619e7a7212a3148cda17060d176afdb1299cd509ad208b3f",
-        "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0"
+        "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+        "completeAndQuoteSupported": false
       }
     ],
     "knownBoundary": "Rollback first claim says to wait for all tasks/messages and check counts at zero, but quotes only the initial shutdown instruction; full source does contain these facts. No prompt/model changes or new calls used to hide the failure."
