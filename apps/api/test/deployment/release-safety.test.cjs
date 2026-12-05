@@ -344,7 +344,7 @@ test(
         env,
       });
     await t.test(
-      'reports overdue tasks and new dead letters, posts alerts, then clears',
+      'reports overdue tasks, dead letters and terminal parse failures, then clears',
       async (subtest) => {
         assert.deepEqual(await readAlerts(monitorEnv), []);
         await assert.rejects(
@@ -367,9 +367,18 @@ test(
         ('knowbase.pipeline.search', 'retry', 'RETRY', 0, now()),
         ('knowbase.pipeline.kg', 'done', 'COMPLETED', 0, now());
       INSERT INTO kh_document_parse_task (id, document_id, expected_version, expected_content_id,
-        content_id, file_name, storage_key, parser_config, state, created_at)
-      VALUES (gen_random_uuid(), gen_random_uuid(), 1, gen_random_uuid(), gen_random_uuid(),
-        'test.pdf', 'fixture', 'fixture', 'running', now() - interval '31 minutes');
+        content_id, file_name, storage_key, parser_config, state, created_at, finished_at)
+      SELECT gen_random_uuid(), gen_random_uuid(), 1, gen_random_uuid(), gen_random_uuid(),
+        'test.pdf', 'fixture', 'fixture', state, now() - interval '31 minutes', finished_at
+      FROM (VALUES
+        ('running', NULL::timestamptz),
+        ('failed', now() - interval '2 minutes'),
+        ('failed', now() - interval '3 minutes'),
+        ('failed', now() - interval '16 minutes'),
+        ('completed', now()),
+        ('canceled', now()),
+        ('stale', now())
+      ) AS fixtures(state, finished_at);
     `,
         );
         const alerts = await readAlerts(monitorEnv);
@@ -380,6 +389,7 @@ test(
             ['delivery', 'knowbase.pipeline.rag'],
             ['outbox', 'document.index'],
             ['parse', 'running'],
+            ['parse_failed', 'failed'],
           ],
         );
         assert.equal(alerts[0].value, 1);
@@ -400,7 +410,13 @@ test(
           KNOWBASE_PIPELINE_ALERT_WEBHOOK_URL: `http://127.0.0.1:${webhook.address().port}`,
         };
         await assert.rejects(runAlert(deliveryEnv), { code: 1 });
-        assert.equal(received[0].alerts.length, 4);
+        assert.equal(received[0].alerts.length, 5);
+        assert.deepEqual(
+          received[0].alerts.find(
+            ({ check_name }) => check_name === 'parse_failed',
+          ),
+          { check_name: 'parse_failed', target: 'failed', value: 2 },
+        );
         status = 503;
         await assert.rejects(runAlert(deliveryEnv), { code: 2 });
         status = 204;
@@ -412,13 +428,24 @@ test(
         await psql(
           'fixture',
           '-c',
-          'TRUNCATE kh_document_parse_task, kh_pipeline_receipt, kh_pipeline_outbox',
+          "TRUNCATE kh_pipeline_receipt, kh_pipeline_outbox; DELETE FROM kh_document_parse_task WHERE state = 'running'",
         );
+        await assert.rejects(runAlert(deliveryEnv), { code: 1 });
+        assert.deepEqual(received[3].alerts, [
+          { check_name: 'parse_failed', target: 'failed', value: 2 },
+        ]);
         assert.deepEqual(
-          JSON.parse((await runAlert(deliveryEnv)).stdout).alerts,
+          JSON.parse(
+            (
+              await runAlert({
+                ...deliveryEnv,
+                PIPELINE_DEAD_ALERT_WINDOW_SECONDS: '60',
+              })
+            ).stdout,
+          ).alerts,
           [],
         );
-        assert.equal(received.length, 3);
+        assert.equal(received.length, 4);
       },
     );
   },

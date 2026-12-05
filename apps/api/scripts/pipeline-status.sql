@@ -27,4 +27,9 @@ SELECT 'dead_letter', consumer, count(*)::int
 FROM kh_pipeline_receipt
 WHERE status = 'DEAD' AND updated_at >= statement_timestamp() - $4 * interval '1 second'
 GROUP BY consumer
+UNION ALL
+SELECT 'parse_failed', state, count(*)::int
+FROM kh_document_parse_task
+WHERE state = 'failed' AND finished_at >= statement_timestamp() - $4 * interval '1 second'
+GROUP BY state
 ORDER BY check_name, target;

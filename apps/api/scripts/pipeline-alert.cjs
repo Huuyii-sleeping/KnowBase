@@ -19,7 +19,7 @@ function seconds(env, key, fallback) {
 async function readAlerts(env) {
   const deliveryAge = seconds(env, 'PIPELINE_DELIVERY_ALERT_SECONDS', 300);
   const parseAge = seconds(env, 'PIPELINE_PARSE_ALERT_SECONDS', 1800);
-  const deadWindow = seconds(env, 'PIPELINE_DEAD_ALERT_WINDOW_SECONDS', 900);
+  const failureWindow = seconds(env, 'PIPELINE_DEAD_ALERT_WINDOW_SECONDS', 900);
   if (!env.KNOWBASE_MONITOR_DATABASE_URL)
     throw new Error('KNOWBASE_MONITOR_DATABASE_URL is required');
   const client = new Client({
@@ -32,7 +32,7 @@ async function readAlerts(env) {
     await client.connect();
     const { rows } = await client.query(
       readFileSync(join(__dirname, 'pipeline-status.sql'), 'utf8'),
-      [JSON.stringify(routes), deliveryAge, parseAge, deadWindow],
+      [JSON.stringify(routes), deliveryAge, parseAge, failureWindow],
     );
     return rows;
   } finally {
