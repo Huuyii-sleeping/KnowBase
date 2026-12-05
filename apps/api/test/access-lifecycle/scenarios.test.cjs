@@ -177,5 +177,7 @@ for (const suite of [
   'source-cases',
   'lifecycle-cases',
   'inflight-cases',
+  'parent-context-cases',
+  'parent-rebuild-cases',
 ])
   require('./' + suite + '.cjs').register(ctx);

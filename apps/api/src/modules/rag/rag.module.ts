@@ -1,3 +1,4 @@
+import { ParentContextSourceService } from './parent-context/parent-context-source.service';
 import { Module } from '@nestjs/common';
 import { DocumentsModule } from '../documents/documents.module';
 import { PipelineModule } from '../pipeline/pipeline.module';
@@ -10,7 +11,7 @@ import { RagQueryService } from './rag-query.service';
 @Module({
   imports: [DocumentsModule, PipelineModule, IndexingModule],
   controllers: [RagController, SourceController],
-  providers: [RagQueryService, SourceQueryService],
-  exports: [RagQueryService],
+  providers: [RagQueryService, SourceQueryService, ParentContextSourceService],
+  exports: [RagQueryService, ParentContextSourceService],
 })
 export class RagModule {}

@@ -1,3 +1,4 @@
+import { AnswerParentContextService } from './answer-parent-context.service';
 import { AnswerSourceAccessService } from './answer-source-access.service';
 import { AnswerFailure } from './answer-failure';
 import { ConfigService } from '@nestjs/config';
@@ -104,7 +105,9 @@ async function fixture(replies: Reply[]) {
   };
   const service = new AnswerService(
     { retrieve: async () => ({ items: facts, graphUsed: false }) } as any,
-    new AnswerContextService(prompts),
+    new AnswerParentContextService(new AnswerContextService(prompts), {
+      neighbors: async () => [],
+    } as any),
     new AnswerGenerationService(model, prompts),
     new AnswerCitationService(),
     observability as any,

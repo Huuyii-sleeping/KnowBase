@@ -22,18 +22,26 @@ async function bootstrap() {
   const scope = new AsyncLocalStorage();
   const traces = [];
   const service = (file, name) => app.get(load('modules/' + file)[name]);
+  const modelCounters = { embeddedTexts: 0, graphExtractions: 0 };
   const embedding = service(
     'pipeline/embedding/embedding.service.js',
     'EmbeddingService',
   );
-  embedding.embeddings = { embedDocuments: async (texts) => texts.map(vector) };
+  embedding.embeddings = {
+    embedDocuments: async (texts) => {
+      modelCounters.embeddedTexts += texts.length;
+      return texts.map(vector);
+    },
+  };
   embedding.queryProvider = { embedQuery: async () => vector() };
   embedding.fingerprint = require('node:crypto')
     .createHash('sha256')
     .update('lifecycle-deterministic-768-v1')
     .digest('hex');
-  app.get('GRAPH_EXTRACTION_PROVIDER').extract = async (text) =>
-    graphFixture(text);
+  app.get('GRAPH_EXTRACTION_PROVIDER').extract = async (text) => {
+    modelCounters.graphExtractions++;
+    return graphFixture(text);
+  };
   const answer = service('answer/answer.service.js', 'AnswerService');
   const runAnswer = answer.answer.bind(answer);
   answer.answer = async (query, user, ...args) => {
@@ -104,6 +112,12 @@ async function bootstrap() {
     'pipeline/vector-index/vector-index.service.js',
     'VectorIndexService',
   );
+  const parentChunks = vectorIndex.parentChunks.bind(vectorIndex);
+  vectorIndex.parentChunks = async (...args) => {
+    const result = await parentChunks(...args);
+    await control.hit('answer.parent.after', args[0]);
+    return result;
+  };
   const ragGateway = service(
     'pipeline/semantic-index/rag-index.gateway.js',
     'RagIndexGateway',
@@ -152,6 +166,16 @@ async function bootstrap() {
   };
   process.on('message', async (message) => {
     try {
+      if (message.command === 'parent-context-probe') {
+        const result =
+          await require('../parent-context/lifecycle-probe.cjs').parentContextProbe(
+            app,
+            load,
+            message,
+          );
+        process.send?.({ requestId: message.requestId, result });
+        return;
+      }
       if (message.command === 'arm') control.arm(message.rule);
       else if (message.command === 'release') control.release(message.ruleId);
       else if (message.command !== 'stats')
@@ -163,6 +187,7 @@ async function bootstrap() {
           counts: control.counts,
           waiting: [...control.waiting.keys()],
           outboundFetches,
+          modelCounters,
         },
       });
     } catch (error) {

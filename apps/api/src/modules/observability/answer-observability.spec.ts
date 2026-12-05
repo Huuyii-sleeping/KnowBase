@@ -1,3 +1,4 @@
+import { AnswerParentContextService } from '../answer/answer-parent-context.service';
 import { sourceAccessFixture } from '../answer/answer.fixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
@@ -140,7 +141,9 @@ function fixture(enabled = false) {
   const prompts = new AnswerPromptService();
   const answer = new AnswerService(
     retrieval,
-    new AnswerContextService(prompts),
+    new AnswerParentContextService(new AnswerContextService(prompts), {
+      neighbors: async () => [],
+    } as any),
     new AnswerGenerationService(
       {
         modelName: 'test-model',

@@ -70,6 +70,43 @@ function fixture() {
   };
 }
 describe('RagPipelineService generations', () => {
+  it('persists a versioned parent layout with unchanged child text and cached embedding inputs', async () => {
+    const { service, content, chunker, index, embedding } = fixture();
+    content.findByContentId.mockResolvedValueOnce({
+      markdown: '# A\n\nOne\n\nTwo',
+    });
+    chunker.forContent.mockResolvedValueOnce([
+      {
+        content: 'One',
+        embeddingText: 'One',
+        headingPath: ['A'],
+        ranges: [{ start: 5, end: 8 }],
+      },
+      {
+        content: 'Two',
+        embeddingText: 'Two',
+        headingPath: ['A'],
+        ranges: [{ start: 10, end: 13 }],
+      },
+    ] as any);
+    await service.rebuildDocument('doc', 3);
+    const staged = index.stageChunks.mock.calls[0][2];
+    expect(staged.map((c) => c.content)).toEqual(['One', 'Two']);
+    expect(staged[0].metadata.parentSection).toMatchObject({
+      schema: 'parent-section-v1',
+      firstChunk: 0,
+      lastChunk: 1,
+      start: 5,
+      end: 13,
+    });
+    expect(staged[1].metadata.parentSection).toEqual(
+      staged[0].metadata.parentSection,
+    );
+    expect(embedding.embed.mock.calls[0][1]).toEqual([
+      'Source\nOne',
+      'Source\nTwo',
+    ]);
+  });
   it('does not write or activate when context assembly fails', async () => {
     const { service, chunkText, index, generations, progress } = fixture();
     chunkText.forChunks.mockImplementationOnce(() => {

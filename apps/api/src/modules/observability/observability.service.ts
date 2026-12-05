@@ -68,6 +68,12 @@ export class ObservabilityService implements OnModuleDestroy {
       promptBytes?: number;
       selectionPolicy?: string;
       omittedCount?: number;
+      expansion?: {
+        policy: string;
+        candidates: number;
+        added: number;
+        failed: number;
+      };
     },
     latencyMs: number,
   ): void {

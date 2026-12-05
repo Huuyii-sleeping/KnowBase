@@ -25,6 +25,7 @@ export type StageName =
   | 'rerank.total'
   | 'rerank.bge'
   | 'context.build'
+  | 'context.expand'
   | 'generation.total'
   | 'citation.validate'
   | 'citation.build';

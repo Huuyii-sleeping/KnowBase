@@ -1,0 +1,906 @@
+{
+  "schema": "m5-parent-context-acceptance-v1",
+  "date": "2026-12-04",
+  "baseCommit": "1fe6dd1984a01c6ae822e9c8e91c1fdc7d3158ea",
+  "branch": "codex/rag-modernization-m5",
+  "status": "code-and-isolated-validation-complete",
+  "productionEnvironmentChanged": false,
+  "previousStageMerge": {
+    "pr": "https://github.com/Huuyii-sleeping/KnowBase/pull/31",
+    "commit": "1fe6dd1984a01c6ae822e9c8e91c1fdc7d3158ea",
+    "checks": [
+      "unit-and-build (22)",
+      "unit-and-build (24)",
+      "model-gateway-contract"
+    ],
+    "allPassed": true
+  },
+  "decision": {
+    "adopted": "Preserve all primary context, append verified siblings from bounded parent sections under the existing prompt budget.",
+    "discardedProductionAlternative": "Local +/-2 neighbor window: same answer quality, larger inputs on the long-section control. Kept solely in frozen comparison tools.",
+    "primaryLimit": 5,
+    "totalLimit": 10,
+    "parentChildrenReadLimit": 10,
+    "promptWithRepairBytesLimit": 26000,
+    "graphAndExcerptExpansion": false,
+    "oversizedParentBehavior": "Keep original child evidence; no incomplete full-parent claim.",
+    "legacyIndexBehavior": "Child only until normal RAG rebuild adds metadata; no business data rebuilt by this task."
+  },
+  "corpus": {
+    "path": "benchmarks/parent-context-v1/corpus.json",
+    "sha256": "cd42432055cc80c7b83e8334a843492fd30cba3a8bd4d83dc3389275b9a61808",
+    "syntheticDocuments": 6,
+    "syntheticCases": 8,
+    "chunkSize": 1000,
+    "fixtureOverlap": 0,
+    "productionOverlapUnchanged": 150,
+    "goldInModelInput": false
+  },
+  "coverage": {
+    "child": {
+      "synthetic": {
+        "positions": 8,
+        "answerablePositions": 7,
+        "fullEvidence": 3,
+        "coveredQuotes": 8,
+        "totalQuotes": 12,
+        "added": 0,
+        "meanPromptBytes": 7224
+      },
+      "legacy": {
+        "positions": 100,
+        "answerablePositions": 86,
+        "fullEvidence": 86,
+        "coveredQuotes": 190,
+        "totalQuotes": 190,
+        "added": 0,
+        "meanPromptBytes": 7523
+      }
+    },
+    "fixed": {
+      "synthetic": {
+        "positions": 8,
+        "answerablePositions": 7,
+        "fullEvidence": 7,
+        "coveredQuotes": 12,
+        "totalQuotes": 12,
+        "added": 6,
+        "meanPromptBytes": 8714
+      },
+      "legacy": {
+        "positions": 100,
+        "answerablePositions": 86,
+        "fullEvidence": 86,
+        "coveredQuotes": 190,
+        "totalQuotes": 190,
+        "added": 26,
+        "meanPromptBytes": 7653
+      }
+    },
+    "dynamic": {
+      "synthetic": {
+        "positions": 8,
+        "answerablePositions": 7,
+        "fullEvidence": 7,
+        "coveredQuotes": 12,
+        "totalQuotes": 12,
+        "added": 8,
+        "meanPromptBytes": 9339
+      },
+      "legacy": {
+        "positions": 100,
+        "answerablePositions": 86,
+        "fullEvidence": 86,
+        "coveredQuotes": 190,
+        "totalQuotes": 190,
+        "added": 26,
+        "meanPromptBytes": 7653
+      }
+    }
+  },
+  "batches": [
+    {
+      "name": "development",
+      "status": "collected-requires-semantic-review",
+      "rounds": 1,
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 72,
+        "maxTokens": 150000,
+        "calls": 36,
+        "observedTokens": 67270,
+        "accountedTokens": 67270,
+        "unknownUsageCalls": 0,
+        "promptTokens": 65019,
+        "completionTokens": 2251,
+        "cacheHitTokens": 35712,
+        "cacheMissTokens": 29307,
+        "cacheMeasuredCalls": 36,
+        "stopReason": null
+      },
+      "metrics": {
+        "child": {
+          "positions": 12,
+          "completeAndSupported": 8,
+          "p50GenerationMs": 941.2164590000029,
+          "p95GenerationMs": 10423.746458000001,
+          "meanPromptBytes": 7331.583333333333,
+          "contextRows": [
+            {
+              "id": "room-materials",
+              "round": 1,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "3378537ecf5f4525caf71a758e0f6ab7ecde510a76ba33ac23f9794f103bd6e7",
+              "completeAndSupported": false
+            },
+            {
+              "id": "equipment-approval",
+              "round": 1,
+              "contextSha256": "c30a6a100819d359f69a34f743795fa1b0c60588b98802aed3608abb6a9e10ba",
+              "outputSha256": "9400554075683180ace5d49392125a5e6b53722c50436602529c3045d87a2016",
+              "completeAndSupported": false
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 1,
+              "contextSha256": "ad281f7221b8108e2bdd5c2aa92ff51567040656745ce1a8c2fa695893964098",
+              "outputSha256": "6d74e7161ab6d4bd8d4fc261eacfdb287d8b5952e6198be21bf3c2b5764ae805",
+              "completeAndSupported": false
+            },
+            {
+              "id": "table-limit",
+              "round": 1,
+              "contextSha256": "d57aa4a1614393b68a6148afdbc6b3c9d0b3879102af306706c9781e53c1fc5a",
+              "outputSha256": "ec6a89961b80efb9bcd51967e66bfc42bac210e8b04f911bffb0dd867b5d517b",
+              "completeAndSupported": false
+            },
+            {
+              "id": "room-single",
+              "round": 1,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "c5b693680c04dccf0757d48ff7a10f259b8519aa493ccbeb4ddbaa14dc98f0e4",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-unknown",
+              "round": 1,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "repeated-title",
+              "round": 1,
+              "contextSha256": "06b8253b9a1a5f43342606af33ee00a634f005731d9b09453d83e2b73abcea8e",
+              "outputSha256": "2beefedddad60e92336b1d822727d92773976fd4365191056ec8603d749935f1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "long-section",
+              "round": 1,
+              "contextSha256": "27b6782b5462b3b81c59b2cdc475dcb463d72c0b7b880c0f436961af6f23c3a4",
+              "outputSha256": "5767a5d0397135e52a0176a9abe1911818cc9d25ea1d83831964e0935e936e1b",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 1,
+              "contextSha256": "8571780ea522c6fba27e281ab317bca7367283c89b4f8c63bb9b05e63cb6fb04",
+              "outputSha256": "dbc78af67121b7534e086e8436894553b511aa3a4ea7544d8cebe058267d6eb5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 1,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 1,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 1,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            }
+          ]
+        },
+        "fixed": {
+          "positions": 12,
+          "completeAndSupported": 12,
+          "p50GenerationMs": 1013.6421669999982,
+          "p95GenerationMs": 12382.489542000003,
+          "meanPromptBytes": 8365.583333333334,
+          "contextRows": [
+            {
+              "id": "room-materials",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "aaac79f7b2b181aa429ee70da6d4b1df6e3e228204490ff4b60275e65c572b9c",
+              "completeAndSupported": true
+            },
+            {
+              "id": "equipment-approval",
+              "round": 1,
+              "contextSha256": "0b9917832c9541399c74b36a45dd89ea20b5f6892a68afa35fc24ac2c6eb06eb",
+              "outputSha256": "dd570c493f6e0a01d2bdf5aa447be9f91bf8f7adb8be15a00b05035273763981",
+              "completeAndSupported": true
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 1,
+              "contextSha256": "69e81be5ecbdb922a19bcabe3679aab8d2c2a6ff16900946b4ef1f72079a7d2f",
+              "outputSha256": "3096a66a28f7ecf9cf41999d39383e67ad4bd30b4194a00c24b4f9c82f20c7a6",
+              "completeAndSupported": true
+            },
+            {
+              "id": "table-limit",
+              "round": 1,
+              "contextSha256": "27d4dc812d83e0015880338e1f359167187e0157318f461fb37ca559d5f636a9",
+              "outputSha256": "b76b3f50664047c534b905fa21ccbed8c9cab6226e9737bf2b4dfaabcb3ff5c1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-single",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "e2670014b2597e5e0669b491e997b96fafbec699780bab98f937dd334bf7965b",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-unknown",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "repeated-title",
+              "round": 1,
+              "contextSha256": "06b8253b9a1a5f43342606af33ee00a634f005731d9b09453d83e2b73abcea8e",
+              "outputSha256": "2beefedddad60e92336b1d822727d92773976fd4365191056ec8603d749935f1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "long-section",
+              "round": 1,
+              "contextSha256": "27b6782b5462b3b81c59b2cdc475dcb463d72c0b7b880c0f436961af6f23c3a4",
+              "outputSha256": "5767a5d0397135e52a0176a9abe1911818cc9d25ea1d83831964e0935e936e1b",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 1,
+              "contextSha256": "80f4d9c37a3314902464d12f38ddcac00fa3fe8c33009e5cddda7de0d1098bde",
+              "outputSha256": "dbc78af67121b7534e086e8436894553b511aa3a4ea7544d8cebe058267d6eb5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 1,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 1,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 1,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            }
+          ]
+        },
+        "dynamic": {
+          "positions": 12,
+          "completeAndSupported": 12,
+          "p50GenerationMs": 1238.275542000003,
+          "p95GenerationMs": 2719.2051250000004,
+          "meanPromptBytes": 8782.416666666666,
+          "contextRows": [
+            {
+              "id": "room-materials",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "aaac79f7b2b181aa429ee70da6d4b1df6e3e228204490ff4b60275e65c572b9c",
+              "completeAndSupported": true
+            },
+            {
+              "id": "equipment-approval",
+              "round": 1,
+              "contextSha256": "0b9917832c9541399c74b36a45dd89ea20b5f6892a68afa35fc24ac2c6eb06eb",
+              "outputSha256": "dd570c493f6e0a01d2bdf5aa447be9f91bf8f7adb8be15a00b05035273763981",
+              "completeAndSupported": true
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 1,
+              "contextSha256": "69e81be5ecbdb922a19bcabe3679aab8d2c2a6ff16900946b4ef1f72079a7d2f",
+              "outputSha256": "3096a66a28f7ecf9cf41999d39383e67ad4bd30b4194a00c24b4f9c82f20c7a6",
+              "completeAndSupported": true
+            },
+            {
+              "id": "table-limit",
+              "round": 1,
+              "contextSha256": "27d4dc812d83e0015880338e1f359167187e0157318f461fb37ca559d5f636a9",
+              "outputSha256": "b76b3f50664047c534b905fa21ccbed8c9cab6226e9737bf2b4dfaabcb3ff5c1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-single",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "e2670014b2597e5e0669b491e997b96fafbec699780bab98f937dd334bf7965b",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-unknown",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "repeated-title",
+              "round": 1,
+              "contextSha256": "06b8253b9a1a5f43342606af33ee00a634f005731d9b09453d83e2b73abcea8e",
+              "outputSha256": "2beefedddad60e92336b1d822727d92773976fd4365191056ec8603d749935f1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "long-section",
+              "round": 1,
+              "contextSha256": "674e48adfe16db6a4afcf0356352805a000cbed35a016ed67ca140a48aad11ae",
+              "outputSha256": "5767a5d0397135e52a0176a9abe1911818cc9d25ea1d83831964e0935e936e1b",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 1,
+              "contextSha256": "80f4d9c37a3314902464d12f38ddcac00fa3fe8c33009e5cddda7de0d1098bde",
+              "outputSha256": "dbc78af67121b7534e086e8436894553b511aa3a4ea7544d8cebe058267d6eb5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 1,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 1,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 1,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "acceptance",
+      "status": "collected-requires-semantic-review",
+      "rounds": 3,
+      "budget": {
+        "model": "deepseek-flash",
+        "maxCalls": 96,
+        "maxTokens": 180000,
+        "calls": 48,
+        "observedTokens": 88310,
+        "accountedTokens": 88310,
+        "unknownUsageCalls": 0,
+        "promptTokens": 84666,
+        "completionTokens": 3644,
+        "cacheHitTokens": 75639,
+        "cacheMissTokens": 9027,
+        "cacheMeasuredCalls": 48,
+        "stopReason": null
+      },
+      "metrics": {
+        "child": {
+          "positions": 24,
+          "completeAndSupported": 12,
+          "p50GenerationMs": 1049.0478749999966,
+          "p95GenerationMs": 1412.7132090000014,
+          "meanPromptBytes": 7418.0,
+          "contextRows": [
+            {
+              "id": "room-materials",
+              "round": 1,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "3378537ecf5f4525caf71a758e0f6ab7ecde510a76ba33ac23f9794f103bd6e7",
+              "completeAndSupported": false
+            },
+            {
+              "id": "equipment-approval",
+              "round": 1,
+              "contextSha256": "c30a6a100819d359f69a34f743795fa1b0c60588b98802aed3608abb6a9e10ba",
+              "outputSha256": "941dc4dc64c41572bbc9203fd857e48274cc64da6962d400f89d8db073ec1db0",
+              "completeAndSupported": false
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 1,
+              "contextSha256": "ad281f7221b8108e2bdd5c2aa92ff51567040656745ce1a8c2fa695893964098",
+              "outputSha256": "6d74e7161ab6d4bd8d4fc261eacfdb287d8b5952e6198be21bf3c2b5764ae805",
+              "completeAndSupported": false
+            },
+            {
+              "id": "table-limit",
+              "round": 1,
+              "contextSha256": "d57aa4a1614393b68a6148afdbc6b3c9d0b3879102af306706c9781e53c1fc5a",
+              "outputSha256": "ec6a89961b80efb9bcd51967e66bfc42bac210e8b04f911bffb0dd867b5d517b",
+              "completeAndSupported": false
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 1,
+              "contextSha256": "8571780ea522c6fba27e281ab317bca7367283c89b4f8c63bb9b05e63cb6fb04",
+              "outputSha256": "f49245d860b701d842958f1a179aedf4e70abee6d1a41fe789730878339c173e",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 1,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 1,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 1,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-materials",
+              "round": 2,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "ffbc770ca7988299eef00a8359b8623cd9d7d768fe814452f0683e01986105ae",
+              "completeAndSupported": false
+            },
+            {
+              "id": "equipment-approval",
+              "round": 2,
+              "contextSha256": "c30a6a100819d359f69a34f743795fa1b0c60588b98802aed3608abb6a9e10ba",
+              "outputSha256": "5c5370887b1f0d7ab512ea33c4ec38d72a5a0480a444091babc776ba717aeea2",
+              "completeAndSupported": false
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 2,
+              "contextSha256": "ad281f7221b8108e2bdd5c2aa92ff51567040656745ce1a8c2fa695893964098",
+              "outputSha256": "0a53627ba35f646a119eb76c8f4a916d74d05ad03f6a48cbd6c177f6e7d50c22",
+              "completeAndSupported": false
+            },
+            {
+              "id": "table-limit",
+              "round": 2,
+              "contextSha256": "d57aa4a1614393b68a6148afdbc6b3c9d0b3879102af306706c9781e53c1fc5a",
+              "outputSha256": "ec6a89961b80efb9bcd51967e66bfc42bac210e8b04f911bffb0dd867b5d517b",
+              "completeAndSupported": false
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 2,
+              "contextSha256": "8571780ea522c6fba27e281ab317bca7367283c89b4f8c63bb9b05e63cb6fb04",
+              "outputSha256": "f49245d860b701d842958f1a179aedf4e70abee6d1a41fe789730878339c173e",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 2,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 2,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 2,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-materials",
+              "round": 3,
+              "contextSha256": "d234c93cf225a7d1bb4d086c87f2c160f4055f5d70fabf8f54706dd167ef8874",
+              "outputSha256": "3378537ecf5f4525caf71a758e0f6ab7ecde510a76ba33ac23f9794f103bd6e7",
+              "completeAndSupported": false
+            },
+            {
+              "id": "equipment-approval",
+              "round": 3,
+              "contextSha256": "c30a6a100819d359f69a34f743795fa1b0c60588b98802aed3608abb6a9e10ba",
+              "outputSha256": "941dc4dc64c41572bbc9203fd857e48274cc64da6962d400f89d8db073ec1db0",
+              "completeAndSupported": false
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 3,
+              "contextSha256": "ad281f7221b8108e2bdd5c2aa92ff51567040656745ce1a8c2fa695893964098",
+              "outputSha256": "6d74e7161ab6d4bd8d4fc261eacfdb287d8b5952e6198be21bf3c2b5764ae805",
+              "completeAndSupported": false
+            },
+            {
+              "id": "table-limit",
+              "round": 3,
+              "contextSha256": "d57aa4a1614393b68a6148afdbc6b3c9d0b3879102af306706c9781e53c1fc5a",
+              "outputSha256": "eebd1fd9eb0a832643e54b365845e075e128cfba6b8b87c3768a0703e1d12840",
+              "completeAndSupported": false
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 3,
+              "contextSha256": "8571780ea522c6fba27e281ab317bca7367283c89b4f8c63bb9b05e63cb6fb04",
+              "outputSha256": "f49245d860b701d842958f1a179aedf4e70abee6d1a41fe789730878339c173e",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 3,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "e1a44fedc5d69dee59bd2d4dc176160761b698ca0c5c803f634ea692f5120f76",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 3,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 3,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            }
+          ]
+        },
+        "fixed": {
+          "positions": 24,
+          "completeAndSupported": 24,
+          "p50GenerationMs": 1046.544249999999,
+          "p95GenerationMs": 1663.445917000001,
+          "meanPromptBytes": 8393.0,
+          "contextRows": [
+            {
+              "id": "room-materials",
+              "round": 1,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "aaac79f7b2b181aa429ee70da6d4b1df6e3e228204490ff4b60275e65c572b9c",
+              "completeAndSupported": true
+            },
+            {
+              "id": "equipment-approval",
+              "round": 1,
+              "contextSha256": "0b9917832c9541399c74b36a45dd89ea20b5f6892a68afa35fc24ac2c6eb06eb",
+              "outputSha256": "dd570c493f6e0a01d2bdf5aa447be9f91bf8f7adb8be15a00b05035273763981",
+              "completeAndSupported": true
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 1,
+              "contextSha256": "69e81be5ecbdb922a19bcabe3679aab8d2c2a6ff16900946b4ef1f72079a7d2f",
+              "outputSha256": "3096a66a28f7ecf9cf41999d39383e67ad4bd30b4194a00c24b4f9c82f20c7a6",
+              "completeAndSupported": true
+            },
+            {
+              "id": "table-limit",
+              "round": 1,
+              "contextSha256": "27d4dc812d83e0015880338e1f359167187e0157318f461fb37ca559d5f636a9",
+              "outputSha256": "b76b3f50664047c534b905fa21ccbed8c9cab6226e9737bf2b4dfaabcb3ff5c1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 1,
+              "contextSha256": "80f4d9c37a3314902464d12f38ddcac00fa3fe8c33009e5cddda7de0d1098bde",
+              "outputSha256": "dbc78af67121b7534e086e8436894553b511aa3a4ea7544d8cebe058267d6eb5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 1,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "61e5e395983037fd667da7807265d0463c53f05faf47065d42b90fbe8bec637f",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 1,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 1,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-materials",
+              "round": 2,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "aaac79f7b2b181aa429ee70da6d4b1df6e3e228204490ff4b60275e65c572b9c",
+              "completeAndSupported": true
+            },
+            {
+              "id": "equipment-approval",
+              "round": 2,
+              "contextSha256": "0b9917832c9541399c74b36a45dd89ea20b5f6892a68afa35fc24ac2c6eb06eb",
+              "outputSha256": "dd570c493f6e0a01d2bdf5aa447be9f91bf8f7adb8be15a00b05035273763981",
+              "completeAndSupported": true
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 2,
+              "contextSha256": "69e81be5ecbdb922a19bcabe3679aab8d2c2a6ff16900946b4ef1f72079a7d2f",
+              "outputSha256": "3096a66a28f7ecf9cf41999d39383e67ad4bd30b4194a00c24b4f9c82f20c7a6",
+              "completeAndSupported": true
+            },
+            {
+              "id": "table-limit",
+              "round": 2,
+              "contextSha256": "27d4dc812d83e0015880338e1f359167187e0157318f461fb37ca559d5f636a9",
+              "outputSha256": "b76b3f50664047c534b905fa21ccbed8c9cab6226e9737bf2b4dfaabcb3ff5c1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 2,
+              "contextSha256": "80f4d9c37a3314902464d12f38ddcac00fa3fe8c33009e5cddda7de0d1098bde",
+              "outputSha256": "e712f829beeae106ad0f69718c96d54edbec6ced4ffc61945fda5ea8be79d4ce",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 2,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "61e5e395983037fd667da7807265d0463c53f05faf47065d42b90fbe8bec637f",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 2,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 2,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "room-materials",
+              "round": 3,
+              "contextSha256": "9fe9f323c26fa0e07c911007bdcb037074d802954e0fea098d7b5f6a01dd93a7",
+              "outputSha256": "aaac79f7b2b181aa429ee70da6d4b1df6e3e228204490ff4b60275e65c572b9c",
+              "completeAndSupported": true
+            },
+            {
+              "id": "equipment-approval",
+              "round": 3,
+              "contextSha256": "0b9917832c9541399c74b36a45dd89ea20b5f6892a68afa35fc24ac2c6eb06eb",
+              "outputSha256": "dd570c493f6e0a01d2bdf5aa447be9f91bf8f7adb8be15a00b05035273763981",
+              "completeAndSupported": true
+            },
+            {
+              "id": "archive-sensitive",
+              "round": 3,
+              "contextSha256": "69e81be5ecbdb922a19bcabe3679aab8d2c2a6ff16900946b4ef1f72079a7d2f",
+              "outputSha256": "3096a66a28f7ecf9cf41999d39383e67ad4bd30b4194a00c24b4f9c82f20c7a6",
+              "completeAndSupported": true
+            },
+            {
+              "id": "table-limit",
+              "round": 3,
+              "contextSha256": "27d4dc812d83e0015880338e1f359167187e0157318f461fb37ca559d5f636a9",
+              "outputSha256": "b76b3f50664047c534b905fa21ccbed8c9cab6226e9737bf2b4dfaabcb3ff5c1",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-0-artifact-01",
+              "round": 3,
+              "contextSha256": "80f4d9c37a3314902464d12f38ddcac00fa3fe8c33009e5cddda7de0d1098bde",
+              "outputSha256": "dbc78af67121b7534e086e8436894553b511aa3a4ea7544d8cebe058267d6eb5",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-4-artifact-05",
+              "round": 3,
+              "contextSha256": "da38f9083365523aae5d5cda92b15555c2d28e25a06e1963ece8fa8defc47a61",
+              "outputSha256": "ac2fe7089592fb570660c38204ae72a273353b6f98b0afac712d8b7a649a0e49",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-6-artifact-06",
+              "round": 3,
+              "contextSha256": "6cfaab5374bcdedddf435d5eec1d7fe71c09c2725cdacd4c0598d0c2de16f79a",
+              "outputSha256": "52d951dd5781fcee8008b1b26bf42793ade834914dbb3a6d3b641b1cc553f1a0",
+              "completeAndSupported": true
+            },
+            {
+              "id": "legacy-14-rain-08",
+              "round": 3,
+              "contextSha256": "6e746560dd94294df26c4e5e9c2924556a3b5d1fe5e1338c5652f677154f116d",
+              "outputSha256": "ef7ca9bc13458969314027bd2aac801a03fe805d8c2afaef9c4259171ee693e5",
+              "completeAndSupported": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semanticReviewMethod": "Coding assistant semantic review of every question, full answer, claims and quoted frozen source; not independent human or blind review.",
+  "semanticProtocol": "Answered requires all asked facts and every added assertion supported; missing conditions are failures even if status=answered and quote membership is valid. Unknown/conflict require their expected status and no claims.",
+  "paidUsage": {
+    "model": "deepseek-flash",
+    "actualSends": 84,
+    "knownTotalTokens": 155580,
+    "unknownUsageCalls": 0,
+    "transportOrCitationRetryCalls": 0,
+    "previewBeforeEachBatch": true,
+    "providerBoundaryGuard": true
+  },
+  "checks": {
+    "api": 1127,
+    "apiFiles": 173,
+    "web": 289,
+    "apiBuild": true,
+    "webBuild": true,
+    "offlineNode": 195,
+    "python": 3,
+    "node22NewTools": 3,
+    "milvusHttpLifecycle": 30,
+    "realGatewaySourceAccess": 9,
+    "savedOutputReplay": 84,
+    "savedReplayPaidCalls": 0,
+    "composeConfigurations": 5,
+    "frozenInstall": true,
+    "formattingChangedSourcesAndTools": true,
+    "diffWhitespace": true,
+    "isolatedLifecycleResourcesRemoved": true,
+    "lifecycleSourceFingerprintsVerified": true,
+    "lifecycleExternalFetches": 0
+  },
+  "failureRetained": {
+    "firstHttpRun": {
+      "passed": 29,
+      "total": 30,
+      "reason": "Two new fault cases reused pause rule ID; stale pause observation allowed generation mutation before intended parent-read checkpoint, causing VECTOR_COMPLETION_BARRIER HTTP500.",
+      "fix": "Unique permission/generation pause IDs; rerun all30 passed.",
+      "businessFixRequired": false
+    }
+  },
+  "boundaries": [
+    "Fixed-pool synthetic context-layer comparison, not a fresh full-retrieval quality experiment or production accuracy claim.",
+    "New boundary cases were exposed in development; semantic review is not independent blind human evaluation.",
+    "Generation timings exclude actual retrieval and parent I/O; no production capacity or stable latency claim.",
+    "Old100 pools were already fully covered; evidence retention is not 100 new independent questions.",
+    "The current saved84 outputs replay exactly against final context/prompt and quote validation without new inference.",
+    "No user environment restart, vector data migration, business index rebuild or M6 implementation.",
+    "Budget and context caps are conservative bounds, not proven globally optimal tuning."
+  ],
+  "reproduction": [
+    "pnpm --filter @knowbase/api build",
+    "node --test apps/api/test/parent-context/*.test.cjs",
+    "node apps/api/test/parent-context/evaluate.cjs reports/modernization-m5/<new-dir> --legacy # retained M1/M2 archives required for --legacy",
+    "node apps/api/test/parent-context/compare.cjs reports/modernization-m5/<new-plan> --model deepseek-flash --profile development --max-calls 72 --max-tokens 150000 # preview only",
+    "DELIVERY_TEST_PULL_POLICY=never LIFECYCLE_VECTOR_BACKEND=milvus node --test --test-concurrency=1 apps/api/test/access-lifecycle/scenarios.test.cjs"
+  ],
+  "rawArtifactSha256": {
+    "reports/modernization-m5/development-plan/report.json": "40d6c56040784aad2b2c6975c09ec42b32c60da36ce6ec2fdaa946383d962471",
+    "reports/modernization-m5/development/report.json": "d87afdde283e66a0510ff0a7684448e3e55adfba37c768a842e6e3ae3dd69739",
+    "reports/modernization-m5/development/telemetry.jsonl": "d7ad300038b3eaf311c98129161ea7c76e1dae395b351713cc70e1adb2d8e473",
+    "reports/modernization-m5/acceptance-plan/report.json": "a589333f8137c683aeb7e3fb63e2c73a496d027d2151c0bc3cd25ebfc4b0a2dd",
+    "reports/modernization-m5/acceptance/report.json": "fd3cee37d0b2376cf120496f0b444b303cd47179a755dbfb1837d3e7ba023098",
+    "reports/modernization-m5/acceptance/telemetry.jsonl": "ceee8f87323c4364f1d0fae3d200d57990c8c69a5c4e818052ff3ab55fa257a8",
+    "reports/modernization-m5/coverage-final/report.json": "65d119122273761a90c8ef57e55cc494b9c102fca35a0f7eeb1effc0124b3751",
+    "reports/modernization-m5/semantic-review.json": "1a418e4644bd75b07deef268e67050f6f299a97ec8a20a61bfe45c58c9194fda",
+    "reports/modernization-m5/http-lifecycle/report.json": "ddcb413176843b8aee383eba4472e9db442f0010102937df5c74b40ab6fd980b",
+    "reports/modernization-m5/http-lifecycle-final/report.json": "0dda99e2b66d43fde1d862cdf1fb62facfbe27eb1eb5b9fc1dee03f154bff0a8"
+  },
+  "logSha256": {
+    "/tmp/knowbase-m5-release-api.log": "1258a08b1d5a4f5c8469bcdafa6d4c13dbbf19bf544c19789c8777dd801564db",
+    "/tmp/knowbase-m5-formatted-build.log": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538",
+    "/tmp/knowbase-m5-web.log": "c75c771cec20e64eb7781116365c00f6a88de8d36a1ab6162e27fe1760fc8607",
+    "/tmp/knowbase-m5-web-build.log": "a49aabcb0ad42b348cdd4d743bfe82cb8aefa952cedeed5c23bedda62ab53bb8",
+    "/tmp/knowbase-m5-release-tools.log": "78be617fef7869df67e68b9c7b648f0117eebe1d651d041e915040f56723a7ff",
+    "/tmp/knowbase-m5-source-access.log": "784a0464c671eb46b41bb85a1fbb52af77b091090b673cf46bfb6bc28221711f",
+    "/tmp/knowbase-m5-lifecycle.log": "c14f095af0925e3327e183e8297f943d8ee8467041b843de8b39056941b3aa53",
+    "/tmp/knowbase-m5-lifecycle-final.log": "03f604a6241caddf90c27004099fe64e6a6b6664f6fc323a5e23117db734befa",
+    "/tmp/knowbase-m5-node22.log": "545363e963c4f636d5c6ecbc8bf2d047c1d29641518482aa143585682dc009c2",
+    "/tmp/knowbase-m5-output-replay.log": "076eca3cc0d00ba087e35bcad3e46898e41ac74b5a76b339c94dca5ee74a0721",
+    "/tmp/knowbase-m5-frozen-install.log": "c89350100849e4d73e2085e231cb42fb3cbfebead738c8a0972b59df2556dd3a",
+    "/tmp/knowbase-m5-config.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/knowbase-m5-format-source.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m5-format-existing.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m5-format-tools-check.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m5-format-final-fragments.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "/tmp/knowbase-m5-final-build.log": "9aba080a04d36f3c5b3e64cf2e200d70a422c78297ff80bac5f5551def846538"
+  },
+  "sourceArtifacts": {
+    ".github/workflows/ci.yml": "0492a8abd77e2a1a7be12e45af1b784913ec929e65b5d0498341dc11e7356739",
+    ".gitignore": "6a6ed86ccf7552579a7c557d11f4764922517d2ecde7886b52facc43d345c13b",
+    "apps/api/src/modules/answer/answer-citation.service.ts": "141d0bf80aa6f7a8a86b5520a25b4e5c10251a3fbeb1dda8085c80bef3749f35",
+    "apps/api/src/modules/answer/answer-context.service.ts": "437deed91d3cb7dfd97091bcf6bbe8b44c5b8c34e006249a0fc88aa64f2a8311",
+    "apps/api/src/modules/answer/answer-parent-context.service.spec.ts": "0529dd4d15fd4d50fec0e8ed182035816c45bdd55759dcc78e5c2772fc6a4f17",
+    "apps/api/src/modules/answer/answer-parent-context.service.ts": "be73304ed98c11acb028a537a0be433c4bd55d7200d7f681c9f11bdcbaa2aa4c",
+    "apps/api/src/modules/answer/answer-reliability.http.spec.ts": "347327a9603ec112ffff17cfec124497b287135446da492c61a006d2783a2e2b",
+    "apps/api/src/modules/answer/answer.module.ts": "e88aeefb8083fe89c83cdba9751e6482fdc79b1bb286e961b04e4266f2523238",
+    "apps/api/src/modules/answer/answer.service.spec.ts": "7dbe988cac9581a48a52391443264279d0666ba33cd162bc78d20defb96a782e",
+    "apps/api/src/modules/answer/answer.service.ts": "5519dc906c1d9d4e81a7b88d2f178b51943af4dc441ad44eea46849534c079eb",
+    "apps/api/src/modules/observability/answer-observability.spec.ts": "6c18bdb46b264c38bf5ba636d68d910bbaeb18c65903f3de2593941f701d8490",
+    "apps/api/src/modules/observability/answer-telemetry.types.ts": "6a943b0291a0d57f3a55adf498e6765e2b9292a8d974d99d9dff317bfb20d77d",
+    "apps/api/src/modules/observability/observability.service.ts": "118b5aac3d409ed4fdbc8cca5faa90cf37d93c547b4139c3e101da95e7feb250",
+    "apps/api/src/modules/pipeline/chunk/parent-sections.spec.ts": "8e7a3805b27ee347984bee16d983a01af1be42afe0ff962fdbad555bf69db1b8",
+    "apps/api/src/modules/pipeline/chunk/parent-sections.ts": "84534f333ecf091cd1b67bc578ca9d1862740e7512172c6eb8254427d55784db",
+    "apps/api/src/modules/pipeline/rag/rag-pipeline.service.spec.ts": "dbfa14b67878263b50bf3e4a66eb7e71bd42526e8c27d3a8ac25f22fc12dc168",
+    "apps/api/src/modules/pipeline/rag/rag-pipeline.service.ts": "40681a9aa0d1e608416a2e664ef0e9dba80ac1b46c4d09d531cf4bfb7e01f79f",
+    "apps/api/src/modules/pipeline/vector-index/elasticsearch-parent.reader.spec.ts": "70972740a7f9f0499c33c408762ed26c63268522e7fd00b160a30a506ce92f4a",
+    "apps/api/src/modules/pipeline/vector-index/elasticsearch-parent.reader.ts": "492c87d7a14c1e72048cfc1358652cd3f1e920213b6f216dd82d40ca465016aa",
+    "apps/api/src/modules/pipeline/vector-index/vector-index.service.ts": "26b9f1ec83814f777b58bde1408f336b2717a69059531588527e8950863f4d22",
+    "apps/api/src/modules/rag/parent-context/parent-chunk.types.ts": "8c7c6747fd07cef7b0e4b2d4bb25abdb07fc2671ea54241e80200e0c5ceb275e",
+    "apps/api/src/modules/rag/parent-context/parent-context-source.service.spec.ts": "a53a7f7599fe9887458e4a7b2a04da491ca262f1185fe7ad926e029be933aa70",
+    "apps/api/src/modules/rag/parent-context/parent-context-source.service.ts": "3d1584ada32c1abc49b19d32a4bf80fd0957adf0cdae81e1c363dd9ad3bd9be8",
+    "apps/api/src/modules/rag/rag.module.ts": "29cd5df7ddc56a9ae774795ad52d088554fb71123ba2e96a525ead25fa0b3e71",
+    "apps/api/src/modules/search/hybrid-search.service.ts": "d7c29b776eb30720786f6ed66049f073e24efd764f1c057f2ae20072715075f4",
+    "apps/api/test/access-lifecycle/parent-context-cases.cjs": "d24b273712ee58da3fbad04d4525292aa46a893d0ee92806a5fa54c5d4ad2910",
+    "apps/api/test/access-lifecycle/scenarios.test.cjs": "c524f0161e8a8a078c11e78d232a64092b0a6d0d49c20a095b024f82c0479a53",
+    "apps/api/test/access-lifecycle/test-app.cjs": "a7be8e211c12f39fa69ebec9f4365972381321ba91fcac64e07785fbcb2f2fdc",
+    "apps/api/test/answer/source-access.test.cjs": "3e4dbbfbbfd357100ff69abe0cb99cc779bf2aeb72c8c62b6fa798b7cb99ad7a",
+    "apps/api/test/parent-context/compare.cjs": "a7bf522e83ce4e313720de13898df0c31145b553ccb7da685443b27efc239fca",
+    "apps/api/test/parent-context/evaluate.cjs": "d943a7ee46dcfe68d0d6d9783c85655131c3272732fd0cada4524d1a84ffd30b",
+    "apps/api/test/parent-context/input.cjs": "1d12f7750ba359f27a97cdc88a44f6b31f0ce7d81e757400c89c8e2052ea5f49",
+    "apps/api/test/parent-context/input.test.cjs": "84be6834b3309e7703982193c02e8eadb1b0dfc6e86fb1a16b577f6cd01c9acb",
+    "apps/api/test/parent-context/memory-source.cjs": "897115d9de7051da6bd4981a0eb4cf0dd0f832e3831bd4854223551d89113d3e",
+    "benchmarks/parent-context-v1/corpus.json": "cd42432055cc80c7b83e8334a843492fd30cba3a8bd4d83dc3389275b9a61808"
+  },
+  "nextStage": "M6 LangGraph Agentic RAG; not started"
+}
